@@ -1,0 +1,46 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/carcaj-cli"]
+exclude = ["apps/desktop/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+
+[workspace.dependencies]
+carcaj-adapters = { path = "crates/carcaj-adapters" }
+carcaj-application = { path = "crates/carcaj-application" }
+carcaj-core = { path = "crates/carcaj-core" }
+carcaj-domain = { path = "crates/carcaj-domain" }
+
+thiserror = "2"
+uuid = { version = "1", features = ["v7"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+dbg_macro = "deny"
+todo = "warn"
+unimplemented = "warn"
+module_name_repetitions = "allow"
+
+[profile.dev.package."*"]
+# Las dependencias se compilan optimizadas; el código propio sigue rápido de compilar.
+opt-level = 1
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"

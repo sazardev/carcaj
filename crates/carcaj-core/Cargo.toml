@@ -1,0 +1,15 @@
+[package]
+name = "carcaj-core"
+description = "Carcaj core facade and composition root: the only API shells consume."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+carcaj-adapters.workspace = true
+carcaj-application.workspace = true
+carcaj-domain.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,37 @@
+# Git hooks for Carcaj. Install once with: lefthook install
+min_version: 1.6.0
+colors: true
+no_tty: false
+
+pre-commit:
+  parallel: true
+  commands:
+    rustfmt:
+      glob: "*.rs"
+      run: cargo fmt --all -- --check
+    clippy:
+      glob: "*.rs"
+      run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+    typos:
+      run: typos
+    biome:
+      glob: "apps/desktop/**/*.{ts,tsx,json,css,html}"
+      run: pnpm --dir apps/desktop exec biome check .
+
+commit-msg:
+  commands:
+    conventional:
+      run: ./scripts/check-commit-msg.sh {1}
+
+pre-push:
+  parallel: false
+  commands:
+    tests:
+      run: cargo test --workspace --all-targets
+    deny:
+      run: cargo deny check
+    audit:
+      run: cargo audit
+    frontend:
+      glob: "apps/desktop/**"
+      run: pnpm --dir apps/desktop check

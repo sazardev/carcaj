@@ -1,0 +1,20 @@
+# typos only supports English dictionaries. Carcaj's long-form documentation is
+# written in Spanish, so typos checks code and configuration only; Markdown is
+# reviewed by humans (and can get a Spanish spell checker later).
+[files]
+extend-exclude = [
+  "target/",
+  "node_modules/",
+  "dist/",
+  "*.md",
+  "Cargo.lock",
+  "pnpm-lock.yaml",
+]
+
+[default.extend-words]
+clientes = "clientes"
+comando = "comando"
+comandos = "comandos"
+COMANDO = "COMANDO"
+COMANDOS = "COMANDOS"
+ser = "ser"

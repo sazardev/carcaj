@@ -1,0 +1,12 @@
+//! Carcaj application layer.
+//!
+//! Use cases that orchestrate domain ports. This crate knows *what* must happen
+//! but never *how* a technology implements it: no `DuckDB`, Tantivy, SQLite,
+//! Tauri or React here.
+#![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
+
+pub mod catalog;
+pub mod search;
+
+pub use catalog::CatalogService;
+pub use search::SearchService;

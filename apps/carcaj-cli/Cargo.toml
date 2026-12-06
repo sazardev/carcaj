@@ -1,0 +1,17 @@
+[package]
+name = "carcaj-cli"
+description = "Headless Carcaj shell: proves the core runs without the UI."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "carcaj"
+path = "src/main.rs"
+
+[dependencies]
+carcaj-core.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,13 @@
+[package]
+name = "carcaj-adapters"
+description = "Carcaj infrastructure adapters: DuckDB, Tantivy, SQLite and friends."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+carcaj-domain.workspace = true
+
+[lints]
+workspace = true
