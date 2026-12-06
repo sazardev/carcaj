@@ -10,6 +10,8 @@ export type QueryTable = {
   readonly rows: readonly (readonly string[])[]
   readonly totalRows: number
   readonly truncated: boolean
+  /** Original Arrow IPC bytes when the table came from the core. */
+  readonly ipc?: Uint8Array
 }
 
 /** Extra rows decoded but not rendered, to keep React fast. */
@@ -22,7 +24,8 @@ const MAX_RENDER_ROWS = 1000
  * a row-limited result from a complete one without a second channel.
  */
 export function decodeQuery(input: ArrayBuffer | Uint8Array): QueryTable {
-  const table = tableFromIPC(input instanceof Uint8Array ? input : new Uint8Array(input))
+  const bytes = input instanceof Uint8Array ? input : new Uint8Array(input)
+  const table = tableFromIPC(bytes)
   const fields = table.schema.fields
   const vectors = fields.map((_, index) => table.getChildAt(index))
   const renderRows = Math.min(table.numRows, MAX_RENDER_ROWS)
@@ -37,6 +40,7 @@ export function decodeQuery(input: ArrayBuffer | Uint8Array): QueryTable {
     rows,
     totalRows: table.numRows,
     truncated: readMetadata(table.schema.metadata, "carcaj.truncated") === "true",
+    ipc: bytes,
   }
 }
 

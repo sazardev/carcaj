@@ -1,0 +1,94 @@
+.data-grid {
+  user-select: none;
+}
+
+.data-grid td {
+  cursor: cell;
+}
+
+.data-grid .cell.selected {
+  background: var(--bg-hover);
+}
+
+.data-grid .cell.active {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.data-grid .row-number {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 42px;
+  min-width: 42px;
+  padding: 6px 8px;
+  background: var(--bg-soft);
+  color: var(--text-faint);
+  font-family: var(--mono);
+  font-size: 9px;
+  text-align: right;
+  cursor: default;
+}
+
+.data-grid thead .row-number {
+  z-index: 4;
+}
+
+.data-grid .row-number.selected {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 0 14px 8px;
+}
+
+.selection-summary {
+  margin-right: auto;
+  color: var(--text-faint);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.export-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-faint);
+  font-size: 10.5px;
+}
+
+.export-field select {
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text-soft);
+  font-size: 10.5px;
+}
+
+.notice {
+  color: var(--ok);
+  font-family: var(--mono);
+  font-size: 9.5px;
+}
+
+.grid-hint {
+  margin: 0;
+  padding: 0 14px 10px;
+  color: var(--text-faint);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+@media (max-width: 700px) {
+  .selection-summary {
+    width: 100%;
+    margin-right: 0;
+  }
+}
