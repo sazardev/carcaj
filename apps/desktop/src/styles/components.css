@@ -31,6 +31,10 @@
   background: var(--warn);
 }
 
+.bridge-demo .dot {
+  background: var(--accent);
+}
+
 .meta-item {
   color: var(--text-faint);
   font-family: var(--mono);

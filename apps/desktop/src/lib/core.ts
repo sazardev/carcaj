@@ -1,5 +1,14 @@
 import { invoke } from "@tauri-apps/api/core"
 
+import {
+  seedAddSource,
+  seedCoreInfo,
+  seedQueryIpc,
+  seedRemoveSource,
+  seedSearch,
+  seedSources,
+} from "./seed"
+
 /** Snapshot returned by the Tauri `core_info` command. */
 export type CoreInfo = {
   readonly version: string
@@ -31,27 +40,49 @@ export type SearchHit = {
   readonly score: number
 }
 
+/**
+ * True when the UI runs without the Tauri core (browser preview).
+ *
+ * The desktop app always injects `window.__TAURI_INTERNALS__`; without it the
+ * app falls back to in-memory seed data so the whole UI can be reviewed.
+ */
+export function isSeedMode(): boolean {
+  return typeof window !== "undefined" && !("__TAURI_INTERNALS__" in window)
+}
+
 export async function readCoreInfo(): Promise<CoreInfo> {
+  if (isSeedMode()) return seedCoreInfo()
+
   return invoke<CoreInfo>("core_info")
 }
 
 export async function listSources(): Promise<Source[]> {
+  if (isSeedMode()) return seedSources()
+
   return invoke<Source[]>("list_sources")
 }
 
 export async function addSource(source: NewSource): Promise<Source> {
+  if (isSeedMode()) return seedAddSource(source)
+
   return invoke<Source>("add_source", { ...source })
 }
 
 export async function removeSource(id: string): Promise<boolean> {
+  if (isSeedMode()) return seedRemoveSource(id)
+
   return invoke<boolean>("remove_source", { id })
 }
 
 export async function searchSources(text: string, limit = 20): Promise<SearchHit[]> {
+  if (isSeedMode()) return seedSearch(text, limit)
+
   return invoke<SearchHit[]>("search_sources", { text, limit })
 }
 
 /** Runs SQL and returns the raw Arrow IPC stream sent by the core. */
 export async function runQuery(sql: string, maxRows: number): Promise<ArrayBuffer> {
+  if (isSeedMode()) return seedQueryIpc()
+
   return invoke<ArrayBuffer>("run_query", { sql, maxRows })
 }

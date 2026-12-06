@@ -4,12 +4,13 @@ import type { CoreInfo } from "../lib/core"
 import { formatSourceCount } from "../lib/format"
 import { Logo } from "./Logo"
 
-export type BridgeState = "connecting" | "ready" | "unavailable"
+export type BridgeState = "connecting" | "ready" | "demo" | "unavailable"
 
 const BRIDGE_LABELS: Record<BridgeState, string> = {
   connecting: "Conectando",
   ready: "Core conectado",
-  unavailable: "Vista web",
+  demo: "Modo demo",
+  unavailable: "Sin conexión",
 }
 
 type Props = {

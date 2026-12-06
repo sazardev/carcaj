@@ -7,6 +7,7 @@ import { decodeQuery, type QueryTable } from "../lib/arrow"
 import {
   addSource,
   type CoreInfo,
+  isSeedMode,
   listSources,
   type NewSource,
   readCoreInfo,
@@ -17,18 +18,23 @@ import {
   searchSources,
 } from "../lib/core"
 import { errorMessage } from "../lib/errors"
+import { SEED_SQL, seedQueryTable } from "../lib/seed"
 
 export function WorkspaceScreen() {
+  const seeded = isSeedMode()
   const [bridge, setBridge] = useState<BridgeState>("connecting")
   const [core, setCore] = useState<CoreInfo | null>(null)
   const [sources, setSources] = useState<readonly Source[]>([])
   const [search, setSearch] = useState("")
   const [hits, setHits] = useState<readonly SearchHit[] | null>(null)
-  const [sql, setSql] = useState("SELECT 42 AS answer, 'carcaj' AS name")
+  const [sql, setSql] = useState(() =>
+    seeded ? SEED_SQL : "SELECT 42 AS answer, 'carcaj' AS name",
+  )
   const [maxRows, setMaxRows] = useState(500)
-  const [result, setResult] = useState<QueryTable | null>(null)
+  const [result, setResult] = useState<QueryTable | null>(() => (seeded ? seedQueryTable() : null))
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const interactive = bridge === "ready" || bridge === "demo"
 
   useEffect(() => {
     let active = true
@@ -38,7 +44,7 @@ export function WorkspaceScreen() {
         if (!active) return
         setCore(info)
         setSources(loaded)
-        setBridge("ready")
+        setBridge(seeded ? "demo" : "ready")
       })
       .catch(() => {
         if (!active) return
@@ -51,7 +57,7 @@ export function WorkspaceScreen() {
     return () => {
       active = false
     }
-  }, [])
+  }, [seeded])
 
   useEffect(() => {
     const text = search.trim()
@@ -132,7 +138,7 @@ export function WorkspaceScreen() {
           hits={hits}
           search={search}
           busy={busy}
-          disabled={bridge !== "ready"}
+          disabled={!interactive}
           onSearch={setSearch}
           onAdd={handleAdd}
           onRemove={handleRemove}
@@ -141,7 +147,7 @@ export function WorkspaceScreen() {
           sql={sql}
           maxRows={maxRows}
           busy={busy}
-          disabled={bridge !== "ready"}
+          disabled={!interactive}
           result={result}
           error={error}
           onSqlChange={setSql}
