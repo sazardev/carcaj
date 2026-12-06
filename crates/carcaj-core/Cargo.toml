@@ -11,5 +11,15 @@ carcaj-adapters.workspace = true
 carcaj-application.workspace = true
 carcaj-domain.workspace = true
 
+[features]
+default = ["memory"]
+# A flavor only enables adapters; it never changes domain behavior.
+memory = ["carcaj-adapters/memory"]
+duckdb = ["carcaj-adapters/duckdb"]
+tantivy = ["carcaj-adapters/tantivy"]
+sqlite = ["carcaj-adapters/sqlite"]
+# Production engines. Combine with `memory` for tests if needed.
+full = ["duckdb", "tantivy", "sqlite"]
+
 [lints]
 workspace = true

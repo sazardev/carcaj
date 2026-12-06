@@ -19,10 +19,13 @@ nativa.
 
 Pendientes intencionales de la fundación:
 
-- [ ] Endurecer la CSP (`tauri.conf.json` hoy tiene `csp: null`).
+- [ ] Revisar las capabilities de Tauri al mínimo necesario para cada release.
+- [ ] Evaluar `freezePrototype` y otras opciones de hardening del webview.
 - [ ] Activar el bundle (`bundle.active`) cuando exista el primer release.
 - [ ] Firmar y configurar actualizaciones si se distribuye fuera de la tienda.
-- [ ] Añadir la capability mínima para cada plugin que se use.
+
+La CSP de producción y la de desarrollo ya están configuradas en
+`tauri.conf.json`.
 
 Los iconos se generan desde la marca del proyecto:
 

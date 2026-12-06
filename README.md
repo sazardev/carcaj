@@ -67,6 +67,7 @@ carcaj/
 - **Rust** stable (edición 2024).
 - **Node.js** >= 22 y **pnpm**.
 - **lefthook** para los hooks de git.
+- **mise** (opcional) para instalar las herramientas de `mise.toml`.
 - Dependencias de sistema de Tauri. En Linux/Arch:
   `base-devel curl wget file openssl webkit2gtk-4.1 librsvg`.
 - Opcional pero recomendado: `cargo-deny`, `cargo-audit`, `typos`, `gitleaks`.
@@ -75,6 +76,8 @@ carcaj/
 
 ```bash
 cd carcaj
+mise install                    # opcional: herramientas de desarrollo
+cp .env.example .env            # opcional: configuración local no secreta
 lefthook install
 pnpm --dir apps/desktop install
 
@@ -89,12 +92,17 @@ pnpm --dir apps/desktop tauri dev
 
 | Comando | Qué hace |
 | --- | --- |
-| `cargo test --workspace` | Pruebas del core |
+| `cargo test --workspace` | Pruebas del core (incluye doctests) |
 | `cargo clippy --workspace --all-targets -- -D warnings` | Lint de Rust |
 | `cargo fmt --all` | Formatea Rust |
+| `cargo check -p carcaj-core --no-default-features` | Flavor `minimal` |
+| `cargo run -p carcaj-cli -- doctor` | Estado del core y su flavor |
 | `cargo deny check` | Licencias, bans, avisos de seguridad |
 | `cargo audit` | Vulnerabilidades conocidas (RustSec) |
 | `pnpm --dir apps/desktop check` | Biome + TypeScript + Vitest |
+| `pnpm --dir apps/desktop audit --audit-level high` | Vulnerabilidades npm |
+| `./scripts/check-architecture.sh` | Regla de dependencias |
+| `./scripts/check-file-size.sh --all` | Límites de tamaño por archivo |
 | `pnpm --dir apps/desktop tauri dev` | App de escritorio en modo desarrollo |
 | `lefthook run pre-commit` | Ejecuta el guard rail de commit a mano |
 

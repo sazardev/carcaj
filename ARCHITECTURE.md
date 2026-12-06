@@ -158,3 +158,41 @@ Ver ADR-0003.
 | [0001](docs/adr/0001-record-architecture-decisions.md) | Registrar decisiones con ADRs |
 | [0002](docs/adr/0002-clean-architecture-and-core-ui-split.md) | Clean Architecture y separación core/UI |
 | [0003](docs/adr/0003-arrow-as-the-data-boundary.md) | Arrow IPC como frontera de datos |
+
+## 11. Flavors de compilación
+
+El core se compila por features de Cargo. Un flavor solo **añade adaptadores**;
+nunca cambia las reglas del dominio.
+
+| Flavor | Comando | Contenido |
+| --- | --- | --- |
+| `minimal` | `cargo check -p carcaj-core --no-default-features` | Dominio, aplicación y fachada sin motores |
+| `memory` | default | Adaptadores en memoria (tests, CLI, primera UI) |
+| `full` | `--features full` | `DuckDB` + Tantivy + SQLite |
+| `custom` | cualquier subconjunto | Combinación explícita para un shell |
+
+```text
+carcaj-core features
+├── memory   → carcaj-adapters/memory
+├── duckdb   → carcaj-adapters/duckdb
+├── tantivy  → carcaj-adapters/tantivy
+├── sqlite   → carcaj-adapters/sqlite
+└── full     = duckdb + tantivy + sqlite
+```
+
+Reglas: todo feature es aditivo, `--no-default-features` siempre compila y las
+dependencias pesadas son opcionales (`dep:duckdb`, ...). Cuando lleguen los
+motores reales se añadirá una matriz de features (`cargo hack`) a CI.
+
+## 12. Fitness functions
+
+La arquitectura se comprueba, no se supone:
+
+| Comprobación | Script | Dónde |
+| --- | --- | --- |
+| Regla de dependencias (imports + manifiestos) | `scripts/check-architecture.sh` | pre-commit, CI |
+| Tamaño máximo por archivo | `scripts/check-file-size.sh` | pre-commit, CI |
+| Secretos obvios en staged | `scripts/check-secrets.sh` | pre-commit |
+| Supply chain | `cargo deny`, `cargo audit`, `pnpm audit` | pre-push, CI |
+| Lint estricto | `cargo clippy`, Biome | pre-commit, CI |
+| Flavors | `cargo check --no-default-features` | pre-push, CI |

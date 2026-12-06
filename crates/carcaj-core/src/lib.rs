@@ -9,6 +9,7 @@
 
 use std::sync::Arc;
 
+#[cfg(feature = "memory")]
 use carcaj_adapters::memory::{InMemorySearchIndex, InMemorySourceRepository};
 use carcaj_application::{CatalogService, SearchService};
 use carcaj_domain::{SearchIndex, SourceRepository};
@@ -27,6 +28,33 @@ impl Carcaj {
     /// Semantic version of the core crate.
     pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+    /// Compile-time flavor of this build.
+    ///
+    /// - `minimal`: no engine adapters (`--no-default-features`).
+    /// - `memory`: in-memory adapters only (default; tests and CLI).
+    /// - `full`: `DuckDB` + Tantivy + SQLite.
+    /// - `custom`: any other subset of engines.
+    #[must_use]
+    pub const fn flavor() -> &'static str {
+        if cfg!(all(
+            feature = "duckdb",
+            feature = "tantivy",
+            feature = "sqlite"
+        )) {
+            "full"
+        } else if cfg!(any(
+            feature = "duckdb",
+            feature = "tantivy",
+            feature = "sqlite"
+        )) {
+            "custom"
+        } else if cfg!(feature = "memory") {
+            "memory"
+        } else {
+            "minimal"
+        }
+    }
+
     /// Composes a core from its ports.
     #[must_use]
     pub fn new(repository: Arc<dyn SourceRepository>, index: Arc<dyn SearchIndex>) -> Self {
@@ -37,6 +65,7 @@ impl Carcaj {
     }
 
     /// Composes a fully in-memory core (tests, CLI smoke check, first UI run).
+    #[cfg(feature = "memory")]
     #[must_use]
     pub fn in_memory() -> Self {
         Self::new(

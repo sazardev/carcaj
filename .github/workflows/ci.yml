@@ -27,9 +27,13 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - run: ./scripts/check-architecture.sh
+      - run: ./scripts/check-file-size.sh --all
+      - run: bash -n scripts/*.sh
+      - run: cargo check -p carcaj-core --no-default-features
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
-      - run: cargo test --workspace --all-targets
+      - run: cargo test --workspace
 
   security:
     name: security · deny + audit + secrets
@@ -64,4 +68,5 @@ jobs:
           cache: pnpm
           cache-dependency-path: apps/desktop/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level high
       - run: pnpm check

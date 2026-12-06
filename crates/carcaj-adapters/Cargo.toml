@@ -9,5 +9,13 @@ publish.workspace = true
 [dependencies]
 carcaj-domain.workspace = true
 
+[features]
+default = ["memory"]
+# Flavors: each feature only adds an adapter, it never changes domain semantics.
+memory = []
+duckdb = []
+tantivy = []
+sqlite = []
+
 [lints]
 workspace = true

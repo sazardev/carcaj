@@ -5,8 +5,13 @@
 //! (and eventually `carcaj-application`), never on `carcaj-core` or the UI.
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 
+#[cfg(feature = "sqlite")]
 pub mod catalog_sqlite;
+#[cfg(feature = "duckdb")]
 pub mod federation;
+#[cfg(feature = "memory")]
 pub mod memory;
+#[cfg(feature = "duckdb")]
 pub mod query_duckdb;
+#[cfg(feature = "tantivy")]
 pub mod search_tantivy;

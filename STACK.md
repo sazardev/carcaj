@@ -60,6 +60,19 @@ DuckDB no expone (por ejemplo, introspección de permisos).
 - Las dependencias pesadas entran por **feature flags** para poder compilar un
   core mínimo (futuro `carcaj-core` con `default-features = false`).
 
+### 3.3 Flavors
+
+| Flavor | Features | Uso |
+| --- | --- | --- |
+| `minimal` | `--no-default-features` | Core sin motores; máxima portabilidad |
+| `memory` | default (`memory`) | Tests, CLI y primera UI |
+| `full` | `duckdb,tantivy,sqlite` | Producto de escritorio |
+| `custom` | subconjunto | Shell específico (por ejemplo, solo lectura de archivos) |
+
+Un feature solo añade un adaptador. Nunca cambia la semántica del dominio. Con
+los motores reales, cada feature activará dependencias opcionales
+(`dep:duckdb`, `dep:tantivy`, ...).
+
 ## 4. Frontera core ⇄ UI
 
 - La UI invoca comandos Tauri. El payload tabular viaja como **Arrow IPC**,
@@ -101,6 +114,23 @@ DuckDB no expone (por ejemplo, introspección de permisos).
 | `cargo-nextest` (recomendado) | Runner de tests más rápido |
 | `criterion` | Benchmarks de rutas calientes |
 | `insta` + `proptest` (opcional) | Snapshots e invariantes de dominio |
+| `scripts/check-architecture.sh` | Regla de dependencias |
+| `scripts/check-file-size.sh` | Ningún archivo "todo en uno" |
+| `scripts/check-secrets.sh` | Secretos obvios antes del commit |
+
+### 6.1 Ambiente local
+
+| Pieza | Dónde se fija |
+| --- | --- |
+| Rust estable + rustfmt/clippy | `rust-toolchain.toml` |
+| Node y pnpm | `apps/desktop/package.json` (`engines`, `packageManager`) |
+| Herramientas opcionales (mise) | `mise.toml` |
+| Variables no secretas | `.env.example` (copiar a `.env`) |
+| Hooks | `lefthook.yml` + `lefthook install` |
+| Límites de estilo | `rustfmt.toml`, `clippy.toml`, `biome.json`, `.editorconfig` |
+
+Los secretos reales van al llavero del sistema operativo: nunca a `.env`, a
+SQLite ni a la configuración versionada.
 
 ## 7. Estrategia de rendimiento
 

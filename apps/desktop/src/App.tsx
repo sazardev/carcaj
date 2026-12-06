@@ -128,7 +128,7 @@ function describeStatus(info: CoreInfo | null, error: string | null): Status {
     return {
       tone: "ok",
       title: `Core ${info.version}`,
-      detail: `${info.architecture} · ${formatSourceCount(info.sources)}`,
+      detail: `${info.architecture} · ${info.flavor} · ${formatSourceCount(info.sources)}`,
     }
   }
 

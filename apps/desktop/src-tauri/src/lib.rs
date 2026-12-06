@@ -13,6 +13,7 @@ use tauri::State;
 struct CoreInfo {
     version: &'static str,
     architecture: &'static str,
+    flavor: &'static str,
     sources: usize,
 }
 
@@ -24,6 +25,7 @@ fn core_info(core: State<'_, Carcaj>) -> Result<CoreInfo, String> {
     Ok(CoreInfo {
         version: Carcaj::VERSION,
         architecture: "clean architecture · ports and adapters",
+        flavor: Carcaj::flavor(),
         sources: sources.len(),
     })
 }

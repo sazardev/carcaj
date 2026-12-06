@@ -4,6 +4,7 @@ import { invoke } from "@tauri-apps/api/core"
 export type CoreInfo = {
   readonly version: string
   readonly architecture: string
+  readonly flavor: string
   readonly sources: number
 }
 

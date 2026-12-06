@@ -50,9 +50,11 @@ fn doctor() -> ExitCode {
     match core.catalog().list() {
         Ok(sources) => {
             let version = Carcaj::VERSION;
+            let flavor = Carcaj::flavor();
             let source_count = sources.len();
             println!("carcaj {version}");
             println!("architecture: clean / ports and adapters");
+            println!("flavor: {flavor}");
             println!("core: ok");
             println!("sources: {source_count}");
             ExitCode::SUCCESS

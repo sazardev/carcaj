@@ -45,6 +45,13 @@ UI (Tauri/React)  ──►  carcaj-core  ──►  carcaj-application  ──�
 - Arrow es la moneda común de datos en la frontera; no es una dependencia del
   dominio profundo (ver ADR-0003).
 - Cada decisión estructural importante se registra en `docs/adr/`.
+- **Un archivo = una responsabilidad.** Ningún archivo puede ser el lugar donde
+  vive todo. Límites duros verificados por `scripts/check-file-size.sh`:
+  código **400 líneas**, documentación **600 líneas**, cualquier archivo
+  versionado **512 KiB**. Se divide por caso de uso, puerto, adaptador o
+  componente; nunca se crea un `utils.rs`/`types.ts` cajón de sastre.
+- La regla de dependencias se verifica con `scripts/check-architecture.sh`
+  (imports y manifiestos), no solo con buena voluntad.
 
 ## 4. Rust
 
@@ -108,8 +115,10 @@ UI (Tauri/React)  ──►  carcaj-core  ──►  carcaj-application  ──�
 - Credenciales en el llavero del sistema; en SQLite solo referencias.
 - Logs redactados: nunca filas de datos ni secretos.
 - SQL siempre parametrizado cuando haya valores del usuario.
-- Permisos Tauri mínimos y CSP definida antes del primer release.
+- Permisos Tauri mínimos y CSP definida antes del primer release. La CSP base
+  ya está configurada; las capabilities se revisan en cada release.
 - Dependencias nuevas: justificar, revisar licencia y auditar.
+- `cargo audit` y `pnpm audit` corren en CI; nunca se ignoran sin un ADR.
 - Reportar vulnerabilidades de forma privada (ver `SECURITY.md`).
 
 ## 10. Git y revisión
@@ -146,3 +155,32 @@ Un cambio está terminado cuando:
 - ¿Hay test del comportamiento nuevo?
 - ¿La ruta caliente evita copias y JSON?
 - ¿Se actualizó la documentación o el ADR?
+
+## 13. Fitness functions
+
+La arquitectura se verifica automáticamente, no se confía en la disciplina:
+
+| Script | Qué garantiza | Dónde corre |
+| --- | --- | --- |
+| `scripts/check-architecture.sh` | Regla de dependencias en imports y manifiestos | pre-commit + CI |
+| `scripts/check-file-size.sh` | Ningún archivo "todo en uno" ni gigante | pre-commit + CI |
+| `scripts/check-secrets.sh` | Sin secretos obvios en lo que se commitea | pre-commit |
+| `scripts/check-commit-msg.sh` | Conventional Commits | commit-msg |
+| `cargo deny` / `cargo audit` / `pnpm audit` | Supply chain | pre-push + CI |
+| `cargo clippy -D warnings` | Correctitud y estilo Rust | pre-commit + CI |
+
+Si una regla importante no tiene una fitness function, es una aspiración, no una
+regla. Añadir el script cuando se pueda automatizar.
+
+## 14. Flavors y features
+
+- El core se compila por **flavors** (features de Cargo): `minimal`
+  (`--no-default-features`), `memory` (default: tests y CLI), `full`
+  (`duckdb + tantivy + sqlite`) y `custom` (cualquier subconjunto).
+- **Todo feature suma un adaptador; nunca cambia la semántica del dominio.**
+- `cargo check -p carcaj-core --no-default-features` debe compilar siempre.
+- Un feature nuevo debe: documentarse en `STACK.md`, añadirse al `full` si
+  corresponde, y pasar `cargo check` con y sin default features.
+- Las dependencias pesadas son opcionales y se activan con el feature del
+  adaptador (`dep:duckdb`, `dep:tantivy`, ...).
+- Los shells eligen su flavor; el dominio no sabe de flavors.

@@ -17,6 +17,17 @@ pre-commit:
     biome:
       glob: "apps/desktop/**/*.{ts,tsx,json,css,html}"
       run: pnpm --dir apps/desktop exec biome check .
+    architecture:
+      run: ./scripts/check-architecture.sh
+    file-size:
+      run: ./scripts/check-file-size.sh
+    secrets:
+      run: ./scripts/check-secrets.sh
+    shell-syntax:
+      glob: "*.sh"
+      run: bash -n scripts/*.sh
+    merge-conflicts:
+      run: git diff --cached --check
 
 commit-msg:
   commands:
@@ -26,8 +37,10 @@ commit-msg:
 pre-push:
   parallel: false
   commands:
+    flavors:
+      run: cargo check -p carcaj-core --no-default-features
     tests:
-      run: cargo test --workspace --all-targets
+      run: cargo test --workspace
     deny:
       run: cargo deny check
     audit:
