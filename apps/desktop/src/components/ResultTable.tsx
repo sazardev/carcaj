@@ -11,6 +11,7 @@ import type { QueryTable } from "../lib/arrow"
 import {
   type Cell,
   type GridSelection,
+  type GridTarget,
   isCellSelected,
   moveFocus,
   selectAll,
@@ -25,6 +26,11 @@ type Props = {
   readonly onSelectionChange: (selection: GridSelection | null) => void
   readonly onCopy: () => void
   readonly onColumnProfile: (index: number) => void
+  readonly onContextMenu: (request: {
+    readonly x: number
+    readonly y: number
+    readonly target: GridTarget
+  }) => void
   readonly selectedColumn: number | null
 }
 
@@ -41,6 +47,7 @@ export function ResultTable({
   onSelectionChange,
   onCopy,
   onColumnProfile,
+  onContextMenu,
   selectedColumn,
 }: Props) {
   const tableRef = useRef<HTMLTableElement>(null)
@@ -179,6 +186,26 @@ export function ResultTable({
     )
   }
 
+  const handleCellContextMenu = (event: ReactMouseEvent<HTMLTableCellElement>, cell: Cell) => {
+    event.preventDefault()
+    if (!isCellSelected(selection, cell)) onSelectionChange({ anchor: cell, focus: cell })
+    setActive(cell)
+    focusCell(cell)
+    onContextMenu({ x: event.clientX, y: event.clientY, target: { kind: "cell", cell } })
+  }
+
+  const handleRowContextMenu = (event: ReactMouseEvent<HTMLTableCellElement>, row: number) => {
+    event.preventDefault()
+    onSelectionChange(selectRow(row, bounds.cols))
+    onContextMenu({ x: event.clientX, y: event.clientY, target: { kind: "row", row } })
+  }
+
+  const handleColumnContextMenu = (event: ReactMouseEvent<HTMLTableCellElement>, col: number) => {
+    event.preventDefault()
+    onSelectionChange(selectColumn(col, bounds.rows))
+    onContextMenu({ x: event.clientX, y: event.clientY, target: { kind: "column", col } })
+  }
+
   if (table.columns.length === 0) {
     return <p className="empty">La consulta no devolvió columnas.</p>
   }
@@ -190,7 +217,11 @@ export function ResultTable({
           <tr>
             <th className="row-number" />
             {table.columns.map((column, columnIndex) => (
-              <th key={`${column.name}-${columnIndex}`} title={column.type}>
+              <th
+                key={`${column.name}-${columnIndex}`}
+                title={column.type}
+                onContextMenu={(event) => handleColumnContextMenu(event, columnIndex)}
+              >
                 <button
                   type="button"
                   className={selectedColumn === columnIndex ? "th-button active" : "th-button"}
@@ -213,6 +244,7 @@ export function ResultTable({
                     : "row-number"
                 }
                 onMouseDown={(event) => handleRowMouseDown(event, rowIndex)}
+                onContextMenu={(event) => handleRowContextMenu(event, rowIndex)}
                 aria-hidden="true"
               >
                 {rowIndex + 1}
@@ -236,6 +268,7 @@ export function ResultTable({
                     onKeyDown={(event) => handleKeyDown(event, target)}
                     onMouseDown={(event) => handleCellMouseDown(event, target)}
                     onMouseEnter={() => handleCellMouseEnter(target)}
+                    onContextMenu={(event) => handleCellContextMenu(event, target)}
                   >
                     {cell}
                   </td>

@@ -1,0 +1,159 @@
+.context-menu {
+  position: fixed;
+  z-index: 100;
+  min-width: 232px;
+  max-width: min(320px, calc(100vw - 16px));
+  max-height: 70vh;
+  overflow: auto;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--bg-soft);
+  outline: 1px solid var(--bg-hover);
+}
+
+.context-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.context-list.nested {
+  margin-left: 10px;
+  padding-left: 6px;
+  border-left: 1px solid var(--bg-hover);
+}
+
+.context-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 12px;
+  text-align: left;
+}
+
+.context-item:disabled {
+  color: var(--text-faint);
+  opacity: 0.6;
+}
+
+.context-item.danger {
+  color: var(--danger);
+}
+
+.context-item:focus-visible {
+  background: var(--bg-hover);
+}
+
+.context-item:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.context-hint {
+  color: var(--text-faint);
+  font-family: var(--mono);
+  font-size: 9.5px;
+}
+
+.context-separator {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--bg-hover);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(560px, 100%);
+  max-height: 82vh;
+  overflow: auto;
+  padding: 18px;
+  border-radius: 10px;
+  background: var(--bg);
+  outline: 1px solid var(--bg-hover);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.modal-sub {
+  margin-left: 8px;
+  color: var(--text-faint);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.row-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.row-details div {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 12px;
+  padding: 5px 0;
+}
+
+.row-details dt {
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.row-details dt small {
+  display: block;
+  font-family: var(--mono);
+  font-size: 9px;
+  opacity: 0.7;
+}
+
+.row-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.modal-actions .notice {
+  margin-right: auto;
+}
+
+@media (max-width: 600px) {
+  .row-details div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

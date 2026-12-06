@@ -20,6 +20,24 @@ export type SelectionRect = {
   readonly right: number
 }
 
+/** What a context menu was opened on. */
+export type GridTarget =
+  | { readonly kind: "cell"; readonly cell: Cell }
+  | { readonly kind: "row"; readonly row: number }
+  | { readonly kind: "column"; readonly col: number }
+
+/** Selection that a context-menu target represents. */
+export function targetSelection(target: GridTarget, bounds: GridBounds): GridSelection {
+  switch (target.kind) {
+    case "cell":
+      return { anchor: target.cell, focus: target.cell }
+    case "row":
+      return selectRow(target.row, bounds.cols)
+    case "column":
+      return selectColumn(target.col, bounds.rows)
+  }
+}
+
 export function sameCell(left: Cell, right: Cell): boolean {
   return left.row === right.row && left.col === right.col
 }

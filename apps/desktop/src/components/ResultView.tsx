@@ -11,9 +11,17 @@ import {
   selectionData,
   serialize,
 } from "../lib/export"
-import { type GridSelection, selectAll, selectionSize } from "../lib/grid-selection"
+import {
+  type GridSelection,
+  type GridTarget,
+  selectAll,
+  selectionSize,
+} from "../lib/grid-selection"
+import { buildResultMenu } from "../lib/result-menu"
 import { ColumnProfilePanel } from "./ColumnProfilePanel"
+import { ContextMenu } from "./ContextMenu"
 import { ResultTable } from "./ResultTable"
+import { RowDetailsModal } from "./RowDetailsModal"
 
 const ChartPanel = lazy(() =>
   import("./ChartPanel").then((module) => ({ default: module.ChartPanel })),
@@ -36,6 +44,20 @@ type NoticeState = {
   readonly text: string
 }
 
+type ContextState = {
+  readonly table: QueryTable
+  readonly menu: {
+    readonly x: number
+    readonly y: number
+    readonly target: GridTarget
+  }
+}
+
+type DetailsState = {
+  readonly table: QueryTable
+  readonly row: number
+}
+
 type Props = {
   readonly table: QueryTable
 }
@@ -48,12 +70,16 @@ export function ResultView({ table }: Props) {
   const [selectionState, setSelectionState] = useState<SelectionState | null>(null)
   const [profileState, setProfileState] = useState<ProfileState | null>(null)
   const [noticeState, setNoticeState] = useState<NoticeState | null>(null)
+  const [contextState, setContextState] = useState<ContextState | null>(null)
+  const [detailsState, setDetailsState] = useState<DetailsState | null>(null)
 
   const selection =
     selectionState !== null && selectionState.table === table ? selectionState.selection : null
   const profileColumn =
     profileState !== null && profileState.table === table ? profileState.column : null
   const notice = noticeState !== null && noticeState.table === table ? noticeState.text : null
+  const context = contextState !== null && contextState.table === table ? contextState.menu : null
+  const detailsRow = detailsState !== null && detailsState.table === table ? detailsState.row : null
   const bounds = { rows: table.rows.length, cols: table.columns.length }
   const size = selection === null ? EMPTY_SIZE : selectionSize(selection)
 
@@ -69,27 +95,27 @@ export function ResultView({ table }: Props) {
     }
   }, [notice])
 
-  const handleCopy = async () => {
-    if (format === "arrow") return
+  const copyTarget = async (target: GridSelection | null, targetFormat: ExportFormat) => {
+    if (targetFormat === "arrow") return
 
-    const header = selection === null ? true : size.rows > 1
-    const copied = await copyText(serialize(selectionData(table, selection), format, { header }))
-    const copiedSize = selection === null ? bounds : size
+    const targetSize = target === null ? bounds : selectionSize(target)
+    const header = target === null ? true : targetSize.rows > 1
+    const copied = await copyText(serialize(selectionData(table, target), targetFormat, { header }))
 
     setNoticeState({
       table,
       text: copied
-        ? `Copiado ${format.toUpperCase()} · ${copiedSize.rows}×${copiedSize.cols}`
+        ? `Copiado ${targetFormat.toUpperCase()} · ${targetSize.rows}×${targetSize.cols}`
         : "No se pudo copiar",
     })
   }
 
-  const handleDownload = () => {
-    const info = EXPORT_FORMATS.find((entry) => entry.value === format)
+  const downloadTarget = (target: GridSelection | null, targetFormat: ExportFormat) => {
+    const info = EXPORT_FORMATS.find((entry) => entry.value === targetFormat)
     if (info === undefined) return
-    const name = exportFileName(format)
+    const name = exportFileName(targetFormat)
 
-    if (format === "arrow") {
+    if (targetFormat === "arrow") {
       if (table.ipc === undefined) {
         setNoticeState({ table, text: "Arrow IPC no disponible" })
         return
@@ -99,12 +125,58 @@ export function ResultView({ table }: Props) {
       downloadText(
         name,
         info.mime,
-        serialize(selectionData(table, selection), format, { header: true }),
+        serialize(selectionData(table, target), targetFormat, { header: true }),
       )
     }
 
     setNoticeState({ table, text: `Descargado ${name}` })
   }
+
+  const contextColumn =
+    context?.target.kind === "column"
+      ? context.target.col
+      : context?.target.kind === "cell"
+        ? context.target.cell.col
+        : null
+  const contextRow =
+    context?.target.kind === "row"
+      ? context.target.row
+      : context?.target.kind === "cell"
+        ? context.target.cell.row
+        : null
+  const menuItems =
+    context === null
+      ? []
+      : buildResultMenu({
+          target: context.target,
+          bounds,
+          columnName: contextColumn === null ? null : (table.columns[contextColumn]?.name ?? null),
+          selection,
+          onCopy: (target, targetFormat) => {
+            void copyTarget(target, targetFormat)
+          },
+          onDownload: (target, targetFormat) => {
+            downloadTarget(target, targetFormat)
+          },
+          onProfile:
+            contextColumn === null
+              ? null
+              : () => {
+                  setProfileState({ table, column: contextColumn })
+                },
+          onDetails:
+            contextRow === null
+              ? null
+              : () => {
+                  setDetailsState({ table, row: contextRow })
+                },
+          onSelect: (next) => {
+            setSelectionState({ table, selection: next })
+          },
+          onClear: () => {
+            setSelectionState({ table, selection: null })
+          },
+        })
 
   return (
     <div className="result">
@@ -163,13 +235,19 @@ export function ResultView({ table }: Props) {
               type="button"
               className="button small"
               onClick={() => {
-                void handleCopy()
+                void copyTarget(selection, format)
               }}
               disabled={format === "arrow"}
             >
               Copiar
             </button>
-            <button type="button" className="button small" onClick={handleDownload}>
+            <button
+              type="button"
+              className="button small"
+              onClick={() => {
+                downloadTarget(selection, format)
+              }}
+            >
               Descargar
             </button>
             <button
@@ -214,17 +292,20 @@ export function ResultView({ table }: Props) {
               setSelectionState({ table, selection: next })
             }}
             onCopy={() => {
-              void handleCopy()
+              void copyTarget(selection, format)
             }}
             onColumnProfile={(index) => {
               setProfileState(profileColumn === index ? null : { table, column: index })
+            }}
+            onContextMenu={(request) => {
+              setContextState({ table, menu: request })
             }}
             selectedColumn={profileColumn}
           />
 
           <p className="grid-hint">
             Flechas mover · Shift + flechas seleccionar · Shift + Espacio fila · Ctrl + Espacio
-            columna · Ctrl + A todo · Ctrl + C copiar
+            columna · Ctrl + A todo · Ctrl + C copiar · clic derecho para más acciones
           </p>
         </>
       ) : (
@@ -232,6 +313,28 @@ export function ResultView({ table }: Props) {
           <ChartPanel table={table} />
         </Suspense>
       )}
+
+      {context !== null ? (
+        <ContextMenu
+          x={context.x}
+          y={context.y}
+          label="Acciones del resultado"
+          items={menuItems}
+          onClose={() => {
+            setContextState(null)
+          }}
+        />
+      ) : null}
+
+      {detailsRow !== null ? (
+        <RowDetailsModal
+          table={table}
+          row={detailsRow}
+          onClose={() => {
+            setDetailsState(null)
+          }}
+        />
+      ) : null}
     </div>
   )
 }

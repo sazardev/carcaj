@@ -9,6 +9,7 @@ import {
   selectionRect,
   selectionSize,
   selectRow,
+  targetSelection,
 } from "./grid-selection"
 
 const bounds = { rows: 10, cols: 4 }
@@ -84,5 +85,14 @@ describe("bulk selections", () => {
       anchor: { row: 0, col: 0 },
       focus: { row: 9, col: 3 },
     })
+  })
+
+  it("maps context targets to selections", () => {
+    expect(targetSelection({ kind: "cell", cell: { row: 2, col: 1 } }, bounds)).toEqual({
+      anchor: { row: 2, col: 1 },
+      focus: { row: 2, col: 1 },
+    })
+    expect(targetSelection({ kind: "row", row: 3 }, bounds)).toEqual(selectRow(3, 4))
+    expect(targetSelection({ kind: "column", col: 2 }, bounds)).toEqual(selectColumn(2, 10))
   })
 })
