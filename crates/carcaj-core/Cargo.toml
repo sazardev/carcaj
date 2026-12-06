@@ -7,9 +7,13 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
-carcaj-adapters.workspace = true
+arrow.workspace = true
+carcaj-adapters = { workspace = true, default-features = false }
 carcaj-application.workspace = true
 carcaj-domain.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
 
 [features]
 default = ["memory"]
@@ -18,8 +22,9 @@ memory = ["carcaj-adapters/memory"]
 duckdb = ["carcaj-adapters/duckdb"]
 tantivy = ["carcaj-adapters/tantivy"]
 sqlite = ["carcaj-adapters/sqlite"]
-# Production engines. Combine with `memory` for tests if needed.
-full = ["duckdb", "tantivy", "sqlite"]
+# Production engines. `memory` is temporary: `open` uses the in-memory search
+# index until the Tantivy adapter lands.
+full = ["memory", "duckdb", "tantivy", "sqlite"]
 
 [lints]
 workspace = true

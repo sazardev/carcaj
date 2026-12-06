@@ -1,6 +1,6 @@
 # SPEC · Carcaj
 
-- **Estado:** borrador inicial (v0.1)
+- **Estado:** fundación con primer corte vertical (v0.1)
 - **Fecha:** 2026-12-06
 - **Nombre:** Carcaj (del español: la aljaba que guarda muchas flechas)
 
@@ -76,22 +76,32 @@ otro sitio. Carcaj propone un único escritorio local, rápido y multi-fuente.
 - Plugins de terceros.
 - Asistente/IA local opcional (off por defecto).
 
+### Estado de la fundación
+
+- [x] Catálogo SQLite persistente (`catalog_sqlite`).
+- [x] Ejecución SQL con `DuckDB` (`query_duckdb`).
+- [x] Codificación Arrow IPC (`QueryResult::to_ipc`).
+- [x] Shell CLI headless (`carcaj-cli`).
+- [ ] Índice Tantivy (hoy hay un adaptador en memoria).
+- [x] UI de consulta (editor SQL, tabla Arrow, fuentes y búsqueda).
+
 ## 6. Requisitos funcionales
 
-| ID | Requisito | Versión |
-| --- | --- | --- |
-| FR-001 | Registrar fuentes locales de archivos y carpetas | v1 |
-| FR-002 | Registrar fuentes S3-compatibles (credenciales en llavero) | v1 |
-| FR-003 | Registrar PostgreSQL, MySQL y SQLite | v1 |
-| FR-004 | Registrar Iceberg y Delta Lake | v1 |
-| FR-005 | Catálogo persistente con metadatos y esquema | v0 |
-| FR-006 | Ejecutar SQL federado sobre las fuentes registradas | v0 |
-| FR-007 | Búsqueda full-text sobre metadatos indexados | v0 |
-| FR-008 | Resultados en IPC Arrow para la UI | v0 |
-| FR-009 | Shell CLI que usa solo `carcaj-core` | v0 |
-| FR-010 | Tabla de resultados virtualizada y paginada | v1 |
-| FR-011 | Historial y favoritos de consultas | v1 |
-| FR-012 | Exportar resultados | v1 |
+| ID | Requisito | Versión | Estado |
+| --- | --- | --- | --- |
+| FR-001 | Registrar fuentes locales de archivos y carpetas | v1 | pendiente |
+| FR-002 | Registrar fuentes S3-compatibles (credenciales en llavero) | v1 | pendiente |
+| FR-003 | Registrar PostgreSQL, MySQL y SQLite | v1 | pendiente |
+| FR-004 | Registrar Iceberg y Delta Lake | v1 | pendiente |
+| FR-005 | Catálogo persistente de fuentes (metadatos) | v0 | hecho (SQLite) |
+| FR-006 | Ejecutar SQL sobre el motor embebido | v0 | hecho (DuckDB) |
+| FR-007 | Búsqueda sobre metadatos indexados | v0 | parcial (memoria; Tantivy pendiente) |
+| FR-008 | Resultados en Arrow IPC desde el core | v0 | parcial (la UI aún no los consume) |
+| FR-009 | Shell CLI que usa solo `carcaj-core` | v0 | hecho |
+| FR-010 | Tabla de resultados virtualizada y paginada | v1 | pendiente |
+| FR-011 | Historial y favoritos de consultas | v1 | pendiente |
+| FR-012 | Exportar resultados | v1 | parcial (Arrow IPC) |
+| FR-013 | Federar las fuentes registradas en el motor | v1 | pendiente |
 
 ## 7. Requisitos no funcionales
 

@@ -1,0 +1,108 @@
+/*
+ * Monochromatic themes.
+ *
+ * Every theme is one hue family: surfaces, text and syntax differ only in
+ * lightness. The accent is the strongest shade of that same family.
+ * `data-theme` is set on <html> by src/lib/theme.ts.
+ */
+
+:root,
+[data-theme="paper"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-soft: #f7f6f3;
+  --bg-softer: #fbfaf8;
+  --bg-hover: #efedea;
+  --bg-active: #e8e5e0;
+  --text: #37352f;
+  --text-soft: #6b6a65;
+  --text-faint: #9b9a94;
+  --accent: #8a6a45;
+  --accent-ring: rgba(138, 106, 69, 0.24);
+  --ok: #5a5f52;
+  --warn: #8a6a45;
+  --warn-soft: rgba(138, 106, 69, 0.08);
+  --danger: #7a4a42;
+  --syntax-keyword: #37352f;
+  --syntax-string: #8a6a45;
+  --syntax-number: #6b6a65;
+  --syntax-comment: #a8a69f;
+  --syntax-function: #55534d;
+  --syntax-operator: #7c7a73;
+  --syntax-type: #5f5d57;
+}
+
+[data-theme="slate"] {
+  color-scheme: light;
+  --bg: #fbfbfc;
+  --bg-soft: #f2f3f5;
+  --bg-softer: #f7f8fa;
+  --bg-hover: #e9ebee;
+  --bg-active: #dfe2e7;
+  --text: #2b2f36;
+  --text-soft: #5f6672;
+  --text-faint: #959ba5;
+  --accent: #4d5b73;
+  --accent-ring: rgba(77, 91, 115, 0.24);
+  --ok: #4d5f58;
+  --warn: #6b6145;
+  --warn-soft: rgba(107, 97, 69, 0.08);
+  --danger: #6b4a52;
+  --syntax-keyword: #2b2f36;
+  --syntax-string: #4d5b73;
+  --syntax-number: #5f6672;
+  --syntax-comment: #a2a8b2;
+  --syntax-function: #454b55;
+  --syntax-operator: #737a86;
+  --syntax-type: #525863;
+}
+
+[data-theme="ink"] {
+  color-scheme: dark;
+  --bg: #191919;
+  --bg-soft: #202020;
+  --bg-softer: #232323;
+  --bg-hover: #2a2a2a;
+  --bg-active: #303030;
+  --text: #e8e6e3;
+  --text-soft: #a3a19c;
+  --text-faint: #6f6d68;
+  --accent: #c9a97a;
+  --accent-ring: rgba(201, 169, 122, 0.24);
+  --ok: #9db8a6;
+  --warn: #c9a97a;
+  --warn-soft: rgba(201, 169, 122, 0.1);
+  --danger: #d09a92;
+  --syntax-keyword: #e8e6e3;
+  --syntax-string: #c9a97a;
+  --syntax-number: #a3a19c;
+  --syntax-comment: #6f6d68;
+  --syntax-function: #c8c5bf;
+  --syntax-operator: #8e8b85;
+  --syntax-type: #b0ada6;
+}
+
+[data-theme="graphite"] {
+  color-scheme: dark;
+  --bg: #17181a;
+  --bg-soft: #1e1f22;
+  --bg-softer: #222327;
+  --bg-hover: #292a2e;
+  --bg-active: #303136;
+  --text: #e4e6ea;
+  --text-soft: #a0a4ad;
+  --text-faint: #6c7078;
+  --accent: #9aa7bd;
+  --accent-ring: rgba(154, 167, 189, 0.24);
+  --ok: #a3b8ad;
+  --warn: #c2b28f;
+  --warn-soft: rgba(194, 178, 143, 0.1);
+  --danger: #c99aa0;
+  --syntax-keyword: #e4e6ea;
+  --syntax-string: #9aa7bd;
+  --syntax-number: #a0a4ad;
+  --syntax-comment: #6c7078;
+  --syntax-function: #c3c7cf;
+  --syntax-operator: #868b94;
+  --syntax-type: #aab0ba;
+}

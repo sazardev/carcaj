@@ -1,0 +1,329 @@
+.mark {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.bridge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-faint);
+  font-size: 10.5px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  transition: background-color var(--motion) ease;
+}
+
+.bridge-ready .dot {
+  background: var(--ok);
+}
+
+.bridge-unavailable .dot {
+  background: var(--warn);
+}
+
+.meta-item {
+  color: var(--text-faint);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.mono {
+  color: var(--text-faint);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color var(--motion) ease,
+    color var(--motion) ease,
+    opacity var(--motion) ease;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.button.primary {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.button.primary:hover:not(:disabled) {
+  background: var(--text);
+  color: var(--bg);
+  opacity: 0.85;
+}
+
+.button.ghost {
+  background: transparent;
+}
+
+.button.small {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  color: var(--text-faint);
+  font-size: 15px;
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    background-color var(--motion) ease,
+    color var(--motion) ease,
+    opacity var(--motion) ease;
+}
+
+.icon-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  transition: background-color var(--motion) ease;
+}
+
+.search:focus-within {
+  background: var(--bg-hover);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 0;
+  background: transparent;
+  font-size: 12px;
+}
+
+.search input::placeholder {
+  color: var(--text-faint);
+}
+
+.source-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text-faint);
+  font-size: 10.5px;
+}
+
+.field input,
+.field select {
+  padding: 6px 8px;
+  border-radius: 5px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 12px;
+  transition: background-color var(--motion) ease;
+}
+
+.field input:focus,
+.field select:focus {
+  background: var(--bg-hover);
+}
+
+.field input::placeholder {
+  color: var(--text-faint);
+}
+
+.section-note {
+  margin: 0;
+  padding: 0 4px;
+  color: var(--text-faint);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.source-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--motion) ease;
+}
+
+.source-item:hover {
+  background: var(--bg-hover);
+}
+
+.source-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.source-name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-kind {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.source-location {
+  overflow: hidden;
+  color: var(--text-faint);
+  font-family: var(--mono);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-snippet {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+@media (hover: hover) {
+  .source-item .icon-button {
+    opacity: 0;
+  }
+
+  .source-item:hover .icon-button,
+  .source-item .icon-button:focus-visible {
+    opacity: 1;
+  }
+}
+
+.empty {
+  margin: 0;
+  padding: 8px 10px;
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+.inline-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-faint);
+  font-size: 10.5px;
+}
+
+.editor-actions .inline-field select {
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--bg-soft);
+  color: var(--text-soft);
+  font-size: 10.5px;
+}
+
+.hint {
+  margin-left: auto;
+  color: var(--text-faint);
+  font-family: var(--mono);
+  font-size: 9.5px;
+}
+
+.chip-button {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-soft);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  transition:
+    background-color var(--motion) ease,
+    color var(--motion) ease;
+}
+
+.chip-button:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.alert {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 12px;
+}
+
+.empty-state {
+  margin: auto;
+  padding: 32px;
+  color: var(--text-faint);
+  font-size: 12px;
+  text-align: center;
+}
+
+.empty-state p {
+  margin: 3px 0;
+}

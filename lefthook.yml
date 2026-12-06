@@ -40,7 +40,7 @@ pre-push:
     flavors:
       run: cargo check -p carcaj-core --no-default-features
     tests:
-      run: cargo test --workspace
+      run: cargo test --workspace --all-features
     deny:
       run: cargo deny check
     audit:
@@ -48,3 +48,6 @@ pre-push:
     frontend:
       glob: "apps/desktop/**"
       run: pnpm --dir apps/desktop check
+    frontend-audit:
+      glob: "apps/desktop/**"
+      run: pnpm --dir apps/desktop audit --audit-level high

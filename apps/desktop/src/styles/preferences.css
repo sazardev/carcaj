@@ -1,0 +1,112 @@
+/*
+ * User preferences applied through data attributes on <html>.
+ * Loaded after the base styles so it can override them.
+ */
+
+[data-ui-font="mono"] {
+  --font: var(--mono);
+}
+
+[data-ui-font="system"] {
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+[data-motion="off"] {
+  --motion: 0ms;
+}
+
+[data-sidebar-width="narrow"] {
+  --sidebar-width: 232px;
+}
+
+[data-sidebar-width="wide"] {
+  --sidebar-width: 340px;
+}
+
+[data-code-size="small"] {
+  --code-size: 10.5px;
+}
+
+[data-code-size="large"] {
+  --code-size: 13.5px;
+}
+
+.editor,
+table {
+  font-size: var(--code-size);
+}
+
+.mono,
+.source-location,
+.source-meta,
+.deep-link {
+  font-size: calc(var(--code-size) - 1.5px);
+}
+
+.chip-button {
+  font-size: calc(var(--code-size) - 2px);
+}
+
+[data-density="compact"] .workspace {
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+[data-density="compact"] .sidebar {
+  gap: 10px;
+  padding: 8px 10px 12px;
+}
+
+[data-density="compact"] .source-item {
+  padding: 6px 8px;
+}
+
+[data-density="compact"] tbody td {
+  padding: 4px 10px;
+}
+
+[data-density="compact"] .editor {
+  min-height: 110px;
+  padding: 10px 12px;
+}
+
+[data-density="spacious"] .workspace {
+  gap: 24px;
+  padding: 24px 32px;
+}
+
+[data-density="spacious"] .sidebar {
+  gap: 18px;
+  padding: 14px 16px 20px;
+}
+
+[data-density="spacious"] .source-item {
+  padding: 10px 12px;
+}
+
+[data-density="spacious"] tbody td {
+  padding: 9px 14px;
+}
+
+[data-density="spacious"] .editor {
+  min-height: 160px;
+  padding: 18px 20px;
+}
+
+@media (min-width: 901px) {
+  [data-sidebar="right"] .app-body {
+    grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
+  }
+
+  [data-sidebar="right"] .sidebar {
+    order: 2;
+  }
+}
+
+[data-table-stripes="on"] tbody tr:nth-child(even) td {
+  background: var(--bg-softer);
+}
+
+[data-table-stripes="on"] tbody tr:nth-child(even):hover td {
+  background: var(--bg-hover);
+}

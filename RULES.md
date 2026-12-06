@@ -56,7 +56,7 @@ UI (Tauri/React)  ──►  carcaj-core  ──►  carcaj-application  ──�
 ## 4. Rust
 
 - `cargo fmt` obligatorio.
-- `cargo clippy --workspace --all-targets -- -D warnings` sin warnings.
+- `cargo clippy --workspace --all-targets --all-features -- -D warnings` sin warnings.
 - `unsafe` **prohibido** en el workspace (el Tauri shell queda fuera y, si lo
   necesita, se justifica en un ADR).
 - Prohibidos `unwrap`, `expect` y `panic!` fuera de tests. Se usan errores
@@ -136,7 +136,7 @@ UI (Tauri/React)  ──►  carcaj-core  ──►  carcaj-application  ──�
 
 Un cambio está terminado cuando:
 
-- [ ] Compila sin warnings y pasa `cargo clippy` con `-D warnings`.
+- [ ] Compila sin warnings y pasa `cargo clippy --all-features` con `-D warnings`.
 - [ ] Pasa `cargo test --workspace`.
 - [ ] Tiene tests nuevos o la razón explícita de por qué no.
 - [ ] La documentación pública está actualizada (`///`, `SPEC`, `STACK`, ADR).

@@ -7,15 +7,22 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+arrow.workspace = true
+carcaj-application.workspace = true
 carcaj-domain.workspace = true
+duckdb = { workspace = true, optional = true }
+rusqlite = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
 
 [features]
 default = ["memory"]
 # Flavors: each feature only adds an adapter, it never changes domain semantics.
 memory = []
-duckdb = []
+duckdb = ["dep:duckdb"]
 tantivy = []
-sqlite = []
+sqlite = ["dep:rusqlite"]
 
 [lints]
 workspace = true

@@ -3,9 +3,10 @@
 /// Errors raised by domain rules, ports and their adapters.
 ///
 /// Infrastructure adapters map their technical failures into the
-/// [`DomainError::Repository`] or [`DomainError::Search`] variants. The
-/// message is for diagnostics only and must never contain credentials or
-/// user data.
+/// [`DomainError::Repository`], [`DomainError::Search`] or
+/// [`DomainError::Query`] variants. Messages are local diagnostics: they must
+/// never contain credentials, and engine diagnostics may echo the user's SQL,
+/// so they must not be logged verbatim.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum DomainError {
     /// A data source definition is invalid.
@@ -35,6 +36,13 @@ pub enum DomainError {
         /// Diagnostics message, already redacted.
         message: String,
     },
+
+    /// A SQL query could not be executed or encoded.
+    #[error("query error: {message}")]
+    Query {
+        /// Diagnostics message, already redacted.
+        message: String,
+    },
 }
 
 impl DomainError {
@@ -50,6 +58,14 @@ impl DomainError {
     #[must_use]
     pub fn search(message: impl Into<String>) -> Self {
         Self::Search {
+            message: message.into(),
+        }
+    }
+
+    /// Builds a query error.
+    #[must_use]
+    pub fn query(message: impl Into<String>) -> Self {
+        Self::Query {
             message: message.into(),
         }
     }

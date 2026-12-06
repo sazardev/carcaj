@@ -92,6 +92,30 @@ impl SourceKind {
     }
 }
 
+/// Error returned when a stored source-kind label is unknown.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("unknown source kind: {value}")]
+pub struct UnknownSourceKind {
+    /// The unrecognized label.
+    pub value: String,
+}
+
+impl TryFrom<&str> for SourceKind {
+    type Error = UnknownSourceKind;
+
+    fn try_from(value: &str) -> Result<Self, Self::Error> {
+        match value {
+            "local_file" => Ok(Self::LocalFile),
+            "object_storage" => Ok(Self::ObjectStorage),
+            "relational_database" => Ok(Self::RelationalDatabase),
+            "lakehouse" => Ok(Self::Lakehouse),
+            other => Err(UnknownSourceKind {
+                value: other.to_owned(),
+            }),
+        }
+    }
+}
+
 /// A registered, queryable data source.
 ///
 /// The `location` is a human readable locator (path, URL without credentials,
@@ -145,6 +169,11 @@ impl DataSource {
                 reason: "location must not be blank",
             });
         }
+        if contains_credentials(&location) {
+            return Err(DomainError::InvalidSource {
+                reason: "location must not contain credentials; use the OS keychain",
+            });
+        }
 
         Ok(Self {
             id,
@@ -177,6 +206,16 @@ impl DataSource {
     pub fn location(&self) -> &str {
         &self.location
     }
+}
+
+/// Returns whether a URL-like location embeds userinfo (`user:password@host`).
+fn contains_credentials(location: &str) -> bool {
+    let Some((_, rest)) = location.split_once("://") else {
+        return false;
+    };
+    let authority = rest.split('/').next().unwrap_or(rest);
+
+    authority.contains('@')
 }
 
 #[cfg(test)]
@@ -212,6 +251,28 @@ mod tests {
     }
 
     #[test]
+    fn rejects_credentials_in_location() {
+        let error = DataSource::new(
+            "db",
+            SourceKind::RelationalDatabase,
+            "postgres://user:secret@localhost/db",
+        )
+        .unwrap_err();
+
+        assert!(matches!(error, DomainError::InvalidSource { .. }));
+    }
+
+    #[test]
+    fn accepts_urls_without_credentials() {
+        DataSource::new(
+            "db",
+            SourceKind::RelationalDatabase,
+            "postgres://localhost/db",
+        )
+        .unwrap();
+    }
+
+    #[test]
     fn identifiers_are_unique() {
         assert_ne!(SourceId::new(), SourceId::new());
     }
@@ -222,5 +283,19 @@ mod tests {
         let parsed: SourceId = id.to_string().parse().unwrap();
 
         assert_eq!(id, parsed);
+    }
+
+    #[test]
+    fn source_kind_round_trips_through_text() {
+        for kind in [
+            SourceKind::LocalFile,
+            SourceKind::ObjectStorage,
+            SourceKind::RelationalDatabase,
+            SourceKind::Lakehouse,
+        ] {
+            assert_eq!(SourceKind::try_from(kind.as_str()).unwrap(), kind);
+        }
+
+        assert!(SourceKind::try_from("nope").is_err());
     }
 }

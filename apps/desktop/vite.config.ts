@@ -23,5 +23,30 @@ export default defineConfig({
     target: process.env["TAURI_ENV_PLATFORM"] === "windows" ? "chrome105" : "safari13",
     minify: process.env["TAURI_ENV_DEBUG"] ? false : "esbuild",
     sourcemap: Boolean(process.env["TAURI_ENV_DEBUG"]),
+    // ECharts is the largest vendor chunk and it is lazy-loaded with ChartPanel.
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const file = id.replaceAll("\\", "/")
+
+          if (file.includes("/node_modules/echarts/") || file.includes("/node_modules/zrender/")) {
+            return "charts"
+          }
+          if (file.includes("/node_modules/apache-arrow/")) {
+            return "arrow"
+          }
+          if (
+            file.includes("/node_modules/@codemirror/") ||
+            file.includes("/node_modules/@lezer/") ||
+            file.includes("/node_modules/@uiw/")
+          ) {
+            return "editor"
+          }
+
+          return undefined
+        },
+      },
+    },
   },
 })

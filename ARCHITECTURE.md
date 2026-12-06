@@ -39,6 +39,8 @@ carcaj-domain          (sin dependencias del proyecto)
 carcaj-application ──► carcaj-domain
 
 carcaj-adapters ─────► carcaj-domain
+        │
+        └────────────► carcaj-application
         (implementa puertos)
 
 carcaj-core ─────────► carcaj-domain
@@ -66,9 +68,9 @@ La UI **nunca** importa `carcaj-adapters`, aunque esté en el mismo workspace.
 
 | Puerto | Capa | Adaptadores previstos |
 | --- | --- | --- |
-| `SourceRepository` | domain | SQLite, memoria |
-| `SearchIndex` | domain | Tantivy, memoria |
-| `QueryExecutor` (futuro) | application | DuckDB |
+| `SourceRepository` | domain | SQLite (`SqliteSourceRepository`), memoria |
+| `SearchIndex` | domain | memoria; Tantivy pendiente |
+| `QueryExecutor` | application | `DuckDB` (`DuckDbQueryExecutor`); `UnavailableQueryExecutor` falla explícitamente en flavor `memory` |
 | `SecretStore` (futuro) | application | Llavero del SO |
 | `SourceConnector` (futuro) | application | Archivos, S3, Postgres, MySQL, Iceberg, Delta |
 
@@ -84,13 +86,13 @@ React (editor SQL)
 Tauri command (src-tauri)
   │ DTO validado
   ▼
-carcaj-core::Carcaj::query(...)
+carcaj-core::Carcaj::query().execute(&query)
   │
   ▼
 carcaj-application::RunQuery
   │  QueryExecutor::execute(Query)   ◄── puerto
   ▼
-carcaj-adapters::duckdb
+carcaj-adapters::query_duckdb
   │  SQL + pushdown + streaming
   ▼
 DuckDB  ──►  RecordBatch (Arrow)
@@ -101,22 +103,27 @@ IPC Arrow (bytes)  ──►  React grid
 
 Nada de este flujo serializa filas a JSON.
 
+Primer corte implementado (sin UI todavía): el CLI abre el catálogo SQLite,
+registra fuentes y ejecuta SQL en `DuckDB`; `QueryResult` conserva el esquema y
+los `RecordBatch`, y `to_ipc` produce el stream Arrow que consumirá la UI.
+
 ## 6. Modelo de errores
 
 ```text
 Adaptador (error técnico)
    │ mapea
    ▼
-DomainError / ApplicationError (tipado, thiserror)
-   │ propaga
+DomainError (tipado, thiserror)
+   │ propaga por la fachada
    ▼
-CoreError (frontera)
-   │ DTO serializable, sin detalles internos
+Shell (CLI / Tauri): DTO serializable, sin detalles internos
+   │
    ▼
 UI: mensaje accionable + código de correlación
 ```
 
 - Los detalles técnicos se registran con `tracing`, no se muestran.
+- La fachada expone `DomainError`; cada shell lo traduce a su DTO.
 - Nunca se devuelve un stack trace a la UI.
 - Los errores de usuario (SQL inválido, credenciales) son distintos de los
   errores internos.
@@ -158,6 +165,7 @@ Ver ADR-0003.
 | [0001](docs/adr/0001-record-architecture-decisions.md) | Registrar decisiones con ADRs |
 | [0002](docs/adr/0002-clean-architecture-and-core-ui-split.md) | Clean Architecture y separación core/UI |
 | [0003](docs/adr/0003-arrow-as-the-data-boundary.md) | Arrow IPC como frontera de datos |
+| [0004](docs/adr/0004-msrv-1-89-for-sqlite-patch.md) | MSRV 1.89 para parchear SQLite |
 
 ## 11. Flavors de compilación
 
@@ -168,7 +176,7 @@ nunca cambia las reglas del dominio.
 | --- | --- | --- |
 | `minimal` | `cargo check -p carcaj-core --no-default-features` | Dominio, aplicación y fachada sin motores |
 | `memory` | default | Adaptadores en memoria (tests, CLI, primera UI) |
-| `full` | `--features full` | `DuckDB` + Tantivy + SQLite |
+| `full` | `--features full` | `DuckDB` + SQLite (+ Tantivy pendiente) |
 | `custom` | cualquier subconjunto | Combinación explícita para un shell |
 
 ```text

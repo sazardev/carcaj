@@ -33,7 +33,7 @@ jobs:
       - run: cargo check -p carcaj-core --no-default-features
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
-      - run: cargo test --workspace
+      - run: cargo test --workspace --all-features --locked
 
   security:
     name: security · deny + audit + secrets

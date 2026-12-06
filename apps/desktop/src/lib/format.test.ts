@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { formatSourceCount } from "./format"
+import { formatKind, formatSourceCount } from "./format"
 
 describe("formatSourceCount", () => {
   it("pluralizes Spanish counts", () => {
@@ -12,5 +12,13 @@ describe("formatSourceCount", () => {
   it("rejects invalid counts", () => {
     expect(() => formatSourceCount(-1)).toThrow(RangeError)
     expect(() => formatSourceCount(1.5)).toThrow(RangeError)
+  })
+})
+
+describe("formatKind", () => {
+  it("translates known kinds and preserves unknown ones", () => {
+    expect(formatKind("local_file")).toBe("archivo")
+    expect(formatKind("relational_database")).toBe("base de datos")
+    expect(formatKind("otro")).toBe("otro")
   })
 })

@@ -1,0 +1,24 @@
+{
+  "name": "Carcaj",
+  "short_name": "Carcaj",
+  "description": "Análisis de datos local, multi-fuente y veloz.",
+  "lang": "es",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#191919",
+  "theme_color": "#191919",
+  "icons": [
+    {
+      "src": "/carcaj.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/carcaj-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

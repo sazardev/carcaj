@@ -1,0 +1,69 @@
+import { tableFromIPC } from "apache-arrow"
+
+export type ColumnInfo = {
+  readonly name: string
+  readonly type: string
+}
+
+export type QueryTable = {
+  readonly columns: readonly ColumnInfo[]
+  readonly rows: readonly (readonly string[])[]
+  readonly totalRows: number
+  readonly truncated: boolean
+}
+
+/** Extra rows decoded but not rendered, to keep React fast. */
+const MAX_RENDER_ROWS = 1000
+
+/**
+ * Decodes the Arrow IPC stream produced by the core.
+ *
+ * The core stores `carcaj.truncated` in the schema metadata, so the UI can tell
+ * a row-limited result from a complete one without a second channel.
+ */
+export function decodeQuery(input: ArrayBuffer | Uint8Array): QueryTable {
+  const table = tableFromIPC(input instanceof Uint8Array ? input : new Uint8Array(input))
+  const fields = table.schema.fields
+  const vectors = fields.map((_, index) => table.getChildAt(index))
+  const renderRows = Math.min(table.numRows, MAX_RENDER_ROWS)
+  const rows: string[][] = []
+
+  for (let row = 0; row < renderRows; row += 1) {
+    rows.push(vectors.map((vector) => formatCell(vector?.get(row))))
+  }
+
+  return {
+    columns: fields.map((field) => ({ name: field.name, type: String(field.type) })),
+    rows,
+    totalRows: table.numRows,
+    truncated: readMetadata(table.schema.metadata, "carcaj.truncated") === "true",
+  }
+}
+
+function readMetadata(metadata: unknown, key: string): string | undefined {
+  if (metadata instanceof Map) {
+    const value: unknown = metadata.get(key)
+    return typeof value === "string" ? value : undefined
+  }
+  if (typeof metadata === "object" && metadata !== null) {
+    const value = (metadata as Record<string, unknown>)[key]
+    return typeof value === "string" ? value : undefined
+  }
+
+  return undefined
+}
+
+function formatCell(value: unknown): string {
+  if (value === null || value === undefined) return "∅"
+  if (value instanceof Date) return value.toISOString()
+  if (typeof value === "bigint") return value.toString()
+  if (typeof value === "object") {
+    try {
+      return JSON.stringify(value) ?? String(value)
+    } catch {
+      return String(value)
+    }
+  }
+
+  return String(value)
+}

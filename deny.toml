@@ -3,10 +3,32 @@ all-features = true
 
 [advisories]
 yanked = "deny"
-ignore = []
+ignore = [
+    # chrono is unmaintained. It is pulled transitively by arrow-arith (Arrow
+    # 56, pinned by duckdb 1.4) and there is no safe upgrade available.
+    "RUSTSEC-2026-0543",
+    # zip is a BUILD-TIME dependency of libduckdb-sys: it only extracts the
+    # trusted DuckDB amalgamation downloaded from crates.io, never user input.
+    "RUSTSEC-2026-0367",
+    "RUSTSEC-2026-0368",
+    "RUSTSEC-2026-0369",
+    "RUSTSEC-2026-0429",
+    "RUSTSEC-2026-0545",
+    "RUSTSEC-2026-0547",
+    "RUSTSEC-2026-0548",
+]
 
 [licenses]
-allow = ["Apache-2.0", "MIT", "Unicode-3.0"]
+allow = [
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "Unicode-3.0",
+    "Zlib",
+]
 confidence-threshold = 0.93
 # Internal crates are publish = false and have no license until the project
 # chooses one (tracked in README/STACK).

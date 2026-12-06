@@ -1,10 +1,11 @@
 # Optional developer environment managed by mise (https://mise.jdx.dev).
 # Rust is pinned by rust-toolchain.toml; Node and pnpm by apps/desktop/package.json.
+# Versions are pinned for reproducibility: update them in a dedicated PR.
 # Install everything with: mise install
 [tools]
-lefthook = "latest"
-typos = "latest"
-gitleaks = "latest"
-"cargo:cargo-deny" = "latest"
-"cargo:cargo-audit" = "latest"
-"cargo:cargo-nextest" = "latest"
+lefthook = "2.2.2"
+typos = "1.53.0"
+gitleaks = "8.30.1"
+"cargo:cargo-deny" = "0.22.3"
+"cargo:cargo-audit" = "0.23.0"
+"cargo:cargo-nextest" = "0.9.152"

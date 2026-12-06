@@ -1,4 +1,5 @@
 //! End-to-end wiring test of the core facade.
+#![cfg(feature = "memory")]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use carcaj_core::Carcaj;

@@ -2,8 +2,20 @@
 
 Shell de escritorio: **Tauri 2** (Rust) + **React 19 + TypeScript + Vite**.
 
-Este crate está **fuera** del workspace del core a propósito. La UI solo puede
-depender de `carcaj-core`; nunca de `carcaj-adapters` ni de los motores.
+El crate `carcaj-desktop` (`apps/desktop/src-tauri`) está **fuera** del workspace
+del core a propósito. La UI solo puede depender de `carcaj-core`; nunca de
+`carcaj-adapters` ni de los motores.
+
+## Qué hace la UI
+
+- Lista, registra y elimina fuentes del catálogo SQLite.
+- Busca sobre los metadatos indexados.
+- Ejecuta SQL en `DuckDB` con `Ctrl/⌘ + Enter` y un límite de filas.
+- Recibe los resultados como **Arrow IPC** binario y los pinta en una tabla.
+
+Los comandos del shell viven en `src-tauri/src/lib.rs` (`core_info`,
+`list_sources`, `add_source`, `remove_source`, `search_sources`, `run_query`) y
+la capa TS en `src/lib/core.ts`.
 
 ## Desarrollo
 
@@ -30,6 +42,7 @@ La CSP de producción y la de desarrollo ya están configuradas en
 Los iconos se generan desde la marca del proyecto:
 
 ```bash
+# desde la raíz del repo
 rsvg-convert -w 1024 -h 1024 assets/carcaj-mark.svg -o assets/carcaj-mark-1024.png
-pnpm --dir apps/desktop tauri icon ../../assets/carcaj-mark-1024.png
+pnpm --dir apps/desktop tauri icon "$PWD/assets/carcaj-mark-1024.png"
 ```

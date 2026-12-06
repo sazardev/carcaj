@@ -1,10 +1,274 @@
-//! `DuckDB` query adapter (planned).
+//! `DuckDB` query adapter.
 //!
-//! Responsibilities:
-//! - open an in-process `DuckDB` connection;
-//! - register sources (files, S3, relational databases, lakehouses);
-//! - execute SQL with projection and predicate pushdown;
-//! - stream results as Arrow record batches.
+//! Owns an embedded `DuckDB` connection, executes SQL and returns Arrow record
+//! batches. The connection is guarded by a mutex because it is `Send` but not
+//! `Sync`; callers must run this on the core worker pool, never on the UI thread.
 //!
-//! This is the main data path of Carcaj. It must never block the UI thread:
-//! callers run it on the core worker pool.
+//! `duckdb-rs` materializes the Arrow result, so the engine memory is capped by
+//! [`MAX_MEMORY`] and we only retain `Query::max_rows()` rows. Streaming would
+//! need a schema the crate does not expose before execution.
+//!
+//! Known upstream limitation: `duckdb-rs` reports a mid-stream fetch error as
+//! end-of-stream, so a partial result cannot be distinguished from a complete
+//! one once the first batch was produced.
+
+use std::path::Path;
+use std::sync::Mutex;
+
+use arrow::record_batch::RecordBatch;
+use carcaj_application::{Query, QueryExecutor, QueryResult};
+use carcaj_domain::DomainError;
+use duckdb::{Config, Connection};
+
+/// Memory ceiling for the embedded engine.
+///
+/// A foundation default: revisit with benchmarks and make it configurable when
+/// the desktop shell owns real settings.
+const MAX_MEMORY: &str = "2GB";
+
+/// Executes SQL against an embedded `DuckDB` engine.
+pub struct DuckDbQueryExecutor {
+    connection: Mutex<Connection>,
+}
+
+impl std::fmt::Debug for DuckDbQueryExecutor {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("DuckDbQueryExecutor")
+            .finish_non_exhaustive()
+    }
+}
+
+impl DuckDbQueryExecutor {
+    /// Opens an in-memory engine with a hardened configuration.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DomainError::Query`] when the engine cannot start.
+    pub fn open_in_memory() -> Result<Self, DomainError> {
+        let connection =
+            Connection::open_in_memory_with_flags(hardened_config()?).map_err(map_duckdb)?;
+
+        Ok(Self::from_connection(connection))
+    }
+
+    /// Opens (or creates) an engine backed by `path`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DomainError::Query`] when the engine cannot start.
+    pub fn open(path: impl AsRef<Path>) -> Result<Self, DomainError> {
+        let connection =
+            Connection::open_with_flags(path, hardened_config()?).map_err(map_duckdb)?;
+
+        Ok(Self::from_connection(connection))
+    }
+
+    fn from_connection(connection: Connection) -> Self {
+        Self {
+            connection: Mutex::new(connection),
+        }
+    }
+}
+
+impl QueryExecutor for DuckDbQueryExecutor {
+    fn execute(&self, query: &Query) -> Result<QueryResult, DomainError> {
+        let connection = self
+            .connection
+            .lock()
+            .map_err(|_| DomainError::query("duckdb lock poisoned"))?;
+        let mut statement = connection.prepare(query.sql()).map_err(map_duckdb)?;
+        let arrow = statement.query_arrow([]).map_err(map_duckdb)?;
+        let schema = arrow.get_schema();
+        let limited = limit_batches(arrow, query.max_rows());
+
+        Ok(QueryResult::new(schema, limited.batches, limited.truncated))
+    }
+}
+
+fn hardened_config() -> Result<Config, DomainError> {
+    Config::default()
+        .enable_autoload_extension(false)
+        .map_err(map_duckdb)?
+        .max_memory(MAX_MEMORY)
+        .map_err(map_duckdb)?
+        .with("autoinstall_known_extensions", "false")
+        .map_err(map_duckdb)
+}
+
+#[derive(Debug)]
+struct LimitedBatches {
+    batches: Vec<RecordBatch>,
+    truncated: bool,
+}
+
+fn limit_batches(
+    batches: impl IntoIterator<Item = RecordBatch>,
+    max_rows: usize,
+) -> LimitedBatches {
+    let mut kept = Vec::new();
+    let mut remaining = max_rows;
+
+    for batch in batches {
+        let rows = batch.num_rows();
+
+        // Empty batches carry no rows: they must not count as truncation.
+        if rows == 0 {
+            continue;
+        }
+        if remaining == 0 {
+            return LimitedBatches {
+                batches: kept,
+                truncated: true,
+            };
+        }
+        if rows > remaining {
+            kept.push(batch.slice(0, remaining));
+            return LimitedBatches {
+                batches: kept,
+                truncated: true,
+            };
+        }
+
+        remaining -= rows;
+        kept.push(batch);
+    }
+
+    LimitedBatches {
+        batches: kept,
+        truncated: false,
+    }
+}
+
+// `map_err` passes the error by value; a reference would force closures at
+// every call site.
+#[allow(clippy::needless_pass_by_value)]
+fn map_duckdb(error: duckdb::Error) -> DomainError {
+    DomainError::query(format!("duckdb: {error}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use arrow::array::{Int32Array, StringArray};
+    use arrow::datatypes::{DataType, Field, Schema};
+
+    use super::*;
+
+    fn executor() -> DuckDbQueryExecutor {
+        DuckDbQueryExecutor::open_in_memory().unwrap()
+    }
+
+    #[test]
+    fn executes_sql_and_returns_arrow_batches() {
+        let query = Query::new("SELECT 42 AS answer, 'carcaj' AS name").unwrap();
+
+        let result = executor().execute(&query).unwrap();
+
+        assert_eq!(result.row_count(), 1);
+        assert_eq!(result.batches().len(), 1);
+        let batch = &result.batches()[0];
+        assert_eq!(batch.num_columns(), 2);
+        let answers = batch
+            .column(0)
+            .as_any()
+            .downcast_ref::<Int32Array>()
+            .unwrap();
+        assert_eq!(answers.value(0), 42);
+        let names = batch
+            .column(1)
+            .as_any()
+            .downcast_ref::<StringArray>()
+            .unwrap();
+        assert_eq!(names.value(0), "carcaj");
+    }
+
+    #[test]
+    fn streams_large_results() {
+        let query = Query::new("SELECT * FROM range(5000)")
+            .unwrap()
+            .with_max_rows(5000)
+            .unwrap();
+
+        let result = executor().execute(&query).unwrap();
+
+        assert_eq!(result.row_count(), 5000);
+        assert!(!result.is_truncated());
+    }
+
+    #[test]
+    fn truncates_to_max_rows() {
+        let query = Query::new("SELECT * FROM range(10)")
+            .unwrap()
+            .with_max_rows(3)
+            .unwrap();
+
+        let result = executor().execute(&query).unwrap();
+
+        assert_eq!(result.row_count(), 3);
+        assert!(result.is_truncated());
+    }
+
+    #[test]
+    fn reports_sql_errors() {
+        let query = Query::new("SELECT * FROM does_not_exist").unwrap();
+
+        let error = executor().execute(&query).unwrap_err();
+
+        assert!(matches!(error, DomainError::Query { .. }));
+    }
+
+    fn int_batch(values: &[i32]) -> RecordBatch {
+        let schema = Arc::new(Schema::new(vec![Field::new("n", DataType::Int32, false)]));
+
+        RecordBatch::try_new(schema, vec![Arc::new(Int32Array::from(values.to_vec()))]).unwrap()
+    }
+
+    fn kept_rows(limited: &LimitedBatches) -> usize {
+        limited.batches.iter().map(RecordBatch::num_rows).sum()
+    }
+
+    #[test]
+    fn exact_row_limit_is_not_truncated() {
+        let limited = limit_batches(vec![int_batch(&[1, 2, 3])], 3);
+
+        assert_eq!(kept_rows(&limited), 3);
+        assert!(!limited.truncated);
+    }
+
+    #[test]
+    fn row_limit_above_batch_is_not_truncated() {
+        let limited = limit_batches(vec![int_batch(&[1, 2])], 10);
+
+        assert_eq!(kept_rows(&limited), 2);
+        assert!(!limited.truncated);
+    }
+
+    #[test]
+    fn row_limit_below_batch_truncates() {
+        let limited = limit_batches(vec![int_batch(&[1, 2, 3])], 2);
+
+        assert_eq!(kept_rows(&limited), 2);
+        assert!(limited.truncated);
+    }
+
+    #[test]
+    fn row_limit_spans_multiple_batches() {
+        let limited = limit_batches(
+            vec![int_batch(&[1, 2]), int_batch(&[3, 4]), int_batch(&[5])],
+            3,
+        );
+
+        assert_eq!(kept_rows(&limited), 3);
+        assert!(limited.truncated);
+    }
+
+    #[test]
+    fn empty_batches_do_not_trigger_truncation() {
+        let limited = limit_batches(vec![int_batch(&[1, 2]), int_batch(&[])], 2);
+
+        assert_eq!(kept_rows(&limited), 2);
+        assert!(!limited.truncated);
+    }
+}

@@ -10,6 +10,9 @@ use crate::source::{DataSource, SourceId};
 pub trait SourceRepository: Send + Sync {
     /// Lists every registered source.
     ///
+    /// Implementations must return sources ordered by case-insensitive name,
+    /// then by identifier, so adapters stay interchangeable.
+    ///
     /// # Errors
     ///
     /// Returns [`DomainError::Repository`] when the backing store fails.

@@ -1,0 +1,158 @@
+import { useEffect, useState } from "react"
+
+import { QueryWorkspace } from "../components/QueryWorkspace"
+import { SourceSidebar } from "../components/SourceSidebar"
+import { type BridgeState, TopBar } from "../components/TopBar"
+import { decodeQuery, type QueryTable } from "../lib/arrow"
+import {
+  addSource,
+  type CoreInfo,
+  listSources,
+  type NewSource,
+  readCoreInfo,
+  removeSource,
+  runQuery,
+  type SearchHit,
+  type Source,
+  searchSources,
+} from "../lib/core"
+import { errorMessage } from "../lib/errors"
+
+export function WorkspaceScreen() {
+  const [bridge, setBridge] = useState<BridgeState>("connecting")
+  const [core, setCore] = useState<CoreInfo | null>(null)
+  const [sources, setSources] = useState<readonly Source[]>([])
+  const [search, setSearch] = useState("")
+  const [hits, setHits] = useState<readonly SearchHit[] | null>(null)
+  const [sql, setSql] = useState("SELECT 42 AS answer, 'carcaj' AS name")
+  const [maxRows, setMaxRows] = useState(500)
+  const [result, setResult] = useState<QueryTable | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    let active = true
+
+    Promise.all([readCoreInfo(), listSources()])
+      .then(([info, loaded]) => {
+        if (!active) return
+        setCore(info)
+        setSources(loaded)
+        setBridge("ready")
+      })
+      .catch(() => {
+        if (!active) return
+        setBridge("unavailable")
+        setError(
+          "El core no está disponible en este contexto. Abre la app de escritorio con `pnpm --dir apps/desktop tauri dev`.",
+        )
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    const text = search.trim()
+    if (text === "") {
+      setHits(null)
+      return
+    }
+
+    let active = true
+    const timer = window.setTimeout(() => {
+      searchSources(text)
+        .then((found) => {
+          if (active) setHits(found)
+        })
+        .catch((reason: unknown) => {
+          if (active) setError(errorMessage(reason))
+        })
+    }, 200)
+
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [search])
+
+  const refreshSources = async () => {
+    setSources(await listSources())
+  }
+
+  const handleAdd = async (input: NewSource) => {
+    setBusy(true)
+    setError(null)
+    try {
+      await addSource(input)
+      await refreshSources()
+      setSearch("")
+    } catch (reason) {
+      setError(errorMessage(reason))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleRemove = async (id: string) => {
+    setBusy(true)
+    setError(null)
+    try {
+      await removeSource(id)
+      await refreshSources()
+      setSearch("")
+    } catch (reason) {
+      setError(errorMessage(reason))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleRun = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      const buffer = await runQuery(sql, maxRows)
+      setResult(decodeQuery(buffer))
+    } catch (reason) {
+      setResult(null)
+      setError(errorMessage(reason))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="app">
+      <TopBar core={core} bridge={bridge} sourceCount={sources.length} />
+      <div className="app-body">
+        <SourceSidebar
+          sources={sources}
+          hits={hits}
+          search={search}
+          busy={busy}
+          disabled={bridge !== "ready"}
+          onSearch={setSearch}
+          onAdd={handleAdd}
+          onRemove={handleRemove}
+        />
+        <QueryWorkspace
+          sql={sql}
+          maxRows={maxRows}
+          busy={busy}
+          disabled={bridge !== "ready"}
+          result={result}
+          error={error}
+          onSqlChange={setSql}
+          onMaxRowsChange={setMaxRows}
+          onRun={handleRun}
+        />
+      </div>
+      <footer className="statusbar">
+        <span>{core ? `core ${core.version} · ${core.architecture}` : "core no disponible"}</span>
+        <span className="mono">local-first · Arrow IPC</span>
+      </footer>
+    </div>
+  )
+}

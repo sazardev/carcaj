@@ -13,7 +13,7 @@ crate-type = ["rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-carcaj-core = { path = "../../../crates/carcaj-core" }
+carcaj-core = { path = "../../../crates/carcaj-core", features = ["sqlite", "duckdb"] }
 serde = { version = "1", features = ["derive"] }
 tauri = { version = "2", features = [] }
 

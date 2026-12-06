@@ -13,4 +13,4 @@ pub mod source;
 pub use catalog::SourceRepository;
 pub use error::DomainError;
 pub use search::{SearchHit, SearchIndex, SearchQuery};
-pub use source::{DataSource, SourceId, SourceKind};
+pub use source::{DataSource, SourceId, SourceKind, UnknownSourceKind};

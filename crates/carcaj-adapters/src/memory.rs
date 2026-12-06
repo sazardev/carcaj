@@ -6,6 +6,7 @@
 use std::collections::BTreeMap;
 use std::sync::RwLock;
 
+use carcaj_application::{Query, QueryExecutor, QueryResult};
 use carcaj_domain::{
     DataSource, DomainError, SearchHit, SearchIndex, SearchQuery, SourceId, SourceRepository,
 };
@@ -22,8 +23,10 @@ impl SourceRepository for InMemorySourceRepository {
             .sources
             .read()
             .map_err(|_| DomainError::repository("catalog lock poisoned"))?;
+        let mut ordered: Vec<DataSource> = sources.values().cloned().collect();
+        ordered.sort_by_key(|source| (source.name().to_lowercase(), source.id()));
 
-        Ok(sources.values().cloned().collect())
+        Ok(ordered)
     }
 
     fn find(&self, id: SourceId) -> Result<Option<DataSource>, DomainError> {
@@ -141,6 +144,20 @@ impl SearchIndex for InMemorySearchIndex {
     }
 }
 
+/// Query executor for flavors without a query engine.
+///
+/// It fails explicitly instead of pretending to run SQL.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct UnavailableQueryExecutor;
+
+impl QueryExecutor for UnavailableQueryExecutor {
+    fn execute(&self, _query: &Query) -> Result<QueryResult, DomainError> {
+        Err(DomainError::query(
+            "no query engine is enabled in this flavor",
+        ))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -184,5 +201,14 @@ mod tests {
             .search(&SearchQuery::with_limit("e", 1).unwrap())
             .unwrap();
         assert_eq!(limited.len(), 1);
+    }
+
+    #[test]
+    fn unavailable_executor_reports_the_flavor() {
+        let query = Query::new("SELECT 1").unwrap();
+
+        let result = UnavailableQueryExecutor.execute(&query);
+
+        assert!(matches!(result, Err(DomainError::Query { .. })));
     }
 }

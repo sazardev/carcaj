@@ -1,13 +1,13 @@
 //! Tauri shell for the Carcaj desktop UI.
 //!
-//! This crate is deliberately thin: it translates IPC into calls on
-//! `carcaj_core` and never touches data engines directly.
+//! This crate translates IPC into calls on `carcaj_core` and never touches data
+//! engines directly. Tabular results cross the bridge as Arrow IPC bytes.
 
-use carcaj_core::Carcaj;
+use carcaj_core::{Carcaj, DataSource, Query, SearchHit, SearchQuery, SourceId, SourceKind};
 use serde::Serialize;
-use tauri::State;
+use tauri::{Manager, State};
 
-/// Core information shown by the foundation UI.
+/// Core information shown by the UI.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct CoreInfo {
@@ -15,6 +15,48 @@ struct CoreInfo {
     architecture: &'static str,
     flavor: &'static str,
     sources: usize,
+}
+
+/// A registered source, safe to send to the webview (no secrets).
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SourceDto {
+    id: String,
+    name: String,
+    kind: String,
+    location: String,
+}
+
+impl From<&DataSource> for SourceDto {
+    fn from(source: &DataSource) -> Self {
+        Self {
+            id: source.id().to_string(),
+            name: source.name().to_owned(),
+            kind: source.kind().as_str().to_owned(),
+            location: source.location().to_owned(),
+        }
+    }
+}
+
+/// A search hit, safe to send to the webview.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SearchHitDto {
+    source_id: String,
+    title: String,
+    snippet: String,
+    score: f32,
+}
+
+impl From<SearchHit> for SearchHitDto {
+    fn from(hit: SearchHit) -> Self {
+        Self {
+            source_id: hit.source_id().to_string(),
+            title: hit.title().to_owned(),
+            snippet: hit.snippet().to_owned(),
+            score: hit.score(),
+        }
+    }
 }
 
 /// Returns a small snapshot of the core.
@@ -30,11 +72,106 @@ fn core_info(core: State<'_, Carcaj>) -> Result<CoreInfo, String> {
     })
 }
 
+/// Lists every registered source.
+#[tauri::command]
+fn list_sources(core: State<'_, Carcaj>) -> Result<Vec<SourceDto>, String> {
+    core.catalog()
+        .list()
+        .map(|sources| sources.iter().map(SourceDto::from).collect())
+        .map_err(|error| error.to_string())
+}
+
+/// Registers a source and indexes it for search.
+#[tauri::command]
+fn add_source(
+    core: State<'_, Carcaj>,
+    name: String,
+    kind: String,
+    location: String,
+) -> Result<SourceDto, String> {
+    let kind = SourceKind::try_from(kind.as_str()).map_err(|error| error.to_string())?;
+    let source = core
+        .catalog()
+        .register(name, kind, location)
+        .map_err(|error| error.to_string())?;
+
+    Ok(SourceDto::from(&source))
+}
+
+/// Removes a source by id.
+#[tauri::command]
+fn remove_source(core: State<'_, Carcaj>, id: String) -> Result<bool, String> {
+    let id = id.parse::<SourceId>().map_err(|error| error.to_string())?;
+
+    core.catalog().remove(id).map_err(|error| error.to_string())
+}
+
+/// Searches the indexed source metadata.
+#[tauri::command]
+fn search_sources(
+    core: State<'_, Carcaj>,
+    text: String,
+    limit: Option<usize>,
+) -> Result<Vec<SearchHitDto>, String> {
+    let query =
+        SearchQuery::with_limit(text, limit.unwrap_or(20)).map_err(|error| error.to_string())?;
+
+    core.search()
+        .search(&query)
+        .map(|hits| hits.into_iter().map(SearchHitDto::from).collect())
+        .map_err(|error| error.to_string())
+}
+
+/// Runs SQL and returns an Arrow IPC stream as raw bytes.
+///
+/// The blocking engine work happens on Tauri's blocking pool, never on the
+/// webview thread.
+#[tauri::command]
+async fn run_query(
+    core: State<'_, Carcaj>,
+    sql: String,
+    max_rows: Option<usize>,
+) -> Result<tauri::ipc::Response, String> {
+    let core = core.inner().clone();
+
+    let bytes = tauri::async_runtime::spawn_blocking(move || -> Result<Vec<u8>, String> {
+        let mut query = Query::new(sql).map_err(|error| error.to_string())?;
+
+        if let Some(max_rows) = max_rows {
+            query = query
+                .with_max_rows(max_rows)
+                .map_err(|error| error.to_string())?;
+        }
+
+        core.query()
+            .execute(&query)
+            .and_then(|result| result.to_ipc())
+            .map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|error| error.to_string())??;
+
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
 /// Starts the desktop shell.
 pub fn run() {
     tauri::Builder::default()
-        .manage(Carcaj::in_memory())
-        .invoke_handler(tauri::generate_handler![core_info])
+        .setup(|app| {
+            let data_dir = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&data_dir)?;
+            let core = Carcaj::open(data_dir.join("carcaj.db"))?;
+            app.manage(core);
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            core_info,
+            list_sources,
+            add_source,
+            remove_source,
+            search_sources,
+            run_query
+        ])
         .run(tauri::generate_context!())
         .unwrap_or_else(|error| {
             eprintln!("carcaj-desktop: no se pudo iniciar: {error}");

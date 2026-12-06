@@ -23,7 +23,7 @@ series y las decisiones de diseño.
 | Fachada | **carcaj-core** (Rust) | Única API que consumen los shells |
 | Casos de uso | **carcaj-application** | Orquestación de puertos |
 | Dominio | **carcaj-domain** | Entidades, objetos de valor y puertos |
-| Motores | **DuckDB + Polars + Tantivy + SQLite** | Consulta, transformación, búsqueda, catálogo |
+| Motores | **DuckDB + SQLite** (integrados); **Polars + Tantivy** (planificados) | Consulta, transformación, búsqueda, catálogo |
 | Formato | **Apache Arrow** | Moneda común entre todos los motores |
 
 ## 3. Core (Rust)
@@ -36,6 +36,9 @@ series y las decisiones de diseño.
 - **thiserror** en bibliotecas; **anyhow** solo en binarios.
 - **serde** en los DTOs de la frontera, nunca en el dominio profundo.
 - **tracing** para observabilidad estructurada y redactada.
+
+> Estado: `DuckDB` y SQLite ya están integrados. Tokio, Rayon, Polars y Tantivy
+> forman parte del stack objetivo y todavía no son dependencias.
 
 ### 3.1 Motores
 
@@ -52,34 +55,51 @@ Regla: **DuckDB es la puerta de entrada a los datos**. Se usan drivers nativos
 solo cuando una extensión de DuckDB no cubre la fuente o se necesita algo que
 DuckDB no expone (por ejemplo, introspección de permisos).
 
+Series del primer corte: `duckdb` 1.4.5 exacto (sus minor rompen API; se sube en
+un PR con cambios de código), `rusqlite` 0.43.x (bundled) y `arrow` 56.x. Las
+versiones exactas viven en `Cargo.lock`.
+
+Limitaciones conocidas del primer corte:
+
+- `duckdb-rs` convierte un error de fetch a mitad de stream en fin de stream; no
+  se puede distinguir un resultado parcial de uno completo.
+- La federación de las fuentes registradas en el motor y el índice Tantivy
+  están pendientes.
+- La guarda de solo lectura es contra escrituras accidentales, no un sandbox:
+  el SQL del usuario es privilegiado y puede leer archivos y red como el
+  proceso.
+- `arrow-data` 56.x arrastra el aviso de unsoundness `RUSTSEC-2026-0442`
+  (RunEndEncoded). No usamos ese tipo; Arrow 56 está fijado por `duckdb` 1.4 y
+  se revisará al subir de versión.
+
 ### 3.2 Distribución
 
 - `duckdb` con feature `bundled` para no depender de la librería del sistema.
 - `rusqlite` con feature `bundled`.
 - Arrow con las features mínimas necesarias.
-- Las dependencias pesadas entran por **feature flags** para poder compilar un
-  core mínimo (futuro `carcaj-core` con `default-features = false`).
+- Las dependencias pesadas entran por **feature flags**: `carcaj-core` ya
+  compila con `default-features = false` (flavor `minimal`).
 
 ### 3.3 Flavors
 
 | Flavor | Features | Uso |
 | --- | --- | --- |
 | `minimal` | `--no-default-features` | Core sin motores; máxima portabilidad |
-| `memory` | default (`memory`) | Tests, CLI y primera UI |
-| `full` | `duckdb,tantivy,sqlite` | Producto de escritorio |
-| `custom` | subconjunto | Shell específico (por ejemplo, solo lectura de archivos) |
+| `memory` | default (`memory`) | Tests y UI de escritorio (el CLI añade más) |
+| `full` | `duckdb,tantivy,sqlite` | Producto de escritorio (el shell aún no lo activa) |
+| `custom` | subconjunto | Shell específico; el CLI usa `sqlite,duckdb,memory` |
 
-Un feature solo añade un adaptador. Nunca cambia la semántica del dominio. Con
-los motores reales, cada feature activará dependencias opcionales
-(`dep:duckdb`, `dep:tantivy`, ...).
+Un feature solo añade un adaptador. Nunca cambia la semántica del dominio. Cada
+feature activa dependencias opcionales (`dep:duckdb`, `dep:rusqlite`, ...).
 
 ## 4. Frontera core ⇄ UI
 
 - La UI invoca comandos Tauri. El payload tabular viaja como **Arrow IPC**,
   nunca como JSON fila a fila.
-- El contrato IPC se versiona (`contract_version` en cada respuesta).
-- La UI no conoce DuckDB, Tantivy ni SQLite. Solo importa `@carcaj/core-client`
-  (tipos generados/manuales) y `@tauri-apps/api`.
+- El contrato IPC se versiona en el metadata del schema Arrow
+  (`carcaj.contract_version`, `carcaj.row_count`, `carcaj.truncated`).
+- La UI no conoce DuckDB, Tantivy ni SQLite. Solo importa `./lib/core` (tipos
+  locales) y `@tauri-apps/api`.
 - Para el futuro core-only se puede añadir un servidor local (Arrow Flight SQL
   o JSON-RPC) sin tocar el dominio: solo un nuevo shell.
 
@@ -95,7 +115,7 @@ los motores reales, cada feature activará dependencias opcionales
 - **Vitest** para pruebas unitarias; **Playwright** para e2e cuando exista flujo.
 - Grid de resultados: **decisión pendiente (ADR)** entre Perspective (WASM,
   alto rendimiento), AG Grid (madurez) o una vista virtualizada propia.
-- **Apache Arrow JS** para leer el IPC en el frontend.
+- **Apache Arrow JS** (`apache-arrow`) para leer el IPC en el frontend.
 
 ## 6. Tooling y guard rails
 

@@ -1,14 +1,18 @@
 # Carcaj
 
+<p align="center">
+  <img src="assets/carcaj-mark.svg" width="72" height="72" alt="Carcaj" />
+</p>
+
 > Muchas fuentes. Una interfaz. Velocidad de flecha.
 
 **Carcaj** es una aplicación de escritorio para explorar, consultar y buscar datos
 dispersos en archivos locales, almacenamiento S3, bases relacionales y lakehouses
 (Iceberg/Delta) sin moverlos de su origen.
 
-**Estado:** fundación (`v0.1.0`). Todavía no hay funcionalidad de análisis: este
-repositorio define la arquitectura, las reglas de ingeniería y el esqueleto del
-core y la UI.
+**Estado:** fundación con primer corte vertical (`v0.1.0`): catálogo SQLite,
+consultas DuckDB, salida Arrow IPC, CLI headless y UI de escritorio para
+gestionar fuentes, buscar y consultar.
 
 ## Por qué
 
@@ -84,6 +88,12 @@ pnpm --dir apps/desktop install
 # Core headless
 cargo run -p carcaj-cli -- doctor
 
+# Catálogo y consultas (por defecto en XDG_DATA_HOME/carcaj/carcaj.db)
+cargo run -p carcaj-cli -- sources add --name ventas --kind local-file --location /data/ventas.parquet
+cargo run -p carcaj-cli -- sources list
+cargo run -p carcaj-cli -- query "select 42 as answer"
+cargo run -p carcaj-cli -- query --format ipc "select 42 as answer" > result.arrow
+
 # UI de escritorio
 pnpm --dir apps/desktop tauri dev
 ```
@@ -92,14 +102,17 @@ pnpm --dir apps/desktop tauri dev
 
 | Comando | Qué hace |
 | --- | --- |
-| `cargo test --workspace` | Pruebas del core (incluye doctests) |
-| `cargo clippy --workspace --all-targets -- -D warnings` | Lint de Rust |
+| `cargo test --workspace --all-features` | Pruebas del core (incluye doctests) |
+| `cargo clippy --workspace --all-targets --all-features -- -D warnings` | Lint de Rust |
 | `cargo fmt --all` | Formatea Rust |
 | `cargo check -p carcaj-core --no-default-features` | Flavor `minimal` |
 | `cargo run -p carcaj-cli -- doctor` | Estado del core y su flavor |
+| `cargo run -p carcaj-cli -- query "SELECT 42"` | Consulta DuckDB con salida de tabla |
+| `cargo run -p carcaj-cli -- query --format ipc "..." > out.arrow` | Salida Arrow IPC |
 | `cargo deny check` | Licencias, bans, avisos de seguridad |
 | `cargo audit` | Vulnerabilidades conocidas (RustSec) |
 | `pnpm --dir apps/desktop check` | Biome + TypeScript + Vitest |
+| `pnpm --dir apps/desktop audit --audit-level high` | Vulnerabilidades npm |
 | `pnpm --dir apps/desktop audit --audit-level high` | Vulnerabilidades npm |
 | `./scripts/check-architecture.sh` | Regla de dependencias |
 | `./scripts/check-file-size.sh --all` | Límites de tamaño por archivo |
@@ -112,6 +125,7 @@ pnpm --dir apps/desktop tauri dev
 - [STACK.md](STACK.md): stack técnico y decisiones de rendimiento.
 - [RULES.md](RULES.md): reglas que todo cambio debe cumplir.
 - [ARCHITECTURE.md](ARCHITECTURE.md): Clean Architecture, grafos de dependencias y flujo de datos.
+- [CHANGELOG.md](CHANGELOG.md): cambios notables.
 - [docs/adr](docs/adr): decisiones registradas (ADRs).
 
 ## Licencia
