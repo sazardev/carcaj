@@ -9,6 +9,8 @@
 
 use std::sync::Arc;
 
+#[cfg(feature = "media")]
+use carcaj_adapters::media_sysinfo::SysinfoVolumeProvider;
 #[cfg(feature = "memory")]
 use carcaj_adapters::memory::{
     InMemorySearchIndex, InMemorySourceRepository, UnavailableQueryExecutor,
@@ -16,11 +18,11 @@ use carcaj_adapters::memory::{
 
 pub use arrow;
 pub use carcaj_application::{
-    CatalogService, Query, QueryExecutor, QueryResult, QueryService, SearchService,
+    CatalogService, MediaService, Query, QueryExecutor, QueryResult, QueryService, SearchService,
 };
 pub use carcaj_domain::{
     DataSource, DomainError, SearchHit, SearchIndex, SearchQuery, SourceId, SourceKind,
-    SourceRepository,
+    SourceRepository, Volume, VolumeId, VolumeKind, VolumeProvider,
 };
 
 /// Facade consumed by every Carcaj shell.
@@ -33,6 +35,7 @@ pub struct Carcaj {
     catalog: CatalogService,
     search: SearchService,
     query: QueryService,
+    media: Option<MediaService>,
 }
 
 impl Carcaj {
@@ -40,6 +43,8 @@ impl Carcaj {
     pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
     /// Compile-time flavor of this build.
+    ///
+    /// Describes the **data engines**, not auxiliary adapters such as `media`:
     ///
     /// - `minimal`: no engine adapters (`--no-default-features`).
     /// - `memory`: in-memory adapters only (default; tests and CLI).
@@ -76,11 +81,16 @@ impl Carcaj {
         let catalog = CatalogService::new(repository, Arc::clone(&index));
         let search = SearchService::new(index);
         let query = QueryService::new(executor);
+        #[cfg(feature = "media")]
+        let media = Some(MediaService::new(Arc::new(SysinfoVolumeProvider)));
+        #[cfg(not(feature = "media"))]
+        let media = None;
 
         Self {
             catalog,
             search,
             query,
+            media,
         }
     }
 
@@ -142,5 +152,11 @@ impl Carcaj {
     #[must_use]
     pub const fn query(&self) -> &QueryService {
         &self.query
+    }
+
+    /// Returns volume discovery when the `media` feature is enabled.
+    #[must_use]
+    pub fn media(&self) -> Option<&MediaService> {
+        self.media.as_ref()
     }
 }

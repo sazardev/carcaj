@@ -8,6 +8,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.89"
 publish = false
+license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 carcaj-adapters = { path = "crates/carcaj-adapters" }
@@ -19,6 +20,7 @@ arrow = { version = "56", features = ["ipc", "prettyprint"] }
 clap = { version = "4", features = ["derive", "env"] }
 duckdb = { version = "=1.4.5", features = ["bundled"] }
 rusqlite = { version = "0.43", features = ["bundled"] }
+sysinfo = { version = "0.38.4", default-features = false, features = ["disk", "linux-netdevs"] }
 tempfile = "3"
 thiserror = "2"
 uuid = { version = "1", features = ["v7"] }

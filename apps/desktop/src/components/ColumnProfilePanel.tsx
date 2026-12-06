@@ -84,7 +84,11 @@ export function ColumnProfilePanel({ table, columnIndex, onClose }: Props) {
       {profile.histogram.length > 0 ? (
         <div className="profile-block">
           <h4>Distribución</h4>
-          <div className="mini-histogram" aria-hidden="true">
+          <div
+            className="mini-histogram"
+            role="img"
+            aria-label={`Distribución de ${profile.name}: ${profile.histogram.length} intervalos`}
+          >
             {profile.histogram.map((bin) => (
               <span
                 key={`${bin.start}-${bin.end}`}

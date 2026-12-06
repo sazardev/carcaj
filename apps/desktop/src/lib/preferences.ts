@@ -18,6 +18,12 @@ export type SidebarWidth = (typeof SIDEBAR_WIDTH_VALUES)[number]
 export const MOTION_VALUES = ["on", "off"] as const
 export type MotionPreference = (typeof MOTION_VALUES)[number]
 
+export const CONTRAST_VALUES = ["normal", "high"] as const
+export type ContrastPreference = (typeof CONTRAST_VALUES)[number]
+
+export const RADIUS_VALUES = ["normal", "soft", "sharp"] as const
+export type RadiusPreference = (typeof RADIUS_VALUES)[number]
+
 export const RUN_SHORTCUT_VALUES = ["mod-enter", "mod-shift-enter", "f5"] as const
 export type RunShortcut = (typeof RUN_SHORTCUT_VALUES)[number]
 
@@ -45,7 +51,10 @@ export type Preferences = {
   readonly sidebar: SidebarPosition
   readonly sidebarWidth: SidebarWidth
   readonly motion: MotionPreference
+  readonly contrast: ContrastPreference
+  readonly radius: RadiusPreference
   readonly tableStripes: boolean
+  readonly editorWrap: boolean
   readonly runShortcut: RunShortcut
 }
 
@@ -57,7 +66,10 @@ export const DEFAULT_PREFERENCES: Preferences = {
   sidebar: "left",
   sidebarWidth: "normal",
   motion: "on",
+  contrast: "normal",
+  radius: "normal",
   tableStripes: false,
+  editorWrap: false,
   runShortcut: "mod-enter",
 }
 
@@ -90,7 +102,10 @@ export function normalizePreferences(value: unknown): Preferences {
     sidebar: pick(record.sidebar, SIDEBAR_VALUES, DEFAULT_PREFERENCES.sidebar),
     sidebarWidth: pick(record.sidebarWidth, SIDEBAR_WIDTH_VALUES, DEFAULT_PREFERENCES.sidebarWidth),
     motion: pick(record.motion, MOTION_VALUES, DEFAULT_PREFERENCES.motion),
+    contrast: pick(record.contrast, CONTRAST_VALUES, DEFAULT_PREFERENCES.contrast),
+    radius: pick(record.radius, RADIUS_VALUES, DEFAULT_PREFERENCES.radius),
     tableStripes: pickBoolean(record.tableStripes, DEFAULT_PREFERENCES.tableStripes),
+    editorWrap: pickBoolean(record.editorWrap, DEFAULT_PREFERENCES.editorWrap),
     runShortcut: pick(record.runShortcut, RUN_SHORTCUT_VALUES, DEFAULT_PREFERENCES.runShortcut),
   }
 }
@@ -137,7 +152,10 @@ export function applyPreferences(preferences: Preferences): ResolvedTheme {
   root.setAttribute("data-sidebar", preferences.sidebar)
   root.setAttribute("data-sidebar-width", preferences.sidebarWidth)
   root.setAttribute("data-motion", preferences.motion)
+  root.setAttribute("data-contrast", preferences.contrast)
+  root.setAttribute("data-radius", preferences.radius)
   root.setAttribute("data-table-stripes", preferences.tableStripes ? "on" : "off")
+  root.setAttribute("data-editor-wrap", preferences.editorWrap ? "on" : "off")
 
   return resolvedTheme
 }

@@ -37,7 +37,7 @@ export function SourcesSettings() {
           {error}
         </p>
       ) : null}
-      {sources === null ? <p className="empty">Cargando…</p> : null}
+      {sources === null && error === null ? <p className="empty">Cargando…</p> : null}
       {sources !== null && sources.length === 0 ? (
         <p className="empty">No hay fuentes registradas.</p>
       ) : null}

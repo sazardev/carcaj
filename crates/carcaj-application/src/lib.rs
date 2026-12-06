@@ -6,9 +6,11 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 
 pub mod catalog;
+pub mod media;
 pub mod query;
 pub mod search;
 
 pub use catalog::CatalogService;
+pub use media::MediaService;
 pub use query::{Query, QueryExecutor, QueryResult, QueryService};
 pub use search::SearchService;

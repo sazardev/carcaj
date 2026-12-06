@@ -21,10 +21,11 @@ type ChartInstance = ReturnType<typeof init>
 type Props = {
   readonly option: EChartsOption
   readonly className?: string
+  readonly label?: string
 }
 
 /** Thin React wrapper around an ECharts canvas, resized with its container. */
-export function EChart({ option, className }: Props) {
+export function EChart({ option, className, label }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<ChartInstance | null>(null)
 
@@ -50,5 +51,12 @@ export function EChart({ option, className }: Props) {
     chartRef.current?.setOption(option, true)
   }, [option])
 
-  return <div ref={containerRef} className={className ?? "chart-canvas"} />
+  return (
+    <div
+      ref={containerRef}
+      className={className ?? "chart-canvas"}
+      role="img"
+      aria-label={label ?? "Gráfico de resultados"}
+    />
+  )
 }

@@ -1,6 +1,7 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom"
 
+import { CommandPalette } from "./components/CommandPalette"
 import { NotFoundScreen } from "./screens/NotFoundScreen"
 import { SettingsScreen } from "./screens/SettingsScreen"
 import { AboutSettings } from "./screens/settings/AboutSettings"
@@ -11,12 +12,17 @@ import { WorkspaceScreen } from "./screens/WorkspaceScreen"
 
 export function App() {
   const navigate = useNavigate()
+  const [paletteOpen, setPaletteOpen] = useState(false)
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key === ",") {
         event.preventDefault()
         navigate("/settings")
+      }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault()
+        setPaletteOpen((open) => !open)
       }
     }
 
@@ -28,16 +34,19 @@ export function App() {
   }, [navigate])
 
   return (
-    <Routes>
-      <Route path="/" element={<WorkspaceScreen />} />
-      <Route path="/settings" element={<SettingsScreen />}>
-        <Route index element={<Navigate to="appearance" replace />} />
-        <Route path="appearance" element={<AppearanceSettings />} />
-        <Route path="sources" element={<SourcesSettings />} />
-        <Route path="sources/:sourceId" element={<SourceSettings />} />
-        <Route path="about" element={<AboutSettings />} />
-      </Route>
-      <Route path="*" element={<NotFoundScreen />} />
-    </Routes>
+    <>
+      <Routes>
+        <Route path="/" element={<WorkspaceScreen />} />
+        <Route path="/settings" element={<SettingsScreen />}>
+          <Route index element={<Navigate to="appearance" replace />} />
+          <Route path="appearance" element={<AppearanceSettings />} />
+          <Route path="sources" element={<SourcesSettings />} />
+          <Route path="sources/:sourceId" element={<SourceSettings />} />
+          <Route path="about" element={<AboutSettings />} />
+        </Route>
+        <Route path="*" element={<NotFoundScreen />} />
+      </Routes>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+    </>
   )
 }

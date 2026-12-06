@@ -15,6 +15,21 @@
   --motion: 0ms;
 }
 
+[data-contrast="high"] {
+  --text-soft: var(--text);
+  --text-faint: var(--text-soft);
+}
+
+[data-radius="soft"] {
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+[data-radius="sharp"] {
+  --radius: 0;
+  --radius-sm: 0;
+}
+
 [data-sidebar-width="narrow"] {
   --sidebar-width: 232px;
 }
@@ -31,7 +46,6 @@
   --code-size: 13.5px;
 }
 
-.editor,
 table {
   font-size: var(--code-size);
 }
@@ -65,11 +79,6 @@ table {
   padding: 4px 10px;
 }
 
-[data-density="compact"] .editor {
-  min-height: 110px;
-  padding: 10px 12px;
-}
-
 [data-density="spacious"] .workspace {
   gap: 24px;
   padding: 24px 32px;
@@ -86,11 +95,6 @@ table {
 
 [data-density="spacious"] tbody td {
   padding: 9px 14px;
-}
-
-[data-density="spacious"] .editor {
-  min-height: 160px;
-  padding: 18px 20px;
 }
 
 @media (min-width: 901px) {

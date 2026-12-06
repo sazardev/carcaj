@@ -71,6 +71,7 @@ La UI **nunca** importa `carcaj-adapters`, aunque esté en el mismo workspace.
 | `SourceRepository` | domain | SQLite (`SqliteSourceRepository`), memoria |
 | `SearchIndex` | domain | memoria; Tantivy pendiente |
 | `QueryExecutor` | application | `DuckDB` (`DuckDbQueryExecutor`); `UnavailableQueryExecutor` falla explícitamente en flavor `memory` |
+| `VolumeProvider` | domain | `sysinfo` (`SysinfoVolumeProvider`, feature `media`), fakes en tests |
 | `SecretStore` (futuro) | application | Llavero del SO |
 | `SourceConnector` (futuro) | application | Archivos, S3, Postgres, MySQL, Iceberg, Delta |
 

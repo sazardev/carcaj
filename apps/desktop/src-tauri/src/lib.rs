@@ -3,7 +3,9 @@
 //! This crate translates IPC into calls on `carcaj_core` and never touches data
 //! engines directly. Tabular results cross the bridge as Arrow IPC bytes.
 
-use carcaj_core::{Carcaj, DataSource, Query, SearchHit, SearchQuery, SourceId, SourceKind};
+use carcaj_core::{
+    Carcaj, DataSource, Query, SearchHit, SearchQuery, SourceId, SourceKind, Volume,
+};
 use serde::Serialize;
 use tauri::{Manager, State};
 
@@ -55,6 +57,35 @@ impl From<SearchHit> for SearchHitDto {
             title: hit.title().to_owned(),
             snippet: hit.snippet().to_owned(),
             score: hit.score(),
+        }
+    }
+}
+
+/// A mounted volume, safe to send to the webview.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct VolumeDto {
+    id: String,
+    label: Option<String>,
+    mount_point: String,
+    kind: String,
+    read_only: bool,
+    total_bytes: u64,
+    available_bytes: u64,
+    file_system: Option<String>,
+}
+
+impl From<Volume> for VolumeDto {
+    fn from(volume: Volume) -> Self {
+        Self {
+            id: volume.id().as_str().to_owned(),
+            label: volume.label().map(ToOwned::to_owned),
+            mount_point: volume.mount_point().to_string_lossy().into_owned(),
+            kind: volume.kind().as_str().to_owned(),
+            read_only: volume.read_only(),
+            total_bytes: volume.total_bytes(),
+            available_bytes: volume.available_bytes(),
+            file_system: volume.file_system().map(ToOwned::to_owned),
         }
     }
 }
@@ -122,6 +153,25 @@ fn search_sources(
         .map_err(|error| error.to_string())
 }
 
+/// Lists mounted volumes: external disks, USB media and network shares.
+#[tauri::command]
+async fn list_volumes(core: State<'_, Carcaj>) -> Result<Vec<VolumeDto>, String> {
+    let core = core.inner().clone();
+
+    tauri::async_runtime::spawn_blocking(move || {
+        let media = core
+            .media()
+            .ok_or_else(|| "media support is not enabled".to_owned())?;
+
+        media
+            .list()
+            .map(|volumes| volumes.into_iter().map(VolumeDto::from).collect())
+            .map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 /// Runs SQL and returns an Arrow IPC stream as raw bytes.
 ///
 /// The blocking engine work happens on Tauri's blocking pool, never on the
@@ -170,6 +220,7 @@ pub fn run() {
             add_source,
             remove_source,
             search_sources,
+            list_volumes,
             run_query
         ])
         .run(tauri::generate_context!())

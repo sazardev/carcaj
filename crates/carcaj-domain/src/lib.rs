@@ -9,8 +9,10 @@ pub mod catalog;
 pub mod error;
 pub mod search;
 pub mod source;
+pub mod volume;
 
 pub use catalog::SourceRepository;
 pub use error::DomainError;
 pub use search::{SearchHit, SearchIndex, SearchQuery};
 pub use source::{DataSource, SourceId, SourceKind, UnknownSourceKind};
+pub use volume::{Volume, VolumeId, VolumeKind, VolumeProvider};

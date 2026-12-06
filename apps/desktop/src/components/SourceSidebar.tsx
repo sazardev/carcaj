@@ -1,7 +1,7 @@
-import { type FormEvent, useState } from "react"
+import { type FormEvent, useEffect, useState } from "react"
 
-import type { NewSource, SearchHit, Source } from "../lib/core"
-import { formatKind } from "../lib/format"
+import { listVolumes, type NewSource, type SearchHit, type Source, type Volume } from "../lib/core"
+import { formatBytes, formatKind } from "../lib/format"
 
 const KINDS = [
   { value: "local_file", label: "Archivo local" },
@@ -16,8 +16,9 @@ type Props = {
   readonly search: string
   readonly busy: boolean
   readonly disabled: boolean
+  readonly error: string | null
   readonly onSearch: (value: string) => void
-  readonly onAdd: (source: NewSource) => void
+  readonly onAdd: (source: NewSource) => Promise<boolean>
   readonly onRemove: (id: string) => void
 }
 
@@ -27,6 +28,7 @@ export function SourceSidebar({
   search,
   busy,
   disabled,
+  error,
   onSearch,
   onAdd,
   onRemove,
@@ -35,15 +37,38 @@ export function SourceSidebar({
   const [name, setName] = useState("")
   const [kind, setKind] = useState("local_file")
   const [location, setLocation] = useState("")
+  const [volumeId, setVolumeId] = useState("")
+  const [pendingRemove, setPendingRemove] = useState<string | null>(null)
+  const [volumes, setVolumes] = useState<readonly Volume[]>([])
   const canSubmit = name.trim() !== "" && location.trim() !== ""
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    if (!adding) return
+
+    let active = true
+    listVolumes()
+      .then((found) => {
+        if (active) setVolumes(found)
+      })
+      .catch(() => {
+        if (active) setVolumes([])
+      })
+
+    return () => {
+      active = false
+    }
+  }, [adding])
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!canSubmit) return
 
-    onAdd({ name: name.trim(), kind, location: location.trim() })
+    const created = await onAdd({ name: name.trim(), kind, location: location.trim() })
+    if (!created) return
+
     setName("")
     setLocation("")
+    setVolumeId("")
     setAdding(false)
   }
 
@@ -67,6 +92,7 @@ export function SourceSidebar({
           onChange={(event) => onSearch(event.target.value)}
           placeholder="Buscar fuentes…"
           aria-label="Buscar fuentes"
+          disabled={disabled}
         />
         {search !== "" ? (
           <button
@@ -79,6 +105,12 @@ export function SourceSidebar({
           </button>
         ) : null}
       </div>
+
+      {error !== null ? (
+        <p className="alert" role="alert">
+          {error}
+        </p>
+      ) : null}
 
       {adding ? (
         <form className="source-form" onSubmit={submit}>
@@ -104,10 +136,34 @@ export function SourceSidebar({
             <span>Ubicación</span>
             <input
               value={location}
-              onChange={(event) => setLocation(event.target.value)}
+              onChange={(event) => {
+                setLocation(event.target.value)
+                setVolumeId("")
+              }}
               placeholder="/data/ventas.parquet"
             />
           </label>
+          {volumes.length > 0 ? (
+            <label className="field">
+              <span>Volumen</span>
+              <select
+                value={volumeId}
+                onChange={(event) => {
+                  const volume = volumes.find((entry) => entry.id === event.target.value)
+                  setVolumeId(event.target.value)
+                  if (volume) setLocation(volume.mountPoint)
+                }}
+              >
+                <option value="">Elegir…</option>
+                {volumes.map((volume) => (
+                  <option key={volume.id} value={volume.id}>
+                    {volume.label ?? volume.mountPoint} · {formatBytes(volume.availableBytes)}{" "}
+                    libres
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <button
             type="submit"
             className="button primary"
@@ -127,7 +183,9 @@ export function SourceSidebar({
               {hits.map((hit) => (
                 <li key={hit.sourceId} className="source-item">
                   <div className="source-head">
-                    <span className="source-name">{hit.title}</span>
+                    <span className="source-name" title={hit.title}>
+                      {hit.title}
+                    </span>
                     <span className="score">{hit.score.toFixed(2)}</span>
                   </div>
                   <p className="source-snippet">
@@ -144,19 +202,45 @@ export function SourceSidebar({
               {sources.map((source) => (
                 <li key={source.id} className="source-item">
                   <div className="source-head">
-                    <span className="source-name">{source.name}</span>
-                    <button
-                      type="button"
-                      className="icon-button"
-                      onClick={() => onRemove(source.id)}
-                      disabled={disabled || busy}
-                      aria-label={`Eliminar ${source.name}`}
-                    >
-                      ×
-                    </button>
+                    <span className="source-name" title={source.name}>
+                      {source.name}
+                    </span>
+                    {pendingRemove === source.id ? (
+                      <span className="source-confirm">
+                        <button
+                          type="button"
+                          className="button danger small"
+                          onClick={() => {
+                            setPendingRemove(null)
+                            onRemove(source.id)
+                          }}
+                        >
+                          Eliminar
+                        </button>
+                        <button
+                          type="button"
+                          className="button ghost small"
+                          onClick={() => setPendingRemove(null)}
+                        >
+                          Cancelar
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="icon-button"
+                        onClick={() => setPendingRemove(source.id)}
+                        disabled={disabled || busy}
+                        aria-label={`Eliminar ${source.name}`}
+                      >
+                        ×
+                      </button>
+                    )}
                   </div>
                   <span className="source-kind">{formatKind(source.kind)}</span>
-                  <code className="source-location">{source.location}</code>
+                  <code className="source-location" title={source.location}>
+                    {source.location}
+                  </code>
                 </li>
               ))}
             </ul>

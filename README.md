@@ -4,15 +4,25 @@
   <img src="assets/carcaj-mark.svg" width="72" height="72" alt="Carcaj" />
 </p>
 
+<p align="center">
+  <a href="https://github.com/sazardev/carcaj/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/sazardev/carcaj/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="LICENSE-MIT"><img alt="Licencia" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg" /></a>
+  <img alt="Rust 1.89+" src="https://img.shields.io/badge/rust-1.89%2B-orange.svg" />
+  <img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" />
+</p>
+
 > Muchas fuentes. Una interfaz. Velocidad de flecha.
 
-**Carcaj** es una aplicación de escritorio para explorar, consultar y buscar datos
-dispersos en archivos locales, almacenamiento S3, bases relacionales y lakehouses
-(Iceberg/Delta) sin moverlos de su origen.
+**Carcaj** es una aplicación de escritorio para explorar, consultar y buscar
+datos dispersos en archivos locales, discos externos, almacenamiento S3, bases
+relacionales y lakehouses (Iceberg/Delta) sin moverlos de su origen.
 
-**Estado:** fundación con primer corte vertical (`v0.1.0`): catálogo SQLite,
-consultas DuckDB, salida Arrow IPC, CLI headless y UI de escritorio para
-gestionar fuentes, buscar y consultar.
+![Workspace de Carcaj con datos de ejemplo](docs/assets/workspace.png)
+
+**Estado:** fundación con primer corte vertical (`v0.1.0`). El core Rust, la
+CLI y la UI de escritorio funcionan; las integraciones de datos remotas están
+en diseño ([docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)). Todavía no hay
+binarios publicados: compila desde el código.
 
 ## Por qué
 
@@ -21,6 +31,29 @@ gestionar fuentes, buscar y consultar.
   de servidor que mueven los datos a otro lado.
 - La latencia mata la exploración: si una consulta tarda, dejas de preguntar.
 - Los datos sensibles no deberían salir de tu máquina para poder analizarlos.
+
+## Qué incluye hoy
+
+- **Core Rust** con Clean Architecture: dominio, aplicación, adaptadores y
+  fachada (`carcaj-core`) sin dependencias de UI.
+- **Catálogo SQLite** persistente y **DuckDB** embebido para consultar.
+- **Resultados Arrow IPC** de punta a punta.
+- **CLI headless** (`carcaj doctor`, fuentes y consultas).
+- **UI de escritorio** (Tauri 2 + React 19): panel de fuentes, búsqueda, editor
+  SQL con resaltado, tabla interactiva y pantalla de ajustes con rutas propias.
+- **Vistas de datos**: barras, líneas, área, dona, dispersión, histograma y KPI,
+  más perfil de columna (nulos, distintos, mín/máx/media, top valores).
+- **Grid de resultados**: selección con ratón y teclado, copia de celda/fila/
+  columna/selección y exportación a TSV, CSV, JSON, JSONL, Markdown, texto, SQL
+  y Arrow IPC. Menú contextual con acciones según el contexto.
+- **Temas monocromáticos**, tipografía, densidad, layout y atajos configurables.
+- **Detección de volúmenes** montados (discos externos, USB y shares de red).
+- **Modo seed**: la UI funciona con datos de ejemplo en el navegador, sin
+  backend, para iterar en el diseño.
+- **Guard rails**: clippy estricto, `cargo-deny`/`cargo-audit`, typos, límites de
+  tamaño, hooks de git y CI.
+
+![Gráficos y perfil de columna](docs/assets/chart.png)
 
 ## Arquitectura en una mirada
 
@@ -35,11 +68,11 @@ gestionar fuentes, buscar y consultar.
 │  │ carcaj-application · casos de uso │  │
 │  │ carcaj-domain · entidades, puertos│  │
 │  └────────────────────────────────────┘  │
-│  carcaj-adapters · DuckDB, Tantivy,      │
-│                    SQLite, S3, ...        │
+│  carcaj-adapters · DuckDB, SQLite,       │
+│                    sysinfo, memoria     │
 └─────────────────────┬────────────────────┘
                       │
-   archivos locales · S3 · Postgres · MySQL · SQLite · Iceberg · Delta
+   archivos locales · volúmenes · S3 · Postgres · MySQL · SQLite · Iceberg · Delta
 ```
 
 El **core no depende de la UI**. Se puede ejecutar sin ella (`carcaj-cli`, y en el
@@ -53,17 +86,21 @@ carcaj/
 ├── crates/
 │   ├── carcaj-domain/         # Entidades, objetos de valor y puertos
 │   ├── carcaj-application/    # Casos de uso que orquestan puertos
-│   ├── carcaj-adapters/       # Implementaciones (DuckDB, Tantivy, SQLite...)
+│   ├── carcaj-adapters/       # DuckDB, SQLite, sysinfo, memoria
 │   └── carcaj-core/           # Fachada + composition root
 ├── apps/
-│   ├── carcaj-cli/            # Shell headless (prueba de que el core es independiente)
+│   ├── carcaj-cli/            # Shell headless
 │   └── desktop/               # Tauri + React (UI)
-├── docs/adr/                  # Decisiones de arquitectura
+├── docs/
+│   ├── adr/                   # Decisiones de arquitectura
+│   ├── assets/                # Capturas
+│   └── INTEGRATIONS.md        # Roadmap técnico de integraciones
 ├── scripts/                   # Guard rails ejecutables
 ├── SPEC.md                    # Qué construimos y para quién
 ├── STACK.md                   # Con qué lo construimos y por qué
-├── RULES.md                   # Reglas de ingeniería del proyecto
-└── ARCHITECTURE.md            # Cómo está estructurado el sistema
+├── RULES.md                   # Reglas de ingeniería
+├── ARCHITECTURE.md            # Cómo está estructurado el sistema
+└── CONTRIBUTING.md            # Cómo contribuir
 ```
 
 ## Requisitos
@@ -74,11 +111,11 @@ carcaj/
 - **mise** (opcional) para instalar las herramientas de `mise.toml`.
 - Dependencias de sistema de Tauri. En Linux/Arch:
   `base-devel curl wget file openssl webkit2gtk-4.1 librsvg`.
-- Opcional pero recomendado: `cargo-deny`, `cargo-audit`, `typos`, `gitleaks`.
 
 ## Arranque
 
 ```bash
+git clone https://github.com/sazardev/carcaj.git
 cd carcaj
 mise install                    # opcional: herramientas de desarrollo
 cp .env.example .env            # opcional: configuración local no secreta
@@ -108,11 +145,9 @@ pnpm --dir apps/desktop tauri dev
 | `cargo check -p carcaj-core --no-default-features` | Flavor `minimal` |
 | `cargo run -p carcaj-cli -- doctor` | Estado del core y su flavor |
 | `cargo run -p carcaj-cli -- query "SELECT 42"` | Consulta DuckDB con salida de tabla |
-| `cargo run -p carcaj-cli -- query --format ipc "..." > out.arrow` | Salida Arrow IPC |
 | `cargo deny check` | Licencias, bans, avisos de seguridad |
 | `cargo audit` | Vulnerabilidades conocidas (RustSec) |
 | `pnpm --dir apps/desktop check` | Biome + TypeScript + Vitest |
-| `pnpm --dir apps/desktop audit --audit-level high` | Vulnerabilidades npm |
 | `pnpm --dir apps/desktop audit --audit-level high` | Vulnerabilidades npm |
 | `./scripts/check-architecture.sh` | Regla de dependencias |
 | `./scripts/check-file-size.sh --all` | Límites de tamaño por archivo |
@@ -125,10 +160,30 @@ pnpm --dir apps/desktop tauri dev
 - [STACK.md](STACK.md): stack técnico y decisiones de rendimiento.
 - [RULES.md](RULES.md): reglas que todo cambio debe cumplir.
 - [ARCHITECTURE.md](ARCHITECTURE.md): Clean Architecture, grafos de dependencias y flujo de datos.
+- [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md): roadmap técnico de integraciones.
 - [CHANGELOG.md](CHANGELOG.md): cambios notables.
 - [docs/adr](docs/adr): decisiones registradas (ADRs).
+- [SECURITY.md](SECURITY.md): cómo reportar vulnerabilidades.
+
+## Contribuir
+
+Las contribuciones son bienvenidas: código, documentación, tests, traducciones
+o reportes de bugs.
+
+1. Lee [CONTRIBUTING.md](CONTRIBUTING.md) y [RULES.md](RULES.md).
+2. Abre un issue antes de un cambio grande.
+3. Haz un fork, una rama `feat/...` o `fix/...` y un PR pequeño con cómo lo probaste.
+
+Los issues etiquetados como `good first issue` son un buen punto de partida.
+Al participar aceptas el [código de conducta](CODE_OF_CONDUCT.md).
 
 ## Licencia
 
-Por definir. Hasta que se añada una licencia, todos los derechos quedan
-reservados.
+Doble licencia **MIT OR Apache-2.0**, la convención del ecosistema Rust. Puedes
+usar Carcaj bajo cualquiera de las dos:
+
+- [LICENSE-MIT](LICENSE-MIT)
+- [LICENSE-APACHE](LICENSE-APACHE)
+
+Salvo que indiques lo contrario, cualquier contribución se entiende licenciada
+bajo estos mismos términos.

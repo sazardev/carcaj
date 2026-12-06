@@ -67,6 +67,17 @@ export function ChartPanel({ table }: Props) {
   const needsX = type !== "kpi"
   const needsY = type !== "histogram"
   const needsAggregation = type !== "scatter" && type !== "histogram"
+  const typeLabel = CHART_TYPES.find((entry) => entry.value === type)?.label ?? "Gráfico"
+  const xName = table.columns[xValue]?.name ?? "X"
+  const yName = table.columns[yValue]?.name ?? "Y"
+  const chartLabel =
+    series?.kind === "histogram"
+      ? `Histograma de ${xName}`
+      : series?.kind === "scatter"
+        ? `Dispersión de ${xName} frente a ${yName}`
+        : series?.kind === "category"
+          ? `${typeLabel} de ${yName} por ${xName}`
+          : typeLabel
 
   return (
     <div className="chart-panel">
@@ -140,7 +151,7 @@ export function ChartPanel({ table }: Props) {
           <strong>{series.value}</strong>
         </div>
       ) : option !== null ? (
-        <EChart option={option} />
+        <EChart option={option} label={chartLabel} />
       ) : (
         <p className="chart-empty">No hay datos compatibles con este gráfico.</p>
       )}

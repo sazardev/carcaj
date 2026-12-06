@@ -1,0 +1,74 @@
+name: Bug
+description: Algo no funciona como debería
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar. No incluyas secretos, credenciales ni datos privados.
+
+  - type: input
+    id: version
+    attributes:
+      label: Versión o commit
+      description: "Versión del release o salida de `git rev-parse --short HEAD`."
+      placeholder: v0.1.0 / 7bddd9d
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Core Rust
+        - UI de escritorio
+        - CLI
+        - Catálogo SQLite
+        - Motor DuckDB
+        - Documentación
+        - Otro
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamiento esperado
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Comportamiento actual
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs o capturas
+      description: Redacta rutas, nombres de usuario y datos sensibles.
+      render: shell
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: He buscado issues duplicados
+          required: true
+        - label: No incluyo secretos ni datos privados
+          required: true

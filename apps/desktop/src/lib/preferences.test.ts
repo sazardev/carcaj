@@ -17,7 +17,10 @@ describe("normalizePreferences", () => {
       sidebar: "right",
       sidebarWidth: "wide",
       motion: "off",
+      contrast: "high",
+      radius: "sharp",
       tableStripes: true,
+      editorWrap: true,
       runShortcut: "f5",
     })
 
@@ -29,7 +32,10 @@ describe("normalizePreferences", () => {
       sidebar: "right",
       sidebarWidth: "wide",
       motion: "off",
+      contrast: "high",
+      radius: "sharp",
       tableStripes: true,
+      editorWrap: true,
       runShortcut: "f5",
     })
   })
@@ -39,14 +45,20 @@ describe("normalizePreferences", () => {
       theme: "neon",
       uiFont: "comic",
       density: 42,
+      contrast: "neon",
+      radius: 3,
       tableStripes: "yes",
+      editorWrap: "yes",
       runShortcut: null,
     })
 
     expect(normalized.theme).toBe("system")
     expect(normalized.uiFont).toBe("sans")
     expect(normalized.density).toBe("normal")
+    expect(normalized.contrast).toBe("normal")
+    expect(normalized.radius).toBe("normal")
     expect(normalized.tableStripes).toBe(false)
+    expect(normalized.editorWrap).toBe(false)
     expect(normalized.runShortcut).toBe("mod-enter")
   })
 })

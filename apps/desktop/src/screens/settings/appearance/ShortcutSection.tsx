@@ -34,6 +34,10 @@ export function ShortcutSection() {
           <span>Abrir ajustes</span>
           <kbd>Ctrl/⌘ + ,</kbd>
         </li>
+        <li>
+          <span>Paleta de comandos</span>
+          <kbd>Ctrl/⌘ + K</kbd>
+        </li>
       </ul>
     </SettingSection>
   )

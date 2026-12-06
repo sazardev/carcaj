@@ -7,6 +7,7 @@ import {
   seedRemoveSource,
   seedSearch,
   seedSources,
+  seedVolumes,
 } from "./seed"
 
 /** Snapshot returned by the Tauri `core_info` command. */
@@ -38,6 +39,18 @@ export type SearchHit = {
   readonly title: string
   readonly snippet: string
   readonly score: number
+}
+
+/** A mounted volume: external disk, USB media or network share. */
+export type Volume = {
+  readonly id: string
+  readonly label: string | null
+  readonly mountPoint: string
+  readonly kind: string
+  readonly readOnly: boolean
+  readonly totalBytes: number
+  readonly availableBytes: number
+  readonly fileSystem: string | null
 }
 
 /**
@@ -78,6 +91,13 @@ export async function searchSources(text: string, limit = 20): Promise<SearchHit
   if (isSeedMode()) return seedSearch(text, limit)
 
   return invoke<SearchHit[]>("search_sources", { text, limit })
+}
+
+/** Lists mounted volumes so the user can point a source at a disk or USB stick. */
+export async function listVolumes(): Promise<Volume[]> {
+  if (isSeedMode()) return seedVolumes()
+
+  return invoke<Volume[]>("list_volumes")
 }
 
 /** Runs SQL and returns the raw Arrow IPC stream sent by the core. */

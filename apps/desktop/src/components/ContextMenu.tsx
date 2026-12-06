@@ -76,7 +76,13 @@ export function ContextMenu({ x, y, label, items, onClose }: Props) {
 
       const index = focusable.indexOf(document.activeElement as HTMLButtonElement)
 
-      if (event.key === "ArrowDown") {
+      if (event.key === "Tab") {
+        event.preventDefault()
+        const next = event.shiftKey
+          ? (index - 1 + focusable.length) % focusable.length
+          : (index + 1) % focusable.length
+        focusable[next]?.focus()
+      } else if (event.key === "ArrowDown") {
         event.preventDefault()
         focusable[(index + 1) % focusable.length]?.focus()
       } else if (event.key === "ArrowUp") {
@@ -111,12 +117,13 @@ export function ContextMenu({ x, y, label, items, onClose }: Props) {
   }, [])
 
   const renderItems = (entries: readonly MenuItem[], nested: boolean) => (
-    <menu
+    <div
       className={nested ? "context-list nested" : "context-list"}
+      role="menu"
       aria-label={nested ? undefined : label}
     >
       {entries.map((item) => (
-        <li
+        <div
           key={item.id}
           role="none"
           className={item.separatorBefore === true ? "context-separator" : undefined}
@@ -157,9 +164,9 @@ export function ContextMenu({ x, y, label, items, onClose }: Props) {
               {item.hint !== undefined ? <span className="context-hint">{item.hint}</span> : null}
             </button>
           )}
-        </li>
+        </div>
       ))}
-    </menu>
+    </div>
   )
 
   return createPortal(

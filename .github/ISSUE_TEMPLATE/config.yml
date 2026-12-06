@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentación
+    url: https://github.com/sazardev/carcaj#documentación
+    about: Lee README, RULES, ARCHITECTURE y el roadmap antes de abrir un issue.
+  - name: Seguridad
+    url: https://github.com/sazardev/carcaj/security/advisories/new
+    about: Reporta vulnerabilidades de forma privada, no en un issue público.

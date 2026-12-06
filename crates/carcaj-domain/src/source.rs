@@ -208,14 +208,37 @@ impl DataSource {
     }
 }
 
-/// Returns whether a URL-like location embeds userinfo (`user:password@host`).
+/// Returns whether a location embeds a password or token.
+///
+/// Detects userinfo with a password (`user:secret@host`), query strings and
+/// DSN-style parameters (`?password=...`, `token=...`).
 fn contains_credentials(location: &str) -> bool {
+    let lower = location.to_ascii_lowercase();
+    let has_secret_parameter = ["password", "passwd", "pwd", "secret", "token"]
+        .iter()
+        .any(|key| {
+            let marker = format!("{key}=");
+            lower.match_indices(&marker).any(|(index, _)| {
+                index == 0
+                    || matches!(
+                        lower.as_bytes().get(index - 1).copied(),
+                        Some(b'?' | b'&' | b' ' | b';')
+                    )
+            })
+        });
+    if has_secret_parameter {
+        return true;
+    }
+
     let Some((_, rest)) = location.split_once("://") else {
         return false;
     };
     let authority = rest.split('/').next().unwrap_or(rest);
 
-    authority.contains('@')
+    match authority.split_once('@') {
+        Some((userinfo, _)) => userinfo.contains(':'),
+        None => false,
+    }
 }
 
 #[cfg(test)]
@@ -270,6 +293,28 @@ mod tests {
             "postgres://localhost/db",
         )
         .unwrap();
+        DataSource::new("ssh", SourceKind::ObjectStorage, "ssh://user@host/data").unwrap();
+    }
+
+    #[test]
+    fn rejects_secret_parameters() {
+        assert!(
+            DataSource::new(
+                "db",
+                SourceKind::RelationalDatabase,
+                "postgres://localhost/db?password=x"
+            )
+            .is_err()
+        );
+        assert!(
+            DataSource::new(
+                "db",
+                SourceKind::RelationalDatabase,
+                "host=localhost token=x"
+            )
+            .is_err()
+        );
+        assert!(DataSource::new("data", SourceKind::LocalFile, "/data/password=file.csv").is_ok());
     }
 
     #[test]

@@ -102,6 +102,7 @@ otro sitio. Carcaj propone un único escritorio local, rápido y multi-fuente.
 | FR-011 | Historial y favoritos de consultas | v1 | pendiente |
 | FR-012 | Exportar resultados | v1 | parcial (Arrow IPC) |
 | FR-013 | Federar las fuentes registradas en el motor | v1 | pendiente |
+| FR-014 | Detectar discos externos, USB y shares montados | v1 | parcial (selector de volumen en la UI) |
 
 ## 7. Requisitos no funcionales
 

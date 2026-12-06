@@ -43,6 +43,20 @@ pub enum DomainError {
         /// Diagnostics message, already redacted.
         message: String,
     },
+
+    /// A volume description is invalid.
+    #[error("invalid volume: {reason}")]
+    InvalidVolume {
+        /// Human readable reason.
+        reason: &'static str,
+    },
+
+    /// The operating system or a platform API failed.
+    #[error("platform error: {message}")]
+    Platform {
+        /// Diagnostics message, already redacted.
+        message: String,
+    },
 }
 
 impl DomainError {
@@ -66,6 +80,14 @@ impl DomainError {
     #[must_use]
     pub fn query(message: impl Into<String>) -> Self {
         Self::Query {
+            message: message.into(),
+        }
+    }
+
+    /// Builds a platform error.
+    #[must_use]
+    pub fn platform(message: impl Into<String>) -> Self {
+        Self::Platform {
             message: message.into(),
         }
     }

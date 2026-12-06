@@ -8,6 +8,8 @@ use arrow::ipc::writer::StreamWriter;
 use arrow::record_batch::RecordBatch;
 use carcaj_domain::DomainError;
 
+mod sql_guard;
+
 /// A validated SQL request.
 ///
 /// The constructor rejects statements that do not start with a read-only
@@ -41,15 +43,7 @@ impl Query {
             });
         }
 
-        let keyword = first_keyword(&sql).ok_or(DomainError::InvalidRequest {
-            reason: "SQL must start with a read-only statement",
-        })?;
-
-        if !READ_ONLY_KEYWORDS.contains(&keyword.as_str()) {
-            return Err(DomainError::InvalidRequest {
-                reason: "only read-only SQL is accepted",
-            });
-        }
+        sql_guard::validate(&sql)?;
 
         Ok(Self {
             sql,
@@ -164,45 +158,6 @@ impl QueryResult {
     }
 }
 
-/// Keywords accepted at the start of a read-only statement.
-const READ_ONLY_KEYWORDS: &[&str] = &[
-    "DESCRIBE",
-    "EXPLAIN",
-    "FROM",
-    "PIVOT",
-    "SELECT",
-    "SHOW",
-    "SUMMARIZE",
-    "TABLE",
-    "VALUES",
-    "WITH",
-];
-
-/// Returns the first SQL keyword, skipping leading line and block comments.
-fn first_keyword(sql: &str) -> Option<String> {
-    let mut rest = sql.trim_start();
-
-    loop {
-        if let Some(comment) = rest.strip_prefix("--") {
-            rest = comment
-                .split_once('\n')
-                .map_or("", |(_, tail)| tail)
-                .trim_start();
-        } else if let Some(comment) = rest.strip_prefix("/*") {
-            rest = comment
-                .split_once("*/")
-                .map_or("", |(_, tail)| tail)
-                .trim_start();
-        } else {
-            break;
-        }
-    }
-
-    let keyword: String = rest.chars().take_while(char::is_ascii_alphabetic).collect();
-
-    (!keyword.is_empty()).then(|| keyword.to_ascii_uppercase())
-}
-
 /// Port for executing read-only SQL over the configured sources.
 pub trait QueryExecutor: Send + Sync {
     /// Executes a validated query.
@@ -295,8 +250,22 @@ mod tests {
             "SET threads = 1",
             "PRAGMA version",
             "CALL foo()",
+            "EXPLAIN ANALYZE DELETE FROM x",
+            "WITH x AS (SELECT 1) DELETE FROM ventas",
+            "WITH x AS (SELECT 1) INSERT INTO ventas SELECT * FROM x",
         ] {
             assert!(Query::new(sql).is_err(), "{sql}");
+        }
+    }
+
+    #[test]
+    fn ignores_keywords_inside_literals_and_comments() {
+        for sql in [
+            "SELECT 'DELETE' AS word, \"INSERT\" FROM t",
+            "-- DELETE FROM t\nSELECT 1",
+            "/* DROP TABLE t */ SELECT 1",
+        ] {
+            assert!(Query::new(sql).is_ok(), "{sql}");
         }
     }
 

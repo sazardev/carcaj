@@ -30,9 +30,6 @@ allow = [
     "Zlib",
 ]
 confidence-threshold = 0.93
-# Internal crates are publish = false and have no license until the project
-# chooses one (tracked in README/STACK).
-private = { ignore = true }
 
 [bans]
 multiple-versions = "warn"

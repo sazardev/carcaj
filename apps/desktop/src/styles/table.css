@@ -53,3 +53,10 @@ tbody tr:hover td {
   background: var(--bg-hover);
   color: var(--text);
 }
+
+.empty-cell {
+  padding: 20px;
+  color: var(--text-faint);
+  font-size: 12px;
+  text-align: center;
+}

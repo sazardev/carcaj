@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react"
+import { lazy, memo, Suspense, useEffect, useState } from "react"
 
 import type { QueryTable } from "../lib/arrow"
 import {
@@ -64,7 +64,7 @@ type Props = {
 
 const EMPTY_SIZE = { rows: 0, cols: 0 }
 
-export function ResultView({ table }: Props) {
+function ResultViewInner({ table }: Props) {
   const [view, setView] = useState<View>("table")
   const [format, setFormat] = useState<ExportFormat>("tsv")
   const [selectionState, setSelectionState] = useState<SelectionState | null>(null)
@@ -200,9 +200,10 @@ export function ResultView({ table }: Props) {
             Gráfico
           </button>
         </fieldset>
-        <div className="result-meta">
+        <div className="result-meta" aria-live="polite">
           <span>{table.totalRows} filas</span>
           <span>{table.columns.length} columnas</span>
+          {table.rows.length < table.totalRows ? <span>mostrando {table.rows.length}</span> : null}
           {table.truncated ? <span className="warn">truncado por límite</span> : null}
         </div>
       </div>
@@ -338,3 +339,5 @@ export function ResultView({ table }: Props) {
     </div>
   )
 }
+
+export const ResultView = memo(ResultViewInner)

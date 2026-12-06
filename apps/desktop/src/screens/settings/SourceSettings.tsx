@@ -42,7 +42,7 @@ export function SourceSettings() {
           {error}
         </p>
       ) : null}
-      {source === undefined ? <p className="empty">Cargando…</p> : null}
+      {source === undefined && error === null ? <p className="empty">Cargando…</p> : null}
       {source === null ? <p className="empty">No existe una fuente con ese id.</p> : null}
 
       {source ? (

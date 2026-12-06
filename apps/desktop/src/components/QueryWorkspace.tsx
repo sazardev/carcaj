@@ -63,8 +63,9 @@ export function QueryWorkspace({
         },
       ]),
       EditorView.contentAttributes.of({ "aria-label": "Consulta SQL" }),
+      ...(preferences.editorWrap ? [EditorView.lineWrapping] : []),
     ],
-    [shortcut],
+    [shortcut, preferences.editorWrap],
   )
 
   return (
@@ -131,7 +132,7 @@ export function QueryWorkspace({
         </p>
       ) : null}
 
-      <section className="result-panel" aria-live="polite">
+      <section className="result-panel">
         {result === null ? (
           <div className="empty-state">
             <p>Sin resultados todavía.</p>

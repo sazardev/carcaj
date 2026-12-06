@@ -91,6 +91,8 @@ Limitaciones conocidas del primer corte:
 
 Un feature solo añade un adaptador. Nunca cambia la semántica del dominio. Cada
 feature activa dependencias opcionales (`dep:duckdb`, `dep:rusqlite`, ...).
+`media` es ortogonal a los flavors: añade detección de volúmenes (discos
+externos, USB y shares montados) con `sysinfo`, sin tocar el motor.
 
 ## 4. Frontera core ⇄ UI
 

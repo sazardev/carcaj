@@ -1,7 +1,7 @@
 import { tableFromArrays, tableToIPC } from "apache-arrow"
 
 import { decodeQuery, type QueryTable } from "./arrow"
-import type { CoreInfo, NewSource, SearchHit, Source } from "./core"
+import type { CoreInfo, NewSource, SearchHit, Source, Volume } from "./core"
 
 export const SEED_SQL =
   "SELECT region, canal, categoria, fecha, ventas, margen, unidades, ticket, descuento FROM ventas;"
@@ -85,6 +85,41 @@ export function seedRemoveSource(id: string): boolean {
   sources = next
 
   return removed
+}
+
+export function seedVolumes(): Volume[] {
+  return [
+    {
+      id: "seed-volume-system",
+      label: "Sistema",
+      mountPoint: "/",
+      kind: "fixed",
+      readOnly: false,
+      totalBytes: 512_000_000_000,
+      availableBytes: 188_000_000_000,
+      fileSystem: "btrfs",
+    },
+    {
+      id: "seed-volume-usb",
+      label: "USB-DATA",
+      mountPoint: "/media/demo/USB-DATA",
+      kind: "removable",
+      readOnly: false,
+      totalBytes: 64_000_000_000,
+      availableBytes: 21_000_000_000,
+      fileSystem: "exfat",
+    },
+    {
+      id: "seed-volume-backup",
+      label: "Backup",
+      mountPoint: "/mnt/backup",
+      kind: "network",
+      readOnly: true,
+      totalBytes: 2_000_000_000_000,
+      availableBytes: 640_000_000_000,
+      fileSystem: "cifs",
+    },
+  ]
 }
 
 function cycle(values: readonly string[], index: number): string {

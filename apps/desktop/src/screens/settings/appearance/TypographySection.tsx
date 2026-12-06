@@ -1,6 +1,7 @@
 import { Segmented, type SegmentOption } from "../../../components/settings/Segmented"
 import { SettingRow } from "../../../components/settings/SettingRow"
 import { SettingSection } from "../../../components/settings/SettingSection"
+import { Toggle } from "../../../components/settings/Toggle"
 import type { CodeSize, UiFont } from "../../../lib/preferences"
 import { usePreferences } from "../../../lib/preferences-context"
 
@@ -38,6 +39,13 @@ export function TypographySection() {
           value={preferences.codeSize}
           options={CODE_SIZE_OPTIONS}
           onChange={(value) => update({ codeSize: value })}
+        />
+      </SettingRow>
+      <SettingRow label="Ajuste de línea" hint="El editor SQL envuelve las líneas largas">
+        <Toggle
+          label="Ajuste de línea"
+          checked={preferences.editorWrap}
+          onChange={(checked) => update({ editorWrap: checked })}
         />
       </SettingRow>
       <pre className="type-preview">{`SELECT region, sum(amount) AS total

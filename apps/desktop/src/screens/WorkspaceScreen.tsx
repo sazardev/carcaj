@@ -33,6 +33,7 @@ export function WorkspaceScreen() {
   const [maxRows, setMaxRows] = useState(500)
   const [result, setResult] = useState<QueryTable | null>(() => (seeded ? seedQueryTable() : null))
   const [error, setError] = useState<string | null>(null)
+  const [searchError, setSearchError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const interactive = bridge === "ready" || bridge === "demo"
 
@@ -63,6 +64,7 @@ export function WorkspaceScreen() {
     const text = search.trim()
     if (text === "") {
       setHits(null)
+      setSearchError(null)
       return
     }
 
@@ -70,10 +72,13 @@ export function WorkspaceScreen() {
     const timer = window.setTimeout(() => {
       searchSources(text)
         .then((found) => {
-          if (active) setHits(found)
+          if (active) {
+            setHits(found)
+            setSearchError(null)
+          }
         })
         .catch((reason: unknown) => {
-          if (active) setError(errorMessage(reason))
+          if (active) setSearchError(errorMessage(reason))
         })
     }, 200)
 
@@ -87,15 +92,17 @@ export function WorkspaceScreen() {
     setSources(await listSources())
   }
 
-  const handleAdd = async (input: NewSource) => {
+  const handleAdd = async (input: NewSource): Promise<boolean> => {
     setBusy(true)
     setError(null)
     try {
       await addSource(input)
       await refreshSources()
       setSearch("")
+      return true
     } catch (reason) {
       setError(errorMessage(reason))
+      return false
     } finally {
       setBusy(false)
     }
@@ -139,6 +146,7 @@ export function WorkspaceScreen() {
           search={search}
           busy={busy}
           disabled={!interactive}
+          error={searchError}
           onSearch={setSearch}
           onAdd={handleAdd}
           onRemove={handleRemove}

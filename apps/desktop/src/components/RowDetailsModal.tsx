@@ -14,6 +14,7 @@ type Props = {
 /** Modal with every column/value of one result row and copy actions. */
 export function RowDetailsModal({ table, row, onClose }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null)
+  const restoreRef = useRef<HTMLElement | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const values = table.rows[row] ?? []
   const data: ExportData = {
@@ -23,14 +24,39 @@ export function RowDetailsModal({ table, row, onClose }: Props) {
   }
 
   useEffect(() => {
+    restoreRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
     dialogRef.current?.focus()
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose()
+      if (event.key === "Escape") {
+        onClose()
+        return
+      }
+      if (event.key !== "Tab") return
+
+      const focusable = Array.from(
+        dialogRef.current?.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      )
+      const first = focusable[0]
+      const last = focusable.at(-1)
+      if (first === undefined || last === undefined) return
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
     document.addEventListener("keydown", onKeyDown)
 
     return () => {
       document.removeEventListener("keydown", onKeyDown)
+      restoreRef.current?.focus()
     }
   }, [onClose])
 

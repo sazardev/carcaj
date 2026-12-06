@@ -85,6 +85,20 @@
   background: transparent;
 }
 
+.button.danger {
+  color: var(--danger);
+}
+
+.button.danger:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--danger);
+}
+
+.source-confirm {
+  display: flex;
+  gap: 4px;
+}
+
 .button.small {
   padding: 4px 8px;
   font-size: 11px;

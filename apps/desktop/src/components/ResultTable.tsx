@@ -125,12 +125,24 @@ export function ResultTable({
     }
 
     if (key === "Tab") {
-      event.preventDefault()
       if (bounds.rows === 0 || bounds.cols === 0) return
       const flat = cell.row * bounds.cols + cell.col + (event.shiftKey ? -1 : 1)
-      const wrapped = Math.min(Math.max(flat, 0), bounds.rows * bounds.cols - 1)
-      const focus = { row: Math.floor(wrapped / bounds.cols), col: wrapped % bounds.cols }
+      // Let the browser move focus out of the grid at the edges.
+      if (flat < 0 || flat >= bounds.rows * bounds.cols) return
+      event.preventDefault()
+      const focus = { row: Math.floor(flat / bounds.cols), col: flat % bounds.cols }
       applyMove({ anchor: focus, focus })
+      return
+    }
+
+    if ((key === "F10" && event.shiftKey) || key === "ContextMenu") {
+      event.preventDefault()
+      const rect = event.currentTarget.getBoundingClientRect()
+      onContextMenu({
+        x: rect.left + 16,
+        y: rect.top + 12,
+        target: { kind: "cell", cell },
+      })
       return
     }
 
@@ -235,6 +247,13 @@ export function ResultTable({
           </tr>
         </thead>
         <tbody>
+          {table.rows.length === 0 ? (
+            <tr>
+              <td className="empty-cell" colSpan={table.columns.length + 1}>
+                La consulta no devolvió filas.
+              </td>
+            </tr>
+          ) : null}
           {table.rows.map((row, rowIndex) => (
             <tr key={`row-${rowIndex}`}>
               <td

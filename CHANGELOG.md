@@ -11,10 +11,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 - Catálogo SQLite persistente, consulta `DuckDB` y salida Arrow IPC.
 - Shell CLI con subcomandos (`doctor`, `sources`, `query`).
 - Flavors por features de Cargo (`minimal`, `memory`, `full`, `custom`).
+- Detección de volúmenes montados (discos externos, USB y red) y selector en el formulario de fuentes.
 - Guard rails de arquitectura, tamaño de archivo y secretos.
 
 ### Changed
 
+- Licencia dual `MIT OR Apache-2.0` y documentación de proyecto abierto
+  (README, CONTRIBUTING, CODE_OF_CONDUCT, plantillas de issues y PR).
 - MSRV a Rust 1.89 y `rusqlite` 0.43 para parchear SQLite
   (`RUSTSEC-2026-0459`, ver ADR-0004).
 
