@@ -1,42 +1,43 @@
 import { useCallback, useMemo, useRef, useState } from "react"
 
 import type { QueryTable } from "../lib/arrow"
+import { CHART_GROUP_LABELS, CHART_TYPES, type ChartGroup, chartMeta } from "../lib/chart-catalog"
 import {
   AGGREGATION_LABELS,
   type Aggregation,
-  buildChart,
   type ChartType,
   classifyColumn,
 } from "../lib/chart-data"
-import { downloadDataUrl, seriesToTsv } from "../lib/chart-export"
-import {
-  buildBoxOption,
-  buildChartOption,
-  buildHeatmapOption,
-  readChartTheme,
-} from "../lib/chart-options"
-import { buildBoxData, buildHeatmapData } from "../lib/chart-statistics"
+import { downloadDataUrl } from "../lib/chart-export"
+import { readChartTheme } from "../lib/chart-options"
+import { buildChartView } from "../lib/chart-view"
 import { copyText, downloadText } from "../lib/export"
 import { usePreferences } from "../lib/preferences-context"
 import { EChart, type EChartHandle } from "./EChart"
 
-const CHART_TYPES: readonly { readonly value: ChartType; readonly label: string }[] = [
-  { value: "bar", label: "Barras" },
-  { value: "line", label: "Líneas" },
-  { value: "area", label: "Área" },
-  { value: "donut", label: "Dona" },
-  { value: "scatter", label: "Dispersión" },
-  { value: "histogram", label: "Histograma" },
-  { value: "box", label: "Caja" },
-  { value: "heatmap", label: "Heatmap" },
-  { value: "kpi", label: "KPI" },
-]
-
 const AGGREGATIONS: readonly Aggregation[] = ["sum", "avg", "count", "min", "max"]
-const SPECIAL_TYPES: readonly ChartType[] = ["box", "heatmap"]
+const GROUPS: readonly ChartGroup[] = ["basic", "advanced", "three"]
 
 type Props = {
   readonly table: QueryTable
+}
+
+function xLabel(type: ChartType): string {
+  if (type === "histogram" || type === "radar") return "Columna"
+  if (type === "sankey") return "Origen"
+  if (type === "treemap" || type === "sunburst") return "Nivel 1"
+  if (type === "candlestick") return "Categoría"
+
+  return "Eje X"
+}
+
+function yLabel(type: ChartType): string {
+  if (type === "kpi" || type === "gauge") return "Métrica"
+  if (type === "sankey") return "Destino"
+  if (type === "treemap" || type === "sunburst") return "Nivel 2"
+  if (type === "scatter3d" || type === "bar3d" || type === "surface") return "Eje Y"
+
+  return "Eje Y"
 }
 
 export function ChartPanel({ table }: Props) {
@@ -44,6 +45,7 @@ export function ChartPanel({ table }: Props) {
   const [type, setType] = useState<ChartType>("bar")
   const [xIndex, setXIndex] = useState(0)
   const [yIndex, setYIndex] = useState(0)
+  const [zIndex, setZIndex] = useState(0)
   const [aggregation, setAggregation] = useState<Aggregation>("sum")
   const [notice, setNotice] = useState<string | null>(null)
   const chartRef = useRef<EChartHandle | null>(null)
@@ -51,6 +53,7 @@ export function ChartPanel({ table }: Props) {
     chartRef.current = handle
   }, [])
 
+  const meta = chartMeta(type)
   const kinds = useMemo(
     () => table.columns.map((_, index) => classifyColumn(table, index)),
     [table],
@@ -62,80 +65,28 @@ export function ChartPanel({ table }: Props) {
   }))
   const numeric = columns.filter((column) => column.kind === "numeric")
   const categorical = columns.filter((column) => column.kind === "categorical")
-  const xOptions =
-    type === "scatter" || type === "histogram"
-      ? numeric
-      : type === "box"
-        ? [...categorical, ...numeric]
-        : columns
-  const yOptions =
-    type === "scatter" || type === "box"
-      ? numeric
-      : type === "heatmap" || aggregation === "count"
-        ? columns
-        : numeric
+  const xOptions = meta.x === "numeric" ? numeric : meta.x === "category" ? categorical : columns
+  const yOptions = meta.y === "numeric" ? numeric : meta.y === "category" ? categorical : columns
+  const zOptions =
+    meta.z === "numeric" ? numeric : meta.z === "any" ? columns : ([] as typeof columns)
   const pick = (options: readonly { readonly index: number }[], preferred: number): number =>
     options.find((column) => column.index === preferred)?.index ?? options[0]?.index ?? 0
   const xValue = pick(xOptions, xIndex)
-  let yValue = pick(yOptions, yIndex)
-  if (type === "heatmap" && yValue === xValue && yOptions.length > 1) {
-    yValue = yOptions.find((column) => column.index !== xValue)?.index ?? yValue
-  }
-
-  const series = useMemo(
-    () =>
-      SPECIAL_TYPES.includes(type)
-        ? null
-        : buildChart(table, { type, xIndex: xValue, yIndex: yValue, aggregation }),
-    [table, type, xValue, yValue, aggregation],
-  )
-  const boxData = useMemo(
-    () => (type === "box" ? buildBoxData(table, xValue, yValue) : null),
-    [table, type, xValue, yValue],
-  )
-  const heatmapData = useMemo(
-    () => (type === "heatmap" ? buildHeatmapData(table, xValue, yValue) : null),
-    [table, type, xValue, yValue],
-  )
+  const yValue = pick(yOptions, yIndex)
+  const zValue = pick(zOptions, zIndex)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: resolvedTheme refreshes chart colors when the theme changes.
-  const option = useMemo(() => {
-    const theme = readChartTheme()
-    if (type === "box") return boxData === null ? null : buildBoxOption(boxData, theme)
-    if (type === "heatmap") {
-      return heatmapData === null ? null : buildHeatmapOption(heatmapData, theme)
-    }
-    if (series === null || series.kind === "kpi") return null
+  const view = useMemo(
+    () =>
+      buildChartView(
+        table,
+        { type, xIndex: xValue, yIndex: yValue, zIndex: zValue, aggregation },
+        readChartTheme(),
+      ),
+    [table, type, xValue, yValue, zValue, aggregation, resolvedTheme],
+  )
 
-    return buildChartOption(series, type, theme)
-  }, [series, type, boxData, heatmapData, resolvedTheme])
-
-  const needsX = type !== "kpi"
-  const needsY = type !== "histogram"
-  const needsAggregation =
-    type !== "scatter" && type !== "histogram" && !SPECIAL_TYPES.includes(type)
-  const typeLabel = CHART_TYPES.find((entry) => entry.value === type)?.label ?? "Gráfico"
-  const xName = table.columns[xValue]?.name ?? "X"
-  const yName = table.columns[yValue]?.name ?? "Y"
-  const chartLabel =
-    type === "box"
-      ? `Caja de ${yName} por ${xName}`
-      : type === "heatmap"
-        ? `Mapa de calor de ${xName} y ${yName}`
-        : series?.kind === "histogram"
-          ? `Histograma de ${xName}`
-          : series?.kind === "scatter"
-            ? `Dispersión de ${xName} frente a ${yName}`
-            : series?.kind === "category"
-              ? `${typeLabel} de ${yName} por ${xName}`
-              : typeLabel
-
-  const exportText = useMemo(() => {
-    if (type === "box") return boxData === null ? "" : seriesToTsv(boxData)
-    if (type === "heatmap") return heatmapData === null ? "" : seriesToTsv(heatmapData)
-
-    return series === null ? "" : seriesToTsv(series)
-  }, [type, series, boxData, heatmapData])
+  const exportText = view.kind === "chart" ? view.exportText : ""
 
   const downloadPng = () => {
     const image = chartRef.current?.image("png")
@@ -181,7 +132,7 @@ export function ChartPanel({ table }: Props) {
     const pdf = new jsPDF({ orientation: "landscape", unit: "px", format: [1000, 700] })
     const scale = Math.min(952 / image.width, 600 / image.height)
     pdf.setFontSize(10)
-    pdf.text(`Carcaj · ${chartLabel}`, 24, 24)
+    pdf.text(`Carcaj · ${view.label}`, 24, 24)
     pdf.addImage(image.dataUrl, "PNG", 24, 36, image.width * scale, image.height * scale)
     pdf.save("carcaj-grafico.pdf")
   }
@@ -194,21 +145,25 @@ export function ChartPanel({ table }: Props) {
           <select
             value={type}
             onChange={(event) => {
-              const next = CHART_TYPES.find((entry) => entry.value === event.target.value)
-              if (next) setType(next.value)
+              const next = CHART_TYPES.find((entry) => entry.type === event.target.value)
+              if (next) setType(next.type)
             }}
           >
-            {CHART_TYPES.map((entry) => (
-              <option key={entry.value} value={entry.value}>
-                {entry.label}
-              </option>
+            {GROUPS.map((group) => (
+              <optgroup key={group} label={CHART_GROUP_LABELS[group]}>
+                {CHART_TYPES.filter((entry) => entry.group === group).map((entry) => (
+                  <option key={entry.type} value={entry.type}>
+                    {entry.label}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </label>
 
-        {needsX ? (
+        {meta.x !== "none" ? (
           <label className="chart-field">
-            <span>{type === "histogram" ? "Columna" : "Eje X"}</span>
+            <span>{xLabel(type)}</span>
             <select value={xValue} onChange={(event) => setXIndex(Number(event.target.value))}>
               {xOptions.map((column) => (
                 <option key={column.index} value={column.index}>
@@ -219,9 +174,9 @@ export function ChartPanel({ table }: Props) {
           </label>
         ) : null}
 
-        {needsY ? (
+        {meta.y !== "none" ? (
           <label className="chart-field">
-            <span>{type === "kpi" ? "Métrica" : "Eje Y"}</span>
+            <span>{yLabel(type)}</span>
             <select value={yValue} onChange={(event) => setYIndex(Number(event.target.value))}>
               {yOptions.map((column) => (
                 <option key={column.index} value={column.index}>
@@ -232,7 +187,20 @@ export function ChartPanel({ table }: Props) {
           </label>
         ) : null}
 
-        {needsAggregation ? (
+        {meta.z !== "none" ? (
+          <label className="chart-field">
+            <span>Eje Z</span>
+            <select value={zValue} onChange={(event) => setZIndex(Number(event.target.value))}>
+              {zOptions.map((column) => (
+                <option key={column.index} value={column.index}>
+                  {column.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+
+        {meta.aggregation ? (
           <label className="chart-field">
             <span>Agregación</span>
             <select
@@ -252,25 +220,27 @@ export function ChartPanel({ table }: Props) {
         ) : null}
       </div>
 
-      {series?.kind === "kpi" ? (
+      {view.kind === "kpi" ? (
         <div className="kpi-card">
-          <span>{series.label}</span>
-          <strong>{series.value}</strong>
+          <span>{view.label}</span>
+          <strong>{view.value}</strong>
         </div>
-      ) : option !== null ? (
-        <EChart option={option} label={chartLabel} onReady={handleReady} />
+      ) : view.kind === "chart" ? (
+        <EChart option={view.option} label={view.label} gl={view.three} onReady={handleReady} />
       ) : (
-        <p className="chart-empty">No hay datos compatibles con este gráfico.</p>
+        <p className="chart-empty">{view.label}</p>
       )}
 
-      {option !== null ? (
+      {view.kind === "chart" ? (
         <div className="chart-actions">
           <button type="button" className="button small" onClick={downloadPng}>
             PNG
           </button>
-          <button type="button" className="button small" onClick={downloadSvg}>
-            SVG
-          </button>
+          {view.three ? null : (
+            <button type="button" className="button small" onClick={downloadSvg}>
+              SVG
+            </button>
+          )}
           <button
             type="button"
             className="button small"

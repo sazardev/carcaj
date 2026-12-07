@@ -23,8 +23,8 @@ export default defineConfig({
     target: process.env["TAURI_ENV_PLATFORM"] === "windows" ? "chrome105" : "safari13",
     minify: process.env["TAURI_ENV_DEBUG"] ? false : "esbuild",
     sourcemap: Boolean(process.env["TAURI_ENV_DEBUG"]),
-    // ECharts is the largest vendor chunk and it is lazy-loaded with ChartPanel.
-    chunkSizeWarningLimit: 700,
+    // ECharts + ECharts GL are the largest vendor chunks and are lazy-loaded with ChartPanel.
+    chunkSizeWarningLimit: 900,
     rollupOptions: {
       output: {
         manualChunks(id) {

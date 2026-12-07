@@ -1,10 +1,42 @@
+import type { Bar3DData, Scatter3DData, SurfaceData } from "./chart-3d-data"
+import type {
+  CandlestickData,
+  GaugeData,
+  HierarchyNode,
+  ParallelData,
+  RadarData,
+  SankeyData,
+} from "./chart-advanced-data"
 import type { ChartSeries } from "./chart-data"
 import type { BoxData, HeatmapData } from "./chart-statistics"
 
-export type ExportableSeries = ChartSeries | BoxData | HeatmapData
+export type ExportableSeries =
+  | ChartSeries
+  | BoxData
+  | HeatmapData
+  | RadarData
+  | SankeyData
+  | GaugeData
+  | CandlestickData
+  | ParallelData
+  | Scatter3DData
+  | Bar3DData
+  | SurfaceData
+  | readonly HierarchyNode[]
+
+function hierarchyRows(nodes: readonly HierarchyNode[], depth = 0): string[] {
+  return nodes.flatMap((node) => [
+    `${depth}\t${node.name}\t${node.value ?? ""}`,
+    ...(node.children === undefined ? [] : hierarchyRows(node.children, depth + 1)),
+  ])
+}
 
 /** Tab-separated text of the chart data, ready to copy or export. */
 export function seriesToTsv(series: ExportableSeries): string {
+  if (!("kind" in series)) {
+    return ["nivel\tnombre\tvalor", ...hierarchyRows(series)].join("\n")
+  }
+
   switch (series.kind) {
     case "category":
       return [
@@ -32,6 +64,41 @@ export function seriesToTsv(series: ExportableSeries): string {
           ([x, y, value]) => `${series.xLabels[x] ?? x}\t${series.yLabels[y] ?? y}\t${value}`,
         ),
       ].join("\n")
+    case "radar":
+      return [
+        ["fila", ...series.indicators.map((indicator) => indicator.name)].join("\t"),
+        ...series.series.map((row) => [row.name, ...row.values].join("\t")),
+      ].join("\n")
+    case "sankey":
+      return [
+        "origen\tdestino\tvalor",
+        ...series.links.map((link) => `${link.source}\t${link.target}\t${link.value}`),
+      ].join("\n")
+    case "gauge":
+      return `medida\tvalor\tmin\tmax\n${series.label}\t${series.value}\t${series.min}\t${series.max}`
+    case "candlestick":
+      return [
+        "categoria\tapertura\tcierre\tmin\tmax",
+        ...series.labels.map(
+          (label, index) => `${label}\t${(series.values[index] ?? []).join("\t")}`,
+        ),
+      ].join("\n")
+    case "parallel":
+      return [
+        series.dimensions.map((dimension) => dimension.name).join("\t"),
+        ...series.rows.map((row) => row.join("\t")),
+      ].join("\n")
+    case "scatter3d":
+      return ["x\ty\tz", ...series.points.map((point) => point.join("\t"))].join("\n")
+    case "bar3d":
+      return [
+        "x\ty\tvalor",
+        ...series.values.map(
+          ([x, y, value]) => `${series.xLabels[x] ?? x}\t${series.yLabels[y] ?? y}\t${value}`,
+        ),
+      ].join("\n")
+    case "surface":
+      return ["x\ty\tz", ...series.points.map((point) => point.join("\t"))].join("\n")
   }
 }
 

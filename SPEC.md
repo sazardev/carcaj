@@ -99,8 +99,8 @@ otro sitio. Carcaj propone un único escritorio local, rápido y multi-fuente.
 | FR-008 | Resultados en Arrow IPC desde el core | v0 | parcial (la UI aún no los consume) |
 | FR-009 | Shell CLI que usa solo `carcaj-core` | v0 | hecho |
 | FR-010 | Tabla de resultados virtualizada y paginada | v1 | pendiente |
-| FR-011 | Historial y favoritos de consultas | v1 | pendiente |
-| FR-012 | Exportar resultados | v1 | parcial (Arrow IPC) |
+| FR-011 | Historial y favoritos de consultas | v1 | hecho (UI) |
+| FR-012 | Exportar resultados | v1 | hecho (CSV, TSV, JSON, JSONL, Markdown, SQL, Arrow IPC y Parquet) |
 | FR-013 | Federar las fuentes registradas en el motor | v1 | pendiente |
 | FR-014 | Detectar discos externos, USB y shares montados | v1 | parcial (selector de volumen en la UI) |
 

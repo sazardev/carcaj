@@ -2,7 +2,7 @@ import type { EChartsOption } from "echarts"
 import type { ChartSeries, ChartType } from "./chart-data"
 import type { BoxData, HeatmapData } from "./chart-statistics"
 
-const MONO = "Geist Mono Variable"
+export const MONO = "Geist Mono Variable"
 
 export type ChartTheme = {
   readonly text: string
@@ -47,7 +47,7 @@ function mix(
   return `rgb(${channel(from[0], to[0])}, ${channel(from[1], to[1])}, ${channel(from[2], to[2])})`
 }
 
-function withAlpha(color: string, alpha: number): string {
+export function withAlpha(color: string, alpha: number): string {
   const rgb = parseHex(color)
 
   return rgb === null ? color : `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`
@@ -81,7 +81,7 @@ export function readChartTheme(): ChartTheme {
   }
 }
 
-function baseOption(theme: ChartTheme): EChartsOption {
+export function baseOption(theme: ChartTheme): EChartsOption {
   return {
     backgroundColor: "transparent",
     color: [...theme.palette],
@@ -90,7 +90,7 @@ function baseOption(theme: ChartTheme): EChartsOption {
   }
 }
 
-function tooltip(theme: ChartTheme, trigger: "axis" | "item") {
+export function tooltip(theme: ChartTheme, trigger: "axis" | "item") {
   return {
     trigger,
     backgroundColor: theme.soft,
@@ -100,7 +100,7 @@ function tooltip(theme: ChartTheme, trigger: "axis" | "item") {
   } as const
 }
 
-function categoryAxis(theme: ChartTheme, labels: readonly string[]) {
+export function categoryAxis(theme: ChartTheme, labels: readonly string[]) {
   return {
     type: "category" as const,
     data: [...labels],
@@ -115,7 +115,7 @@ function categoryAxis(theme: ChartTheme, labels: readonly string[]) {
   }
 }
 
-function valueAxis(theme: ChartTheme) {
+export function valueAxis(theme: ChartTheme) {
   return {
     type: "value" as const,
     axisLabel: { color: theme.muted, fontFamily: MONO, fontSize: 10 },

@@ -41,11 +41,14 @@ binarios publicados: compila desde el código.
 - **CLI headless** (`carcaj doctor`, fuentes y consultas).
 - **UI de escritorio** (Tauri 2 + React 19): panel de fuentes, búsqueda, editor
   SQL con resaltado, tabla interactiva y pantalla de ajustes con rutas propias.
-- **Vistas de datos**: barras, líneas, área, dona, dispersión, histograma y KPI,
-  más perfil de columna (nulos, distintos, mín/máx/media, top valores).
+- **Vistas de datos**: barras, líneas, área, dona, dispersión, histograma, caja,
+  heatmap, KPI, radar, sankey, treemap, sunburst, embudo, gauge, velas,
+  paralelas, polar y **3D** (dispersión, barras y superficie), con zoom sobre
+  series largas y perfil de columna (nulos, distintos, mín/máx/media, top valores).
 - **Grid de resultados**: selección con ratón y teclado, copia de celda/fila/
-  columna/selección y exportación a TSV, CSV, JSON, JSONL, Markdown, texto, SQL
-  y Arrow IPC. Menú contextual con acciones según el contexto.
+  columna/selección y exportación a TSV, CSV, JSON, JSONL, Markdown, texto, SQL,
+  Arrow IPC y Parquet. Menú contextual con acciones según el contexto.
+- **Historial y favoritas** de consultas en el editor SQL, persistidos localmente.
 - **Temas monocromáticos**, tipografía, densidad, layout y atajos configurables.
 - **Detección de volúmenes** montados (discos externos, USB y shares de red).
 - **Modo seed**: la UI funciona con datos de ejemplo en el navegador, sin

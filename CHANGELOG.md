@@ -4,6 +4,17 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
 ## [Unreleased]
 
+### Added
+
+- Historial y favoritas de consultas en el editor SQL, persistidos en el
+  navegador (FR-011).
+- Nuevos gráficos: radar, sankey, treemap, sunburst, embudo, gauge, velas,
+  paralelas, polar y 3D (dispersión, barras y superficie) con `echarts-gl`
+  cargado bajo demanda.
+- Zoom interactivo (rueda y slider) en series largas para explorar históricos.
+- Exportación de gráficos a SVG y de resultados a Parquet; descarga de los datos
+  del gráfico en TSV.
+
 ## [0.2.1] - 2026-12-07
 
 ### Fixed

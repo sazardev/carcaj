@@ -19,6 +19,18 @@ export type ChartType =
   | "box"
   | "heatmap"
   | "kpi"
+  | "radar"
+  | "sankey"
+  | "treemap"
+  | "sunburst"
+  | "funnel"
+  | "gauge"
+  | "candlestick"
+  | "parallel"
+  | "polar"
+  | "scatter3d"
+  | "bar3d"
+  | "surface"
 
 export type Aggregation = "sum" | "avg" | "count" | "min" | "max"
 
@@ -338,6 +350,7 @@ export function buildChart(table: QueryTable, config: ChartConfig): ChartSeries 
     entries = entries.slice(0, MAX_BAR_CATEGORIES)
     truncated = true
   }
+  if (entries.length === 0) return null
 
   return {
     kind: "category",
