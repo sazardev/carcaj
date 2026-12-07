@@ -77,7 +77,8 @@ Trabajo:
 - [x] CLI con salida JSON/JSONL para pipelines y agentes.
 - [ ] Onboarding de 10 segundos: arrastrar un archivo y ver esquema, perfil,
       gráfico y export.
-- [ ] Multi-pestaña y sesiones recientes.
+- [x] Multi-pestaña de consultas.
+- [ ] Sesiones recientes.
 
 ## Fase 4 · Diferenciación y prueba
 

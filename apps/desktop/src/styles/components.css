@@ -301,6 +301,67 @@ label.chip-button {
   cursor: pointer;
 }
 
+.query-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.query-tab {
+  display: inline-flex;
+  align-items: center;
+  max-width: 200px;
+  border-radius: 6px;
+  background: var(--bg-soft);
+}
+
+.query-tab.active {
+  background: var(--bg-hover);
+}
+
+.query-tab > button[role="tab"] {
+  overflow: hidden;
+  padding: 4px 8px;
+  color: var(--text-soft);
+  font-family: var(--mono);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.query-tab.active > button[role="tab"] {
+  color: var(--text);
+}
+
+.query-tab-close {
+  padding: 0 5px 0 2px;
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.query-tab-close:hover {
+  color: var(--text);
+}
+
+.query-tab-new {
+  padding: 3px 7px;
+  border-radius: 6px;
+  color: var(--text-faint);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.query-tab-new:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.query-tab-new:disabled {
+  opacity: 0.4;
+}
+
 .probe-ok {
   color: var(--text-soft);
   font-size: 10.5px;

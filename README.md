@@ -44,8 +44,8 @@ binarios publicados: compila desde el código.
 - **CLI headless** (`carcaj doctor`, fuentes y consultas).
 - **Cancelación de consultas** en ejecución desde la UI.
 - **UI de escritorio** (Tauri 2 + React 19): panel de fuentes, búsqueda, editor
-  SQL con resaltado y autocompletado desde el esquema, tabla interactiva y
-  pantalla de ajustes con rutas propias.
+  SQL multi-pestaña con resaltado y autocompletado desde el esquema, tabla
+  interactiva y pantalla de ajustes con rutas propias.
 - **Vistas de datos**: barras, líneas, área, dona, dispersión, histograma, caja,
   heatmap, KPI, radar, sankey, treemap, sunburst, embudo, gauge, velas,
   paralelas, polar, río temático, mapa mundial y **3D** (dispersión, barras y

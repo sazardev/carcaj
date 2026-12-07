@@ -1,8 +1,10 @@
 import type { QueryTable } from "../lib/arrow"
 import type { Source, Volume } from "../lib/core"
+import type { TabSummary } from "../lib/tabs"
 import { useQueryHistory } from "../lib/use-query-history"
 import { SqlEditor } from "./editor/SqlEditor"
 import { QueryHistoryPanel } from "./QueryHistoryPanel"
+import { QueryTabs } from "./QueryTabs"
 import { ResultView } from "./ResultView"
 
 const MAX_ROWS_OPTIONS = [100, 500, 1000, 5000] as const
@@ -27,6 +29,11 @@ type Props = {
   readonly onCancel: () => void
   readonly onSaveWorkspace: () => void
   readonly onOpenWorkspace: (file: File) => void
+  readonly tabs: readonly TabSummary[]
+  readonly activeTabId: number
+  readonly onSelectTab: (id: number) => void
+  readonly onNewTab: () => void
+  readonly onCloseTab: (id: number) => void
 }
 
 export function QueryWorkspace({
@@ -44,6 +51,11 @@ export function QueryWorkspace({
   onCancel,
   onSaveWorkspace,
   onOpenWorkspace,
+  tabs,
+  activeTabId,
+  onSelectTab,
+  onNewTab,
+  onCloseTab,
 }: Props) {
   const history = useQueryHistory()
   const runnable = queryText.trim() !== "" && !busy && !disabled
@@ -56,7 +68,13 @@ export function QueryWorkspace({
     <main className="workspace">
       <section className="editor-panel">
         <div className="panel-head">
-          <h2>Consulta SQL</h2>
+          <QueryTabs
+            tabs={tabs}
+            activeId={activeTabId}
+            onSelect={onSelectTab}
+            onNew={onNewTab}
+            onClose={onCloseTab}
+          />
           <div className="panel-actions">
             <button type="button" className="chip-button" onClick={onSaveWorkspace}>
               Guardar workspace

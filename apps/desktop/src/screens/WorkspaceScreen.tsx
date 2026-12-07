@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import { QueryWorkspace } from "../components/QueryWorkspace"
 import { SourceSidebar } from "../components/SourceSidebar"
 import { TopBar } from "../components/TopBar"
-import { decodeQuery, type QueryTable } from "../lib/arrow"
+import { decodeQuery } from "../lib/arrow"
 import {
   addSource,
   cancelQuery,
@@ -22,6 +22,18 @@ import {
 import { errorMessage } from "../lib/errors"
 import { downloadText } from "../lib/export"
 import { SEED_SQL, seedQueryTable } from "../lib/seed"
+import {
+  closeTab,
+  DEFAULT_MAX_ROWS,
+  DEFAULT_SQL,
+  MAX_TABS,
+  newTab,
+  nextTabId,
+  type QueryTab,
+  summaries,
+  titleFor,
+  updateTab,
+} from "../lib/tabs"
 import { createWorkspace, normalizeWorkspace, workspaceFileName } from "../lib/workspace"
 
 type BridgeState = "connecting" | "ready" | "demo" | "unavailable"
@@ -33,16 +45,18 @@ export function WorkspaceScreen() {
   const [volumes, setVolumes] = useState<readonly Volume[]>([])
   const [search, setSearch] = useState("")
   const [hits, setHits] = useState<readonly SearchHit[] | null>(null)
-  const [sql, setSql] = useState(() =>
-    seeded ? SEED_SQL : "SELECT 42 AS answer, 'carcaj' AS name",
-  )
-  const [maxRows, setMaxRows] = useState(500)
-  const [result, setResult] = useState<QueryTable | null>(() => (seeded ? seedQueryTable() : null))
+  const [tabs, setTabs] = useState<QueryTab[]>(() => {
+    const first = newTab(1, seeded ? SEED_SQL : DEFAULT_SQL, DEFAULT_MAX_ROWS)
+
+    return [seeded ? { ...first, result: seedQueryTable() } : first]
+  })
+  const [activeId, setActiveId] = useState(1)
   const [error, setError] = useState<string | null>(null)
   const [searchError, setSearchError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const cancelRequested = useRef(false)
   const interactive = bridge === "ready" || bridge === "demo"
+  const activeTab = tabs.find((tab) => tab.id === activeId) ?? tabs[0] ?? null
 
   useEffect(() => {
     let active = true
@@ -114,6 +128,35 @@ export function WorkspaceScreen() {
     setSources(await listSources())
   }
 
+  const patchTab = (id: number, patch: Partial<Omit<QueryTab, "id">>) => {
+    setTabs((current) => updateTab(current, id, patch))
+  }
+
+  const applySql = (value: string) => {
+    setTabs((current) =>
+      current.map((tab, index) =>
+        tab.id === activeId ? { ...tab, sql: value, title: titleFor(value, index) } : tab,
+      ),
+    )
+  }
+
+  const handleSelectTab = (id: number) => {
+    setActiveId(id)
+  }
+
+  const handleNewTab = () => {
+    if (tabs.length >= MAX_TABS) return
+    const id = nextTabId(tabs)
+    setTabs((current) => [...current, newTab(id)])
+    setActiveId(id)
+  }
+
+  const handleCloseTab = (id: number) => {
+    const closed = closeTab(tabs, activeId, id)
+    setTabs(closed.tabs)
+    setActiveId(closed.activeId)
+  }
+
   const handleAdd = async (input: NewSource): Promise<boolean> => {
     setBusy(true)
     setError(null)
@@ -145,15 +188,19 @@ export function WorkspaceScreen() {
   }
 
   const handleRun = async () => {
+    const tab = activeTab
+    if (tab === null) return
     setBusy(true)
-    setError(null)
     cancelRequested.current = false
+    patchTab(tab.id, { error: null })
     try {
-      const buffer = await runQuery(sql, maxRows)
-      setResult(decodeQuery(buffer))
+      const buffer = await runQuery(tab.sql, tab.maxRows)
+      patchTab(tab.id, { result: decodeQuery(buffer), error: null })
     } catch (reason) {
-      setResult(null)
-      setError(cancelRequested.current ? "Consulta cancelada" : errorMessage(reason))
+      patchTab(tab.id, {
+        result: null,
+        error: cancelRequested.current ? "Consulta cancelada" : errorMessage(reason),
+      })
     } finally {
       setBusy(false)
     }
@@ -168,7 +215,7 @@ export function WorkspaceScreen() {
 
   const handleSaveWorkspace = () => {
     const workspace = createWorkspace({
-      sql,
+      sql: activeTab?.sql ?? "",
       sources: sources.map((source) => ({
         name: source.name,
         kind: source.kind,
@@ -188,7 +235,7 @@ export function WorkspaceScreen() {
         setError("El archivo no es un workspace de Carcaj válido.")
         return
       }
-      setSql(workspace.sql)
+      applySql(workspace.sql)
       const existing = new Set(
         (await listSources()).map((source) => `${source.name}\u0000${source.location}`),
       )
@@ -222,20 +269,27 @@ export function WorkspaceScreen() {
           onRemove={handleRemove}
         />
         <QueryWorkspace
-          sql={sql}
-          maxRows={maxRows}
+          sql={activeTab?.sql ?? ""}
+          maxRows={activeTab?.maxRows ?? DEFAULT_MAX_ROWS}
           busy={busy}
           disabled={!interactive}
-          result={result}
-          error={error}
+          result={activeTab?.result ?? null}
+          error={activeTab?.error ?? error}
           sources={sources}
           volumes={volumes}
-          onSqlChange={setSql}
-          onMaxRowsChange={setMaxRows}
+          onSqlChange={applySql}
+          onMaxRowsChange={(value) => {
+            if (activeTab !== null) patchTab(activeTab.id, { maxRows: value })
+          }}
           onRun={handleRun}
           onCancel={handleCancel}
           onSaveWorkspace={handleSaveWorkspace}
           onOpenWorkspace={handleOpenWorkspace}
+          tabs={summaries(tabs)}
+          activeTabId={activeId}
+          onSelectTab={handleSelectTab}
+          onNewTab={handleNewTab}
+          onCloseTab={handleCloseTab}
         />
       </div>
     </div>
