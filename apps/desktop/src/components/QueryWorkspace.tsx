@@ -24,6 +24,7 @@ type Props = {
   readonly onSqlChange: (value: string) => void
   readonly onMaxRowsChange: (value: number) => void
   readonly onRun: () => void
+  readonly onCancel: () => void
 }
 
 export function QueryWorkspace({
@@ -38,6 +39,7 @@ export function QueryWorkspace({
   onSqlChange,
   onMaxRowsChange,
   onRun,
+  onCancel,
 }: Props) {
   const history = useQueryHistory()
   const runnable = queryText.trim() !== "" && !busy && !disabled
@@ -80,6 +82,11 @@ export function QueryWorkspace({
           <button type="button" className="button primary" onClick={run} disabled={!runnable}>
             {busy ? "Ejecutando…" : "Ejecutar"}
           </button>
+          {busy ? (
+            <button type="button" className="button ghost" onClick={onCancel}>
+              Cancelar
+            </button>
+          ) : null}
         </div>
 
         <QueryHistoryPanel

@@ -26,7 +26,8 @@ descarga).
 - [ ] Gestión de conexiones (SSH/TLS, probar, guardar sin secretos).
 - [ ] Autocompletado SQL desde catálogo y esquema.
 - [ ] Empaquetado multiplataforma firmado, updater, Homebrew/AUR/winget.
-- [ ] Cancelación de consultas y límites de tiempo/memoria configurables.
+- [x] Cancelación de consultas en ejecución.
+- [ ] Límites de tiempo y memoria configurables.
 
 **Criterio de aceptación:** un usuario instala Carcaj, conecta un Parquet local
 y un Postgres, hace un join y exporta, sin tocar una terminal.

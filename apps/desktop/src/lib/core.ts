@@ -106,3 +106,10 @@ export async function runQuery(sql: string, maxRows: number): Promise<ArrayBuffe
 
   return invoke<ArrayBuffer>("run_query", { sql, maxRows })
 }
+
+/** Interrupts the query currently running, when the engine supports it. */
+export async function cancelQuery(): Promise<void> {
+  if (isSeedMode()) return
+
+  await invoke("cancel_query")
+}

@@ -41,6 +41,7 @@ binarios publicados: compila desde el código.
 - **Catálogo SQLite** persistente y **DuckDB** embebido para consultar.
 - **Resultados Arrow IPC** de punta a punta.
 - **CLI headless** (`carcaj doctor`, fuentes y consultas).
+- **Cancelación de consultas** en ejecución desde la UI.
 - **UI de escritorio** (Tauri 2 + React 19): panel de fuentes, búsqueda, editor
   SQL con resaltado, tabla interactiva y pantalla de ajustes con rutas propias.
 - **Vistas de datos**: barras, líneas, área, dona, dispersión, histograma, caja,

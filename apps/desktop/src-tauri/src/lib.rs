@@ -204,6 +204,12 @@ async fn run_query(
     Ok(tauri::ipc::Response::new(bytes))
 }
 
+/// Interrupts the query currently running, if any.
+#[tauri::command]
+fn cancel_query(core: State<'_, Carcaj>) -> Result<(), String> {
+    core.query().cancel().map_err(|error| error.to_string())
+}
+
 /// Starts the desktop shell.
 pub fn run() {
     tauri::Builder::default()
@@ -223,7 +229,8 @@ pub fn run() {
             remove_source,
             search_sources,
             list_volumes,
-            run_query
+            run_query,
+            cancel_query
         ])
         .run(tauri::generate_context!())
         .unwrap_or_else(|error| {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { QueryWorkspace } from "../components/QueryWorkspace"
 import { SourceSidebar } from "../components/SourceSidebar"
@@ -6,6 +6,7 @@ import { TopBar } from "../components/TopBar"
 import { decodeQuery, type QueryTable } from "../lib/arrow"
 import {
   addSource,
+  cancelQuery,
   isSeedMode,
   listSources,
   listVolumes,
@@ -38,6 +39,7 @@ export function WorkspaceScreen() {
   const [error, setError] = useState<string | null>(null)
   const [searchError, setSearchError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const cancelRequested = useRef(false)
   const interactive = bridge === "ready" || bridge === "demo"
 
   useEffect(() => {
@@ -143,15 +145,23 @@ export function WorkspaceScreen() {
   const handleRun = async () => {
     setBusy(true)
     setError(null)
+    cancelRequested.current = false
     try {
       const buffer = await runQuery(sql, maxRows)
       setResult(decodeQuery(buffer))
     } catch (reason) {
       setResult(null)
-      setError(errorMessage(reason))
+      setError(cancelRequested.current ? "Consulta cancelada" : errorMessage(reason))
     } finally {
       setBusy(false)
     }
+  }
+
+  const handleCancel = () => {
+    cancelRequested.current = true
+    cancelQuery().catch((reason: unknown) => {
+      setError(errorMessage(reason))
+    })
   }
 
   return (
@@ -182,6 +192,7 @@ export function WorkspaceScreen() {
           onSqlChange={setSql}
           onMaxRowsChange={setMaxRows}
           onRun={handleRun}
+          onCancel={handleCancel}
         />
       </div>
     </div>

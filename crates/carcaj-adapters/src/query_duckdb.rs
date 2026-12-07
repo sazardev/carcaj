@@ -18,7 +18,7 @@ use std::sync::{Arc, Mutex};
 use arrow::record_batch::RecordBatch;
 use carcaj_application::{Query, QueryExecutor, QueryResult};
 use carcaj_domain::{DomainError, SourceRepository};
-use duckdb::{Config, Connection};
+use duckdb::{Config, Connection, InterruptHandle};
 
 use crate::federation;
 
@@ -31,6 +31,8 @@ const MAX_MEMORY: &str = "2GB";
 /// Executes SQL against an embedded `DuckDB` engine.
 pub struct DuckDbQueryExecutor {
     connection: Mutex<Connection>,
+    /// Async-safe handle that interrupts the running statement.
+    interrupt: Arc<InterruptHandle>,
     /// When present, every local source is exposed as a temporary view
     /// named after the source before each query runs.
     sources: Option<Arc<dyn SourceRepository>>,
@@ -70,8 +72,11 @@ impl DuckDbQueryExecutor {
     }
 
     fn from_connection(connection: Connection) -> Self {
+        let interrupt = connection.interrupt_handle();
+
         Self {
             connection: Mutex::new(connection),
+            interrupt,
             sources: None,
         }
     }
@@ -104,6 +109,12 @@ impl QueryExecutor for DuckDbQueryExecutor {
         let limited = limit_batches(arrow, query.max_rows());
 
         Ok(QueryResult::new(schema, limited.batches, limited.truncated))
+    }
+
+    fn cancel(&self) -> Result<(), DomainError> {
+        self.interrupt.interrupt();
+
+        Ok(())
     }
 }
 
@@ -238,6 +249,25 @@ mod tests {
         let error = executor().execute(&query).unwrap_err();
 
         assert!(matches!(error, DomainError::Query { .. }));
+    }
+
+    #[test]
+    fn cancels_a_running_query() {
+        let executor = Arc::new(executor());
+        let running = Arc::clone(&executor);
+        let handle = std::thread::spawn(move || {
+            let query =
+                Query::new("SELECT sum(a.i * b.i) FROM range(200000) a(i), range(200000) b(i)")
+                    .unwrap();
+
+            running.execute(&query)
+        });
+        std::thread::sleep(std::time::Duration::from_millis(150));
+        executor.cancel().unwrap();
+
+        assert!(handle.join().unwrap().is_err());
+        let query = Query::new("SELECT 1").unwrap();
+        assert_eq!(executor.execute(&query).unwrap().row_count(), 1);
     }
 
     fn int_batch(values: &[i32]) -> RecordBatch {

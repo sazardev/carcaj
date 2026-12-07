@@ -166,6 +166,15 @@ pub trait QueryExecutor: Send + Sync {
     ///
     /// Returns [`DomainError::Query`] when the engine fails.
     fn execute(&self, query: &Query) -> Result<QueryResult, DomainError>;
+
+    /// Interrupts the query currently running, when the engine supports it.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DomainError::Query`] when the engine cannot be interrupted.
+    fn cancel(&self) -> Result<(), DomainError> {
+        Err(DomainError::query("cancellation is not supported"))
+    }
 }
 
 /// Application service that exposes query execution to the shells.
@@ -196,6 +205,15 @@ impl QueryService {
     /// Returns [`DomainError::Query`] when the engine fails.
     pub fn execute(&self, query: &Query) -> Result<QueryResult, DomainError> {
         self.executor.execute(query)
+    }
+
+    /// Interrupts the query currently running, when the engine supports it.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DomainError::Query`] when the engine cannot be interrupted.
+    pub fn cancel(&self) -> Result<(), DomainError> {
+        self.executor.cancel()
     }
 
     /// Validates and executes a SQL string.
