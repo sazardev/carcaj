@@ -11,12 +11,13 @@ import { ContextMenu } from "./ContextMenu"
 import { ResultTable } from "./ResultTable"
 import { RowDetailsModal } from "./RowDetailsModal"
 import { ResultActions } from "./result/ResultActions"
+import { StatisticsPanel } from "./result/StatisticsPanel"
 
 const ChartPanel = lazy(() =>
   import("./ChartPanel").then((module) => ({ default: module.ChartPanel })),
 )
 
-type View = "table" | "chart"
+type View = "table" | "chart" | "stats"
 
 type ContextMenuRequest = {
   readonly x: number
@@ -104,6 +105,14 @@ function ResultViewInner({ table }: Props) {
           >
             Gráfico
           </button>
+          <button
+            type="button"
+            className={view === "stats" ? "view-button active" : "view-button"}
+            aria-pressed={view === "stats"}
+            onClick={() => setView("stats")}
+          >
+            Estadística
+          </button>
         </fieldset>
         <div className="result-meta" aria-live="polite">
           <span>{table.totalRows} filas</span>
@@ -160,10 +169,12 @@ function ResultViewInner({ table }: Props) {
             selectedColumn={profileColumn}
           />
         </>
-      ) : (
+      ) : view === "chart" ? (
         <Suspense fallback={<p className="chart-empty">Cargando gráficos…</p>}>
           <ChartPanel table={table} />
         </Suspense>
+      ) : (
+        <StatisticsPanel table={table} />
       )}
 
       {context !== null ? (

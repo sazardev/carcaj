@@ -280,3 +280,28 @@
 .th-button.active span {
   color: var(--accent);
 }
+
+.statistics {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.statistics-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+}
+
+.statistics-actions .mono {
+  margin-right: auto;
+}
+
+.chart-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

@@ -1,6 +1,6 @@
 import type { EChartsOption } from "echarts"
-
 import type { ChartSeries, ChartType } from "./chart-data"
+import type { BoxData, HeatmapData } from "./chart-statistics"
 
 const MONO = "Geist Mono Variable"
 
@@ -229,6 +229,51 @@ export function buildChartOption(
         data: [...series.values],
         barMaxWidth: 36,
         itemStyle: { color: theme.accent, borderRadius: [3, 3, 0, 0] },
+      },
+    ],
+  }
+}
+
+/** Box plot of a numeric column grouped by category. */
+export function buildBoxOption(data: BoxData, theme: ChartTheme): EChartsOption {
+  return {
+    ...baseOption(theme),
+    tooltip: tooltip(theme, "axis"),
+    grid: GRID,
+    xAxis: categoryAxis(theme, data.labels),
+    yAxis: valueAxis(theme),
+    series: [
+      {
+        type: "boxplot",
+        data: data.boxes.map((box) => [...box]),
+        itemStyle: {
+          color: withAlpha(theme.accent, 0.18),
+          borderColor: theme.accent,
+        },
+      },
+    ],
+  }
+}
+
+/** Cross-tabulated counts as a heatmap. */
+export function buildHeatmapOption(data: HeatmapData, theme: ChartTheme): EChartsOption {
+  return {
+    ...baseOption(theme),
+    tooltip: tooltip(theme, "item"),
+    grid: GRID,
+    xAxis: categoryAxis(theme, data.xLabels),
+    yAxis: categoryAxis(theme, data.yLabels),
+    visualMap: {
+      min: 0,
+      max: data.max,
+      show: false,
+      inRange: { color: [withAlpha(theme.accent, 0.08), theme.accent] },
+    },
+    series: [
+      {
+        type: "heatmap",
+        data: data.values.map(([x, y, value]) => [x, y, value]),
+        itemStyle: { borderWidth: 2, borderColor: theme.surface },
       },
     ],
   }

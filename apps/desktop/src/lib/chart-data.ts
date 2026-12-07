@@ -9,7 +9,16 @@ const TOP_VALUES = 8
 
 export type ColumnKind = "numeric" | "categorical"
 
-export type ChartType = "bar" | "line" | "area" | "donut" | "scatter" | "histogram" | "kpi"
+export type ChartType =
+  | "bar"
+  | "line"
+  | "area"
+  | "donut"
+  | "scatter"
+  | "histogram"
+  | "box"
+  | "heatmap"
+  | "kpi"
 
 export type Aggregation = "sum" | "avg" | "count" | "min" | "max"
 

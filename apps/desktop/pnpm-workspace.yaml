@@ -1,4 +1,5 @@
 # pnpm 11 settings live here (the package.json "pnpm" field is gone).
-# Build scripts are blocked by default; esbuild needs its installer.
+# Build scripts are blocked by default; only trusted packages may run theirs.
 allowBuilds:
   esbuild: true
+  core-js: true
