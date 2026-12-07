@@ -61,3 +61,23 @@ Los usuarios reciben un aviso al arrancar y actualizan con un clic.
   firmados.
 - Si el updater no está disponible (offline, build sin firma o modo seed), la UI
   lo ignora en silencio.
+
+## 5. Web
+
+La landing vive en `site/` y se publica en dos sitios:
+
+- **GitHub Pages**: workflow `.github/workflows/pages.yml` →
+  https://sazardev.github.io/carcaj/
+- **Cloudflare Workers**: `wrangler.jsonc` →
+  https://carcaj.sazardev.workers.dev
+
+Despliegue manual en Cloudflare:
+
+```bash
+npx --yes wrangler@4.152.0 deploy
+```
+
+Para usar un dominio propio, añade la ruta en `wrangler.jsonc` (hay un ejemplo
+comentado) o configúrala en el dashboard de Cloudflare. `sazardev.stream` está
+ocupado por el portfolio, así que lo natural es un subdominio como
+`carcaj.sazardev.stream`.
