@@ -4,16 +4,22 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-06
+
 ### Added
 
+- Fundación del proyecto Carcaj.
 - UI de escritorio funcional: panel de fuentes, búsqueda, editor SQL y tabla de
   resultados Arrow.
 - Catálogo SQLite persistente, consulta `DuckDB` y salida Arrow IPC.
 - Shell CLI con subcomandos (`doctor`, `sources`, `query`).
 - Flavors por features de Cargo (`minimal`, `memory`, `full`, `custom`).
-- Detección de volúmenes montados (discos externos, USB y red) y selector en el formulario de fuentes.
-- Versionado único (`VERSION` + `scripts/version.sh`), updater automático de Tauri y workflow de release.
+- Detección de volúmenes montados (discos externos, USB y red) y selector en el
+  formulario de fuentes.
+- Versionado único (`VERSION` + `scripts/version.sh`), updater automático de
+  Tauri y workflow de release.
 - Guard rails de arquitectura, tamaño de archivo y secretos.
+- Landing pública en `site/` desplegada con GitHub Pages.
 
 ### Changed
 
@@ -21,9 +27,3 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
   (README, CONTRIBUTING, CODE_OF_CONDUCT, plantillas de issues y PR).
 - MSRV a Rust 1.89 y `rusqlite` 0.43 para parchear SQLite
   (`RUSTSEC-2026-0459`, ver ADR-0004).
-
-## [0.1.0] - 2026-12-06
-
-### Added
-
-- Fundación del proyecto Carcaj.

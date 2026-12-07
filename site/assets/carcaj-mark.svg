@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Carcaj">
+  <rect width="128" height="128" rx="30" fill="#0c0e0d" />
+  <g fill="none" stroke="#e3a455" stroke-width="6" stroke-linecap="round">
+    <path d="M38 98 82 34" />
+    <path d="M54 102 98 38" />
+    <path d="M70 106 114 42" />
+    <path d="M42 76h18" />
+    <path d="M50 64h18" />
+    <path d="M58 52h18" />
+  </g>
+</svg>

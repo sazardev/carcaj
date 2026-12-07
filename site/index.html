@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Carcaj · Análisis de datos local, multi-fuente y veloz</title>
+    <meta
+      name="description"
+      content="Explora, consulta y busca datos de archivos, discos externos, S3, bases de datos e Iceberg/Delta sin moverlos de su origen. Rust + Tauri, local-first y open source."
+    />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Carcaj · Muchas fuentes. Una interfaz. Velocidad de flecha." />
+    <meta
+      property="og:description"
+      content="Análisis de datos local, multi-fuente y veloz. Archivos, discos, S3, bases de datos e Iceberg/Delta sin mover los datos."
+    />
+    <meta property="og:image" content="https://sazardev.github.io/carcaj/assets/workspace.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/carcaj.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="sections.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <a class="nav-brand" href="#top" aria-label="Carcaj">
+        <img src="assets/carcaj-mark.svg" alt="" width="24" height="24" />
+        <span>Carcaj</span>
+      </a>
+      <nav class="nav-links" aria-label="Principal">
+        <a href="#producto">Producto</a>
+        <a href="#capturas">Capturas</a>
+        <a href="#codigo">Código abierto</a>
+        <a class="nav-cta" href="https://github.com/sazardev/carcaj/releases">Descargar</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <p class="eyebrow">Análisis de datos local-first</p>
+        <h1>
+          Muchas fuentes.<br />
+          Una interfaz.<br />
+          <em>Velocidad de flecha.</em>
+        </h1>
+        <p class="lede">
+          Explora, consulta y busca archivos, discos externos, S3, bases de datos e
+          Iceberg/Delta sin mover los datos de su origen.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/sazardev/carcaj/releases">
+            Descargar
+          </a>
+          <a class="button" href="https://github.com/sazardev/carcaj">Ver en GitHub</a>
+        </div>
+        <p class="fineprint">Rust + Tauri · MIT OR Apache-2.0 · Linux, macOS, Windows</p>
+        <div class="shot">
+          <img
+            src="assets/workspace.png"
+            alt="Interfaz de Carcaj: panel de fuentes, editor SQL y tabla de resultados"
+            width="1280"
+            height="800"
+          />
+        </div>
+      </section>
+
+      <section class="stack" aria-label="Tecnologías">
+        <span>Rust</span>
+        <span>Tauri</span>
+        <span>DuckDB</span>
+        <span>Arrow</span>
+        <span>React</span>
+        <span>SQLite</span>
+        <span>Tantivy</span>
+      </section>
+
+      <section class="section" id="producto">
+        <div class="section-head">
+          <p class="eyebrow">Producto</p>
+          <h2>Datos dispersos, una sola mesa de trabajo.</h2>
+          <p class="section-lede">
+            Carcaj habla con lo que ya tienes: archivos locales, unidades externas,
+            objetos en la nube y bases relacionales. Tú preguntas; él encuentra el
+            camino más corto.
+          </p>
+        </div>
+        <div class="features">
+          <article class="feature">
+            <span class="feature-index">01</span>
+            <h3>Local-first</h3>
+            <p>Tus datos no salen de tu máquina. Todo funciona sin conexión salvo las fuentes que son remotas por naturaleza.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-index">02</span>
+            <h3>Multi-fuente</h3>
+            <p>Parquet, CSV, JSON, discos externos, S3, PostgreSQL, MySQL, SQLite, Iceberg y Delta en el mismo catálogo.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-index">03</span>
+            <h3>Velocidad de flecha</h3>
+            <p>Motor DuckDB embebido y Arrow IPC de punta a punta: sin serializar filas ni copiar datos de más.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-index">04</span>
+            <h3>Búsqueda instantánea</h3>
+            <p>Encuentra fuentes por nombre, ruta o metadatos mientras escribes. Índice local, sin servidores.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-index">05</span>
+            <h3>Del dato al gráfico</h3>
+            <p>Tabla interactiva, barras, líneas, dona, dispersión, histograma, KPI y perfil de columna sin salir de la app.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-index">06</span>
+            <h3>Hecho a tu medida</h3>
+            <p>Temas monocromáticos, tipografía, densidad, distribución, contraste y atajos configurables.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section showcase" id="capturas">
+        <div class="showcase-copy">
+          <p class="eyebrow">Capturas</p>
+          <h2>De la consulta a la decisión.</h2>
+          <p class="section-lede">
+            Editor SQL con resaltado, sugerencias de tablas, columnas y rutas mientras
+            escribes. Resultados en tabla, gráfico o ambos.</p>
+          <ul class="checks">
+            <li>Selección de celdas con teclado y copia en TSV, CSV, JSON, SQL o Arrow IPC.</li>
+            <li>Menú contextual con acciones según lo que tengas delante.</li>
+            <li>Todo con la misma paleta monocromática, en claro y en oscuro.</li>
+          </ul>
+        </div>
+        <div class="shot">
+          <img
+            src="assets/chart.png"
+            alt="Carcaj mostrando un gráfico de barras y el perfil de una columna"
+            width="1280"
+            height="800"
+            loading="lazy"
+          />
+        </div>
+      </section>
+
+      <section class="section split">
+        <div>
+          <p class="eyebrow">Arquitectura</p>
+          <h2>Un core rápido. Una UI fina.</h2>
+          <p class="section-lede">
+            Core en Rust sin dependencias de la interfaz, organizado en capas. La UI
+            nunca toca los datos: habla con el core. El mismo motor se puede usar desde
+            la CLI o un futuro daemon.
+          </p>
+        </div>
+        <pre class="diagram"><code>UI · Tauri + React
+      │  Arrow IPC
+      ▼
+carcaj-core (Rust)
+      │
+      ├── application · casos de uso
+      ├── domain · entidades y puertos
+      └── adapters · DuckDB, SQLite, sysinfo
+      │
+      ▼
+archivos · volúmenes · S3 · bases · lakehouses</code></pre>
+      </section>
+
+      <section class="section open" id="codigo">
+        <p class="eyebrow">Código abierto</p>
+        <h2>Construido en abierto.</h2>
+        <p class="section-lede">
+          MIT OR Apache-2.0. Issues, ideas y pull requests bienvenidos. El roadmap
+          técnico y las decisiones de arquitectura viven en el repositorio.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/sazardev/carcaj">Explorar el código</a>
+          <a class="button" href="https://github.com/sazardev/carcaj#documentación">Leer la documentación</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand">
+        <img src="assets/carcaj-mark.svg" alt="" width="20" height="20" />
+        <span>Carcaj</span>
+      </div>
+      <p>© 2026 · MIT OR Apache-2.0 · Hecho con Rust y demasiadas flechas.</p>
+      <a href="https://github.com/sazardev/carcaj">GitHub</a>
+    </footer>
+  </body>
+</html>
