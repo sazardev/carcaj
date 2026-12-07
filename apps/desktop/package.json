@@ -35,6 +35,8 @@
     "@uiw/react-codemirror": "^4.25.14",
     "apache-arrow": "^21.2.0",
     "echarts": "^6.1.0",
+    "echarts-gl": "^2.1.0",
+    "hyparquet-writer": "^0.18.3",
     "jspdf": "^4.2.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

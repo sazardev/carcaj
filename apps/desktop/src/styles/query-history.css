@@ -1,0 +1,60 @@
+.query-history {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 2px;
+}
+
+.query-history-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.query-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 180px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+  list-style: none;
+}
+
+.query-history-list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.query-history-entry {
+  flex: 1;
+  overflow: hidden;
+  padding: 5px 8px;
+  border-radius: 4px;
+  color: var(--text-soft);
+  font-family: var(--mono);
+  font-size: 10px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.query-history-entry:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.query-history-list .icon-button {
+  flex: none;
+}
+
+.query-history-empty {
+  margin: 0;
+  padding: 0 2px;
+  color: var(--text-faint);
+  font-size: 10.5px;
+}

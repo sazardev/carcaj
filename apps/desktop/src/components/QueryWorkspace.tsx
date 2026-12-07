@@ -1,6 +1,8 @@
 import type { QueryTable } from "../lib/arrow"
 import type { Source, Volume } from "../lib/core"
+import { useQueryHistory } from "../lib/use-query-history"
 import { SqlEditor } from "./editor/SqlEditor"
+import { QueryHistoryPanel } from "./QueryHistoryPanel"
 import { ResultView } from "./ResultView"
 
 const MAX_ROWS_OPTIONS = [100, 500, 1000, 5000] as const
@@ -37,7 +39,12 @@ export function QueryWorkspace({
   onMaxRowsChange,
   onRun,
 }: Props) {
+  const history = useQueryHistory()
   const runnable = queryText.trim() !== "" && !busy && !disabled
+  const run = () => {
+    history.remember(queryText)
+    onRun()
+  }
 
   return (
     <main className="workspace">
@@ -49,7 +56,7 @@ export function QueryWorkspace({
         <SqlEditor
           value={queryText}
           onChange={onSqlChange}
-          onRun={onRun}
+          onRun={run}
           runnable={runnable}
           table={result}
           sources={sources}
@@ -70,10 +77,19 @@ export function QueryWorkspace({
               ))}
             </select>
           </label>
-          <button type="button" className="button primary" onClick={onRun} disabled={!runnable}>
+          <button type="button" className="button primary" onClick={run} disabled={!runnable}>
             {busy ? "Ejecutando…" : "Ejecutar"}
           </button>
         </div>
+
+        <QueryHistoryPanel
+          history={history.history}
+          favorites={history.favorites}
+          onPick={onSqlChange}
+          onToggleFavorite={history.toggleFavorite}
+          onRemoveFavorite={history.removeFavorite}
+          onClearHistory={history.clearHistory}
+        />
 
         <div className="examples">
           {EXAMPLES.map((example) => (
