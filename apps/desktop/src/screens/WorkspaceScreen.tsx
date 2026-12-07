@@ -20,7 +20,9 @@ import {
   type Volume,
 } from "../lib/core"
 import { errorMessage } from "../lib/errors"
+import { downloadText } from "../lib/export"
 import { SEED_SQL, seedQueryTable } from "../lib/seed"
+import { createWorkspace, normalizeWorkspace, workspaceFileName } from "../lib/workspace"
 
 type BridgeState = "connecting" | "ready" | "demo" | "unavailable"
 
@@ -164,6 +166,45 @@ export function WorkspaceScreen() {
     })
   }
 
+  const handleSaveWorkspace = () => {
+    const workspace = createWorkspace({
+      sql,
+      sources: sources.map((source) => ({
+        name: source.name,
+        kind: source.kind,
+        location: source.location,
+      })),
+    })
+    downloadText(workspaceFileName(), "application/json", JSON.stringify(workspace, null, 2))
+  }
+
+  const handleOpenWorkspace = async (file: File) => {
+    setBusy(true)
+    setError(null)
+    try {
+      const parsed: unknown = JSON.parse(await file.text())
+      const workspace = normalizeWorkspace(parsed)
+      if (workspace === null) {
+        setError("El archivo no es un workspace de Carcaj válido.")
+        return
+      }
+      setSql(workspace.sql)
+      const existing = new Set(
+        (await listSources()).map((source) => `${source.name}\u0000${source.location}`),
+      )
+      for (const source of workspace.sources) {
+        if (existing.has(`${source.name}\u0000${source.location}`)) continue
+        await addSource(source)
+        existing.add(`${source.name}\u0000${source.location}`)
+      }
+      await refreshSources()
+    } catch (reason) {
+      setError(errorMessage(reason))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <div className="app">
       <TopBar />
@@ -193,6 +234,8 @@ export function WorkspaceScreen() {
           onMaxRowsChange={setMaxRows}
           onRun={handleRun}
           onCancel={handleCancel}
+          onSaveWorkspace={handleSaveWorkspace}
+          onOpenWorkspace={handleOpenWorkspace}
         />
       </div>
     </div>

@@ -70,7 +70,7 @@ Trabajo:
 ## Fase 3 · Utilidad y flujo
 
 - [x] Paleta de comandos y atajos configurables.
-- [ ] Workspace reproducible `.carcaj` (fuentes, consultas, vistas;
+- [x] Workspace reproducible `.carcaj` (fuentes y consulta;
       versionable en Git).
 - [ ] Snippets y plantillas de consulta.
 - [ ] CLI con salida JSON para pipelines y agentes.

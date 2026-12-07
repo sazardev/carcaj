@@ -55,6 +55,8 @@ binarios publicados: compila desde el código.
   columna/selección y exportación a TSV, CSV, JSON, JSONL, Markdown, texto, SQL,
   Arrow IPC y Parquet. Menú contextual con acciones según el contexto.
 - **Historial y favoritas** de consultas en el editor SQL, persistidos localmente.
+- **Workspaces `.carcaj`**: guarda y abre fuentes + consulta como archivo
+  versionable en Git.
 - **Temas monocromáticos**, tipografía, densidad, layout y atajos configurables.
 - **Detección de volúmenes** montados (discos externos, USB y shares de red).
 - **Modo seed**: la UI funciona con datos de ejemplo en el navegador, sin

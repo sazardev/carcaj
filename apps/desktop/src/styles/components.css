@@ -290,6 +290,17 @@
   gap: 8px;
 }
 
+.panel-actions {
+  display: flex;
+  gap: 6px;
+}
+
+label.chip-button {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
 .probe-ok {
   color: var(--text-soft);
   font-size: 10.5px;

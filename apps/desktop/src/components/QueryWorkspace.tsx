@@ -25,6 +25,8 @@ type Props = {
   readonly onMaxRowsChange: (value: number) => void
   readonly onRun: () => void
   readonly onCancel: () => void
+  readonly onSaveWorkspace: () => void
+  readonly onOpenWorkspace: (file: File) => void
 }
 
 export function QueryWorkspace({
@@ -40,6 +42,8 @@ export function QueryWorkspace({
   onMaxRowsChange,
   onRun,
   onCancel,
+  onSaveWorkspace,
+  onOpenWorkspace,
 }: Props) {
   const history = useQueryHistory()
   const runnable = queryText.trim() !== "" && !busy && !disabled
@@ -53,6 +57,24 @@ export function QueryWorkspace({
       <section className="editor-panel">
         <div className="panel-head">
           <h2>Consulta SQL</h2>
+          <div className="panel-actions">
+            <button type="button" className="chip-button" onClick={onSaveWorkspace}>
+              Guardar workspace
+            </button>
+            <label className="chip-button">
+              Abrir workspace
+              <input
+                type="file"
+                accept=".carcaj,application/json"
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0]
+                  if (file) onOpenWorkspace(file)
+                  event.target.value = ""
+                }}
+              />
+            </label>
+          </div>
         </div>
 
         <SqlEditor
