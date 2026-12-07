@@ -31,7 +31,7 @@ jobs:
           - platform: ubuntu-22.04
             rust_targets: ""
             args: ""
-          - platform: macos-14
+          - platform: macos-15
             rust_targets: "aarch64-apple-darwin"
             args: "--target aarch64-apple-darwin"
           - platform: windows-latest
