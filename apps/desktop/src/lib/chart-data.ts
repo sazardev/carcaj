@@ -28,6 +28,8 @@ export type ChartType =
   | "candlestick"
   | "parallel"
   | "polar"
+  | "themeriver"
+  | "geo"
   | "scatter3d"
   | "bar3d"
   | "surface"

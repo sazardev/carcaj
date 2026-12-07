@@ -7,6 +7,7 @@ import type {
   ParallelData,
   RadarData,
   SankeyData,
+  ThemeRiverData,
 } from "./chart-advanced-data"
 import { type CategorySeries, formatNumber } from "./chart-data"
 import {
@@ -260,6 +261,31 @@ export function buildPolarOption(series: CategorySeries, theme: ChartTheme): ECh
         coordinateSystem: "polar",
         data: [...series.values],
         itemStyle: { color: theme.accent },
+      },
+    ],
+  }
+}
+
+/** Multivariate time river: one band per numeric column. */
+export function buildThemeRiverOption(data: ThemeRiverData, theme: ChartTheme): EChartsOption {
+  return {
+    ...baseOption(theme),
+    tooltip: tooltip(theme, "axis"),
+    legend: legend(theme),
+    singleAxis: {
+      type: "category",
+      top: 24,
+      bottom: 36,
+      axisLabel: { color: theme.muted, fontFamily: MONO, fontSize: 9 },
+      axisLine: { lineStyle: { color: theme.grid } },
+    },
+    series: [
+      {
+        type: "themeRiver",
+        data: data.points.map((point) => [...point]),
+        label: { show: false },
+        itemStyle: { opacity: 0.72 },
+        emphasis: { itemStyle: { shadowBlur: 12, shadowColor: "rgba(0, 0, 0, 0.35)" } },
       },
     ],
   }

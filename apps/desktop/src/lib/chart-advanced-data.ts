@@ -270,3 +270,50 @@ export function buildParallelData(
 
   return { kind: "parallel", dimensions, rows }
 }
+
+export type ThemeRiverData = {
+  readonly kind: "themeriver"
+  /** [time, value, series] triples. */
+  readonly points: readonly (readonly [string, number, string])[]
+  readonly series: readonly string[]
+}
+
+/** Time on x and every other numeric column as a river series. */
+export function buildThemeRiverData(
+  table: QueryTable,
+  xIndex: number,
+  maxSeries = 6,
+): ThemeRiverData | null {
+  const columns = numericIndices(table)
+    .filter((index) => index !== xIndex)
+    .slice(0, maxSeries)
+  if (columns.length === 0 || table.rows.length === 0) return null
+
+  const numericX = classifyColumn(table, xIndex) === "numeric"
+  const rows = [...table.rows].sort((left, right) => {
+    const a = left[xIndex] ?? NULL_CELL
+    const b = right[xIndex] ?? NULL_CELL
+
+    return numericX ? Number(a) - Number(b) : a.localeCompare(b)
+  })
+  const series = columns.map((index) => table.columns[index]?.name ?? `columna ${index + 1}`)
+  const cells = new Map<string, number>()
+
+  for (const row of rows) {
+    const time = row[xIndex] ?? NULL_CELL
+    columns.forEach((index, position) => {
+      const value = cellNumber(row[index] ?? NULL_CELL)
+      const name = series[position] ?? ""
+      if (value === null) return
+      const key = `${time}\u0000${name}`
+      cells.set(key, (cells.get(key) ?? 0) + value)
+    })
+  }
+  const points: [string, number, string][] = []
+  for (const [key, value] of cells) {
+    const [time = "", name = ""] = key.split("\u0000")
+    points.push([time, value, name])
+  }
+
+  return points.length === 0 ? null : { kind: "themeriver", points, series }
+}

@@ -72,8 +72,17 @@ export function ChartPanel({ table }: Props) {
   const pick = (options: readonly { readonly index: number }[], preferred: number): number =>
     options.find((column) => column.index === preferred)?.index ?? options[0]?.index ?? 0
   const xValue = pick(xOptions, xIndex)
-  const yValue = pick(yOptions, yIndex)
-  const zValue = pick(zOptions, zIndex)
+  let yValue = pick(yOptions, yIndex)
+  const distinctAxes =
+    type === "heatmap" || type === "geo" || type === "scatter" || meta.z !== "none"
+  if (distinctAxes && yValue === xValue && yOptions.length > 1) {
+    yValue = yOptions.find((column) => column.index !== xValue)?.index ?? yValue
+  }
+  let zValue = pick(zOptions, zIndex)
+  if (meta.z !== "none" && zOptions.length > 1 && (zValue === xValue || zValue === yValue)) {
+    zValue =
+      zOptions.find((column) => column.index !== xValue && column.index !== yValue)?.index ?? zValue
+  }
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: resolvedTheme refreshes chart colors when the theme changes.
   const view = useMemo(

@@ -43,8 +43,9 @@ binarios publicados: compila desde el código.
   SQL con resaltado, tabla interactiva y pantalla de ajustes con rutas propias.
 - **Vistas de datos**: barras, líneas, área, dona, dispersión, histograma, caja,
   heatmap, KPI, radar, sankey, treemap, sunburst, embudo, gauge, velas,
-  paralelas, polar y **3D** (dispersión, barras y superficie), con zoom sobre
-  series largas y perfil de columna (nulos, distintos, mín/máx/media, top valores).
+  paralelas, polar, río temático, mapa mundial y **3D** (dispersión, barras y
+  superficie), con zoom sobre series largas y perfil de columna (nulos,
+  distintos, mín/máx/media, top valores).
 - **Grid de resultados**: selección con ratón y teclado, copia de celda/fila/
   columna/selección y exportación a TSV, CSV, JSON, JSONL, Markdown, texto, SQL,
   Arrow IPC y Parquet. Menú contextual con acciones según el contexto.

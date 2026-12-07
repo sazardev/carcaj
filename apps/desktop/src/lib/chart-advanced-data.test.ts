@@ -8,6 +8,7 @@ import {
   buildParallelData,
   buildRadarData,
   buildSankeyData,
+  buildThemeRiverData,
 } from "./chart-advanced-data"
 
 const richTable: QueryTable = {
@@ -111,5 +112,25 @@ describe("buildParallelData", () => {
     ])
     expect(parallel?.rows).toHaveLength(7)
     expect(parallel?.dimensions[0]).toEqual({ name: "ventas", min: 60, max: 150 })
+  })
+})
+
+describe("buildThemeRiverData", () => {
+  it("emits [time, value, series] triples sorted by time and aggregated", () => {
+    const river = buildThemeRiverData(richTable, 0)
+
+    expect(river?.series).toEqual(["ventas", "margen", "unidades"])
+    expect(river?.points).toHaveLength(9)
+    expect(river?.points[0]).toEqual(["Este", 200, "ventas"])
+  })
+
+  it("needs a numeric column besides the time axis", () => {
+    const narrow: QueryTable = {
+      ...richTable,
+      columns: richTable.columns.slice(0, 1),
+      rows: richTable.rows.map((row) => row.slice(0, 1)),
+    }
+
+    expect(buildThemeRiverData(narrow, 0)).toBeNull()
   })
 })

@@ -6,8 +6,10 @@ import type {
   ParallelData,
   RadarData,
   SankeyData,
+  ThemeRiverData,
 } from "./chart-advanced-data"
 import type { ChartSeries } from "./chart-data"
+import type { GeoData } from "./chart-geo"
 import type { BoxData, HeatmapData } from "./chart-statistics"
 
 export type ExportableSeries =
@@ -19,6 +21,8 @@ export type ExportableSeries =
   | GaugeData
   | CandlestickData
   | ParallelData
+  | ThemeRiverData
+  | GeoData
   | Scatter3DData
   | Bar3DData
   | SurfaceData
@@ -88,6 +92,15 @@ export function seriesToTsv(series: ExportableSeries): string {
         series.dimensions.map((dimension) => dimension.name).join("\t"),
         ...series.rows.map((row) => row.join("\t")),
       ].join("\n")
+    case "themeriver":
+      return [
+        "tiempo\tserie\tvalor",
+        ...series.points.map(([time, value, name]) => `${time}\t${name}\t${value}`),
+      ].join("\n")
+    case "geo":
+      return ["longitud\tlatitud", ...series.points.map(([lon, lat]) => `${lon}\t${lat}`)].join(
+        "\n",
+      )
     case "scatter3d":
       return ["x\ty\tz", ...series.points.map((point) => point.join("\t"))].join("\n")
     case "bar3d":

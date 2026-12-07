@@ -10,6 +10,7 @@ import {
   buildParallelData,
   buildRadarData,
   buildSankeyData,
+  buildThemeRiverData,
 } from "./chart-advanced-data"
 import {
   buildCandlestickOption,
@@ -20,9 +21,11 @@ import {
   buildPolarOption,
   buildRadarOption,
   buildSankeyOption,
+  buildThemeRiverOption,
 } from "./chart-advanced-options"
 import { type Aggregation, buildChart, type ChartType } from "./chart-data"
 import { seriesToTsv } from "./chart-export"
+import { buildGeoData, buildGeoOption } from "./chart-geo"
 import {
   buildBoxOption,
   buildChartOption,
@@ -137,6 +140,21 @@ export function buildChartView(
     if (data === null) return empty("Las paralelas necesitan al menos 2 columnas numéricas.")
 
     return chart(buildParallelOption(data, theme), "Coordenadas paralelas", seriesToTsv(data))
+  }
+
+  if (config.type === "themeriver") {
+    const data = buildThemeRiverData(table, config.xIndex)
+    if (data === null)
+      return empty("El río temático necesita una columna temporal y otra numérica.")
+
+    return chart(buildThemeRiverOption(data, theme), `Río temático por ${xName}`, seriesToTsv(data))
+  }
+
+  if (config.type === "geo") {
+    const data = buildGeoData(table, config.xIndex, config.yIndex)
+    if (data === null) return empty("El mapa necesita coordenadas válidas (longitud y latitud).")
+
+    return chart(buildGeoOption(data, theme), "Mapa mundial", seriesToTsv(data))
   }
 
   if (config.type === "scatter3d") {
