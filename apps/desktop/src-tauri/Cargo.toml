@@ -1,6 +1,6 @@
 [package]
 name = "carcaj-desktop"
-version = "0.2.0"
+version = "0.2.1"
 description = "Carcaj desktop shell: Tauri 2 + React, a thin adapter over carcaj-core."
 edition = "2024"
 license = "MIT OR Apache-2.0"

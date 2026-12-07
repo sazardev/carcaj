@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-07
+
+### Fixed
+
+- Enlace de `Rstrtmgr` en Windows para el bloqueo de archivos de DuckDB.
+
 ## [0.2.0] - 2026-12-06
 
 ### Added
