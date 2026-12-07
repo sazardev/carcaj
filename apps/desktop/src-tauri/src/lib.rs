@@ -259,6 +259,23 @@ fn describe_source(core: State<'_, Carcaj>, id: String) -> Result<Vec<TableSchem
         .map_err(|error| error.to_string())
 }
 
+/// Checks a location before registering it, returning the tables it exposes.
+#[tauri::command]
+fn test_source(
+    core: State<'_, Carcaj>,
+    name: String,
+    kind: String,
+    location: String,
+) -> Result<Vec<TableSchemaDto>, String> {
+    let kind = SourceKind::try_from(kind.as_str()).map_err(|error| error.to_string())?;
+    let source = DataSource::new(name, kind, location).map_err(|error| error.to_string())?;
+
+    core.query()
+        .describe(&source)
+        .map(|tables| tables.into_iter().map(TableSchemaDto::from).collect())
+        .map_err(|error| error.to_string())
+}
+
 /// Starts the desktop shell.
 pub fn run() {
     tauri::Builder::default()
@@ -280,7 +297,8 @@ pub fn run() {
             list_volumes,
             run_query,
             cancel_query,
-            describe_source
+            describe_source,
+            test_source
         ])
         .run(tauri::generate_context!())
         .unwrap_or_else(|error| {

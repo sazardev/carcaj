@@ -12,6 +12,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
   `fuente.tabla` desde SQL y se unen con el resto de fuentes.
 - Autocompletado SQL con las tablas y columnas de cada fuente
   (`tabla.columna`), además del catálogo y el último resultado.
+- Botón para probar una fuente antes de registrarla y ver sus tablas y columnas.
 - Cancelación de la consulta en ejecución desde la UI.
 - Extensiones `json` y `parquet` de DuckDB incluidas en el binario.
 - Historial y favoritas de consultas en el editor SQL, persistidos en el

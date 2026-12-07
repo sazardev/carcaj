@@ -145,3 +145,24 @@ export async function describeSource(id: string): Promise<TableSchema[]> {
 
   return invoke<TableSchema[]>("describe_source", { id })
 }
+
+/** Checks a location before registering it, returning the tables it exposes. */
+export async function testSource(input: NewSource): Promise<TableSchema[]> {
+  if (isSeedMode()) {
+    if (input.location.includes("://")) {
+      throw new Error("En el modo demo solo se pueden probar archivos locales")
+    }
+
+    return [
+      {
+        name: input.name.trim() || "prueba",
+        columns: seedQueryTable().columns.map((column) => ({
+          name: column.name,
+          dataType: column.type,
+        })),
+      },
+    ]
+  }
+
+  return invoke<TableSchema[]>("test_source", { ...input })
+}

@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react"
 
-import type { NewSource, Volume } from "../../lib/core"
+import { type NewSource, testSource, type Volume } from "../../lib/core"
 import { formatBytes } from "../../lib/format"
 
 const KINDS = [
@@ -24,7 +24,28 @@ export function SourceForm({ volumes, disabled, busy, onAdd, onCreated }: Props)
   const [kind, setKind] = useState("local_file")
   const [location, setLocation] = useState("")
   const [volumeId, setVolumeId] = useState("")
+  const [testing, setTesting] = useState(false)
+  const [probe, setProbe] = useState<{ ok: boolean; text: string } | null>(null)
   const canSubmit = name.trim() !== "" && location.trim() !== ""
+
+  const probeSource = async () => {
+    if (location.trim() === "") return
+    setTesting(true)
+    setProbe(null)
+    try {
+      const tables = await testSource({
+        name: name.trim() || "prueba",
+        kind,
+        location: location.trim(),
+      })
+      const columns = tables.reduce((total, table) => total + table.columns.length, 0)
+      setProbe({ ok: true, text: `${tables.length} tablas · ${columns} columnas` })
+    } catch (reason) {
+      setProbe({ ok: false, text: reason instanceof Error ? reason.message : String(reason) })
+    } finally {
+      setTesting(false)
+    }
+  }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -90,6 +111,23 @@ export function SourceForm({ volumes, disabled, busy, onAdd, onCreated }: Props)
           </select>
         </label>
       ) : null}
+      <div className="probe-row">
+        <button
+          type="button"
+          className="button small"
+          onClick={() => {
+            void probeSource()
+          }}
+          disabled={disabled || testing || location.trim() === ""}
+        >
+          {testing ? "Probando…" : "Probar"}
+        </button>
+        {probe !== null ? (
+          <span className={probe.ok ? "probe-ok" : "probe-error"} role="status">
+            {probe.text}
+          </span>
+        ) : null}
+      </div>
       <button type="submit" className="button primary" disabled={disabled || busy || !canSubmit}>
         Registrar
       </button>

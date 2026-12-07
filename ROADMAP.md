@@ -24,7 +24,8 @@ descarga).
 - [x] Federación de fuentes locales como vistas SQL (`SELECT * FROM ventas`).
 - [x] Conector SQLite: tablas expuestas como `fuente.tabla`.
 - [ ] Conectores: S3, PostgreSQL, MySQL, Iceberg, Delta.
-- [ ] Gestión de conexiones (SSH/TLS, probar, guardar sin secretos).
+- [x] Probar una fuente antes de registrarla (tablas y columnas).
+- [ ] Gestión de conexiones: SSH/TLS y secretos en el llavero del SO.
 - [x] Autocompletado SQL desde catálogo y esquema.
 - [ ] Empaquetado multiplataforma firmado, updater, Homebrew/AUR/winget.
 - [x] Cancelación de consultas en ejecución.
