@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { QueryTable } from "./arrow"
 import type { Source, Volume } from "./core"
-import { buildOptions, detectStringPrefix, pathOptions } from "./sql-completion"
+import { buildOptions, detectStringPrefix, pathOptions, snippetText } from "./sql-completion"
 
 const table: QueryTable = {
   columns: [
@@ -63,12 +63,24 @@ describe("pathOptions", () => {
   })
 })
 
+describe("snippetText", () => {
+  it("removes the cursor marker and reports its offset", () => {
+    expect(snippetText("SELECT $0\nFROM ")).toEqual({ insert: "SELECT \nFROM ", offset: 7 })
+  })
+
+  it("places the cursor at the end without a marker", () => {
+    expect(snippetText("WHERE x")).toEqual({ insert: "WHERE x", offset: 7 })
+  })
+})
+
 describe("buildOptions", () => {
   it("includes keywords, functions, sources and result columns", () => {
     const labels = buildOptions({ sources, volumes, table }).map((option) => option.label)
 
     expect(labels).toContain("SELECT")
     expect(labels).toContain("read_parquet")
+    expect(labels).toContain("select_from")
+    expect(labels).toContain("cte")
     expect(labels).toContain("ventas")
     expect(labels).toContain("region")
   })

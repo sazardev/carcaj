@@ -97,6 +97,10 @@ enum OutputFormat {
     Table,
     /// Stream Arrow IPC binario por stdout.
     Ipc,
+    /// Array JSON de filas.
+    Json,
+    /// Una fila JSON por línea (JSONL).
+    Jsonl,
 }
 
 fn main() -> ExitCode {
@@ -204,6 +208,24 @@ fn run_query(
         OutputFormat::Ipc => {
             let bytes = result.to_ipc()?;
             std::io::stdout().lock().write_all(&bytes)?;
+        }
+        OutputFormat::Json => {
+            let stdout = std::io::stdout();
+            let mut writer = arrow_json::ArrayWriter::new(stdout.lock());
+            for batch in result.batches() {
+                writer.write(batch)?;
+            }
+            writer.finish()?;
+            drop(writer);
+            writeln!(std::io::stdout())?;
+        }
+        OutputFormat::Jsonl => {
+            let stdout = std::io::stdout();
+            let mut writer = arrow_json::LineDelimitedWriter::new(stdout.lock());
+            for batch in result.batches() {
+                writer.write(batch)?;
+            }
+            writer.finish()?;
         }
     }
 

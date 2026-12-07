@@ -141,6 +141,7 @@ cargo run -p carcaj-cli -- sources add --name ventas --kind local-file --locatio
 cargo run -p carcaj-cli -- sources list
 cargo run -p carcaj-cli -- query "select 42 as answer"
 cargo run -p carcaj-cli -- query --format ipc "select 42 as answer" > result.arrow
+cargo run -p carcaj-cli -- query --format json "select 42 as answer"
 
 # UI de escritorio
 pnpm --dir apps/desktop tauri dev
@@ -156,6 +157,7 @@ pnpm --dir apps/desktop tauri dev
 | `cargo check -p carcaj-core --no-default-features` | Flavor `minimal` |
 | `cargo run -p carcaj-cli -- doctor` | Estado del core y su flavor |
 | `cargo run -p carcaj-cli -- query "SELECT 42"` | Consulta DuckDB con salida de tabla |
+| `cargo run -p carcaj-cli -- query --format json "SELECT 42"` | Consulta con salida JSON (o `jsonl`) |
 | `cargo deny check` | Licencias, bans, avisos de seguridad |
 | `cargo audit` | Vulnerabilidades conocidas (RustSec) |
 | `pnpm --dir apps/desktop check` | Biome + TypeScript + Vitest |

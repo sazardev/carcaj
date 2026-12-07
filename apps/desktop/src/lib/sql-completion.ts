@@ -104,6 +104,59 @@ function snippetCompletion(definition: FunctionDef): Completion {
   }
 }
 
+type SnippetDef = {
+  readonly label: string
+  readonly detail: string
+  readonly template: string
+}
+
+const SNIPPETS: readonly SnippetDef[] = [
+  { label: "select_from", detail: "SELECT … FROM", template: "SELECT $0\nFROM " },
+  {
+    label: "cte",
+    detail: "WITH … SELECT",
+    template: "WITH consulta AS (\n  $0\n)\nSELECT *\nFROM consulta",
+  },
+  { label: "join", detail: "JOIN … ON", template: "JOIN  ON " },
+  { label: "group_by", detail: "GROUP BY … ORDER BY", template: "GROUP BY $0\nORDER BY " },
+  { label: "where", detail: "WHERE …", template: "WHERE $0" },
+  { label: "case", detail: "CASE WHEN …", template: "CASE\n  WHEN $0 THEN \n  ELSE \nEND" },
+  {
+    label: "window",
+    detail: "row_number() OVER …",
+    template: "row_number() OVER (PARTITION BY $0 ORDER BY )",
+  },
+  {
+    label: "qualify_top",
+    detail: "Top-N por grupo",
+    template: "QUALIFY row_number() OVER (PARTITION BY $0 ORDER BY ) = 1",
+  },
+]
+
+/** Splits a template on its `$0` cursor marker. */
+export function snippetText(template: string): { insert: string; offset: number } {
+  const marker = template.indexOf("$0")
+  if (marker === -1) return { insert: template, offset: template.length }
+
+  return { insert: template.slice(0, marker) + template.slice(marker + 2), offset: marker }
+}
+
+function templateCompletion(definition: SnippetDef): Completion {
+  const { insert, offset } = snippetText(definition.template)
+
+  return {
+    label: definition.label,
+    type: "keyword",
+    detail: definition.detail,
+    apply: (view, _completion, from, to) => {
+      view.dispatch({
+        changes: { from, to, insert },
+        selection: { anchor: from + offset },
+      })
+    },
+  }
+}
+
 /** Keywords, functions, catalog sources and result columns. */
 export function buildOptions(data: SqlCompletionData): Completion[] {
   const options: Completion[] = KEYWORDS.map((keyword) => ({
@@ -111,6 +164,7 @@ export function buildOptions(data: SqlCompletionData): Completion[] {
     type: "keyword",
   }))
   options.push(...FUNCTIONS.map(snippetCompletion))
+  options.push(...SNIPPETS.map(templateCompletion))
 
   for (const source of data.sources) {
     options.push({

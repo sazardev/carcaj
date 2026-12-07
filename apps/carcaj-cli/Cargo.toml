@@ -12,6 +12,7 @@ name = "carcaj"
 path = "src/main.rs"
 
 [dependencies]
+arrow-json.workspace = true
 carcaj-core = { workspace = true, features = ["sqlite", "duckdb"] }
 clap.workspace = true
 

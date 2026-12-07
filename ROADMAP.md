@@ -73,8 +73,8 @@ Trabajo:
 - [x] Paleta de comandos y atajos configurables.
 - [x] Workspace reproducible `.carcaj` (fuentes y consulta;
       versionable en Git).
-- [ ] Snippets y plantillas de consulta.
-- [ ] CLI con salida JSON para pipelines y agentes.
+- [x] Snippets y plantillas de consulta.
+- [x] CLI con salida JSON/JSONL para pipelines y agentes.
 - [ ] Onboarding de 10 segundos: arrastrar un archivo y ver esquema, perfil,
       gráfico y export.
 - [ ] Multi-pestaña y sesiones recientes.

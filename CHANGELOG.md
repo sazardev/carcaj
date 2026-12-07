@@ -15,6 +15,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 - Botón para probar una fuente antes de registrarla y ver sus tablas y columnas.
 - Workspace reproducible `.carcaj`: guarda y abre las fuentes y la consulta
   como archivo versionable en Git.
+- Salida JSON y JSONL en la CLI para automatizar y consumir resultados.
+- Snippets SQL en el editor (`select_from`, `cte`, `join`, `window`, …).
 - Cancelación de la consulta en ejecución desde la UI.
 - Extensiones `json` y `parquet` de DuckDB incluidas en el binario.
 - Historial y favoritas de consultas en el editor SQL, persistidos en el
