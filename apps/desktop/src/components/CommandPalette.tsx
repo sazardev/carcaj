@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { useNavigate } from "react-router-dom"
-
+import { PLATFORM } from "../lib/platform"
 import { usePreferences } from "../lib/preferences-context"
+import { formatShortcut } from "../lib/shortcuts"
 import { THEME_CHOICES } from "../lib/theme"
 
 type Command = {
@@ -45,7 +46,11 @@ export function CommandPalette({ open, onClose }: Props) {
 
     return [
       go("/", "Ir al workspace", "/"),
-      go("/settings", "Abrir ajustes", "⌘,"),
+      go(
+        "/settings",
+        "Abrir ajustes",
+        formatShortcut(preferences.keybindings.openSettings, PLATFORM),
+      ),
       go("/settings/appearance", "Ajustes · Apariencia"),
       go("/settings/sources", "Ajustes · Fuentes"),
       go("/settings/about", "Ajustes · Acerca de"),
@@ -61,7 +66,7 @@ export function CommandPalette({ open, onClose }: Props) {
         },
       })),
     ]
-  }, [navigate, onClose, preferences.theme, update])
+  }, [navigate, onClose, preferences.theme, preferences.keybindings.openSettings, update])
 
   const needle = query.trim().toLowerCase()
   const visible = useMemo(

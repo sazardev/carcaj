@@ -1,45 +1,17 @@
 import { Link } from "react-router-dom"
 
-import type { CoreInfo } from "../lib/core"
-import { formatSourceCount } from "../lib/format"
 import { Logo } from "./Logo"
 
-export type BridgeState = "connecting" | "ready" | "demo" | "unavailable"
-
-const BRIDGE_LABELS: Record<BridgeState, string> = {
-  connecting: "Conectando",
-  ready: "Core conectado",
-  demo: "Modo demo",
-  unavailable: "Sin conexión",
-}
-
-type Props = {
-  readonly core: CoreInfo | null
-  readonly bridge: BridgeState
-  readonly sourceCount: number
-}
-
-export function TopBar({ core, bridge, sourceCount }: Props) {
+export function TopBar() {
   return (
     <header className="topbar">
       <div className="brand">
         <Logo />
-        <div>
-          <p className="brand-name">Carcaj</p>
-          <p className="brand-sub">análisis de datos local</p>
-        </div>
+        <span className="brand-name">Carcaj</span>
       </div>
-      <div className="topbar-meta">
-        <span className="meta-item">{formatSourceCount(sourceCount)}</span>
-        {core !== null ? <span className="meta-item mono">{core.flavor}</span> : null}
-        <span className={`bridge bridge-${bridge}`}>
-          <span className="dot" aria-hidden="true" />
-          {BRIDGE_LABELS[bridge]}
-        </span>
-        <Link to="/settings" className="icon-button" aria-label="Ajustes" title="Ajustes">
-          <GearIcon />
-        </Link>
-      </div>
+      <Link to="/settings" className="icon-button" aria-label="Ajustes">
+        <GearIcon />
+      </Link>
     </header>
   )
 }

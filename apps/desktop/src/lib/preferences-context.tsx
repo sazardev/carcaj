@@ -22,6 +22,7 @@ type PreferencesContextValue = {
   readonly resolvedTheme: ResolvedTheme
   readonly update: (patch: Partial<Preferences>) => void
   readonly reset: () => void
+  readonly resetShortcuts: () => void
 }
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null)
@@ -57,9 +58,13 @@ export function PreferencesProvider({ children }: { readonly children: ReactNode
     setPreferences(DEFAULT_PREFERENCES)
   }, [])
 
+  const resetShortcuts = useCallback(() => {
+    setPreferences((current) => ({ ...current, keybindings: DEFAULT_PREFERENCES.keybindings }))
+  }, [])
+
   const value = useMemo(
-    () => ({ preferences, resolvedTheme, update, reset }),
-    [preferences, resolvedTheme, update, reset],
+    () => ({ preferences, resolvedTheme, update, reset, resetShortcuts }),
+    [preferences, resolvedTheme, update, reset, resetShortcuts],
   )
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>

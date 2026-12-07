@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { DEFAULT_PREFERENCES, normalizePreferences } from "./preferences"
+import { DEFAULT_KEYBINDINGS } from "./shortcuts"
 
 describe("normalizePreferences", () => {
   it("returns defaults for non-objects", () => {
@@ -21,7 +22,12 @@ describe("normalizePreferences", () => {
       radius: "sharp",
       tableStripes: true,
       editorWrap: true,
-      runShortcut: "f5",
+      keybindings: {
+        runQuery: "mod+shift+k",
+        openSettings: "mod+,",
+        openPalette: "mod+k",
+        focusSearch: "f2",
+      },
     })
 
     expect(normalized).toEqual({
@@ -36,7 +42,12 @@ describe("normalizePreferences", () => {
       radius: "sharp",
       tableStripes: true,
       editorWrap: true,
-      runShortcut: "f5",
+      keybindings: {
+        runQuery: "mod+shift+k",
+        openSettings: "mod+,",
+        openPalette: "mod+k",
+        focusSearch: "f2",
+      },
     })
   })
 
@@ -49,7 +60,7 @@ describe("normalizePreferences", () => {
       radius: 3,
       tableStripes: "yes",
       editorWrap: "yes",
-      runShortcut: null,
+      keybindings: { runQuery: 42, openPalette: "nope" },
     })
 
     expect(normalized.theme).toBe("system")
@@ -59,6 +70,22 @@ describe("normalizePreferences", () => {
     expect(normalized.radius).toBe("normal")
     expect(normalized.tableStripes).toBe(false)
     expect(normalized.editorWrap).toBe(false)
-    expect(normalized.runShortcut).toBe("mod-enter")
+    expect(normalized.keybindings).toEqual(DEFAULT_KEYBINDINGS)
+  })
+
+  it("migrates the legacy run shortcut into keybindings", () => {
+    const normalized = normalizePreferences({ runShortcut: "mod-shift-enter" })
+
+    expect(normalized.keybindings.runQuery).toBe("mod+shift+enter")
+    expect(normalized.keybindings.openPalette).toBe(DEFAULT_KEYBINDINGS.openPalette)
+  })
+
+  it("prefers stored keybindings over the legacy run shortcut", () => {
+    const normalized = normalizePreferences({
+      runShortcut: "f5",
+      keybindings: { runQuery: "mod+enter" },
+    })
+
+    expect(normalized.keybindings.runQuery).toBe("mod+enter")
   })
 })

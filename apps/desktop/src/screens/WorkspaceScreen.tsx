@@ -2,13 +2,13 @@ import { useEffect, useState } from "react"
 
 import { QueryWorkspace } from "../components/QueryWorkspace"
 import { SourceSidebar } from "../components/SourceSidebar"
-import { type BridgeState, TopBar } from "../components/TopBar"
+import { TopBar } from "../components/TopBar"
 import { decodeQuery, type QueryTable } from "../lib/arrow"
 import {
   addSource,
-  type CoreInfo,
   isSeedMode,
   listSources,
+  listVolumes,
   type NewSource,
   readCoreInfo,
   removeSource,
@@ -16,15 +16,18 @@ import {
   type SearchHit,
   type Source,
   searchSources,
+  type Volume,
 } from "../lib/core"
 import { errorMessage } from "../lib/errors"
 import { SEED_SQL, seedQueryTable } from "../lib/seed"
 
+type BridgeState = "connecting" | "ready" | "demo" | "unavailable"
+
 export function WorkspaceScreen() {
   const seeded = isSeedMode()
   const [bridge, setBridge] = useState<BridgeState>("connecting")
-  const [core, setCore] = useState<CoreInfo | null>(null)
   const [sources, setSources] = useState<readonly Source[]>([])
+  const [volumes, setVolumes] = useState<readonly Volume[]>([])
   const [search, setSearch] = useState("")
   const [hits, setHits] = useState<readonly SearchHit[] | null>(null)
   const [sql, setSql] = useState(() =>
@@ -41,9 +44,8 @@ export function WorkspaceScreen() {
     let active = true
 
     Promise.all([readCoreInfo(), listSources()])
-      .then(([info, loaded]) => {
+      .then(([, loaded]) => {
         if (!active) return
-        setCore(info)
         setSources(loaded)
         setBridge(seeded ? "demo" : "ready")
       })
@@ -59,6 +61,22 @@ export function WorkspaceScreen() {
       active = false
     }
   }, [seeded])
+
+  useEffect(() => {
+    let active = true
+
+    listVolumes()
+      .then((found) => {
+        if (active) setVolumes(found)
+      })
+      .catch(() => {
+        if (active) setVolumes([])
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     const text = search.trim()
@@ -138,7 +156,7 @@ export function WorkspaceScreen() {
 
   return (
     <div className="app">
-      <TopBar core={core} bridge={bridge} sourceCount={sources.length} />
+      <TopBar />
       <div className="app-body">
         <SourceSidebar
           sources={sources}
@@ -147,6 +165,7 @@ export function WorkspaceScreen() {
           busy={busy}
           disabled={!interactive}
           error={searchError}
+          volumes={volumes}
           onSearch={setSearch}
           onAdd={handleAdd}
           onRemove={handleRemove}
@@ -158,15 +177,13 @@ export function WorkspaceScreen() {
           disabled={!interactive}
           result={result}
           error={error}
+          sources={sources}
+          volumes={volumes}
           onSqlChange={setSql}
           onMaxRowsChange={setMaxRows}
           onRun={handleRun}
         />
       </div>
-      <footer className="statusbar">
-        <span>{core ? `core ${core.version} · ${core.architecture}` : "core no disponible"}</span>
-        <span className="mono">local-first · Arrow IPC</span>
-      </footer>
     </div>
   )
 }

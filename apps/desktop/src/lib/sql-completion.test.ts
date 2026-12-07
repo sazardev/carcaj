@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest"
+
+import type { QueryTable } from "./arrow"
+import type { Source, Volume } from "./core"
+import { buildOptions, detectStringPrefix, pathOptions } from "./sql-completion"
+
+const table: QueryTable = {
+  columns: [
+    { name: "region", type: "Utf8" },
+    { name: "ventas", type: "Int32" },
+  ],
+  rows: [["Norte", "120"]],
+  totalRows: 1,
+  truncated: false,
+}
+
+const sources: Source[] = [
+  { id: "s1", name: "ventas", kind: "local_file", location: "/data/ventas.parquet" },
+  {
+    id: "s2",
+    name: "clientes",
+    kind: "relational_database",
+    location: "postgres://localhost/clientes",
+  },
+]
+
+const volumes: Volume[] = [
+  {
+    id: "v1",
+    label: "USB",
+    mountPoint: "/media/usb",
+    kind: "removable",
+    readOnly: false,
+    totalBytes: 100,
+    availableBytes: 50,
+    fileSystem: "exfat",
+  },
+]
+
+describe("detectStringPrefix", () => {
+  it("finds the content of the string around the cursor", () => {
+    expect(detectStringPrefix("SELECT 'a/b", 11)).toEqual({ from: 8, prefix: "a/b" })
+  })
+
+  it("returns null outside strings", () => {
+    expect(detectStringPrefix("SELECT 1", 8)).toBeNull()
+  })
+
+  it("ignores escaped quotes", () => {
+    expect(detectStringPrefix("SELECT 'it\\'s", 13)).toEqual({ from: 8, prefix: "it\\'s" })
+  })
+})
+
+describe("pathOptions", () => {
+  it("suggests mount points, source locations and folders", () => {
+    const labels = pathOptions({ sources, volumes, table }).map((option) => option.label)
+
+    expect(labels).toContain("/media/usb/")
+    expect(labels).toContain("/data/ventas.parquet")
+    expect(labels).toContain("/data/")
+    expect(labels).toContain("postgres://localhost/clientes")
+    expect(labels).not.toContain("postgres://localhost/")
+  })
+})
+
+describe("buildOptions", () => {
+  it("includes keywords, functions, sources and result columns", () => {
+    const labels = buildOptions({ sources, volumes, table }).map((option) => option.label)
+
+    expect(labels).toContain("SELECT")
+    expect(labels).toContain("read_parquet")
+    expect(labels).toContain("ventas")
+    expect(labels).toContain("region")
+  })
+})

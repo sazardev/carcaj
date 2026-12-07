@@ -1,7 +1,10 @@
-import { type FormEvent, useEffect, useState } from "react"
+import { type FormEvent, useEffect, useRef, useState } from "react"
 
-import { listVolumes, type NewSource, type SearchHit, type Source, type Volume } from "../lib/core"
+import type { NewSource, SearchHit, Source, Volume } from "../lib/core"
 import { formatBytes, formatKind } from "../lib/format"
+import { PLATFORM } from "../lib/platform"
+import { usePreferences } from "../lib/preferences-context"
+import { matchesShortcut } from "../lib/shortcuts"
 
 const KINDS = [
   { value: "local_file", label: "Archivo local" },
@@ -10,6 +13,17 @@ const KINDS = [
   { value: "lakehouse", label: "Lakehouse" },
 ] as const
 
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+
+  return (
+    target.isContentEditable ||
+    target.tagName === "INPUT" ||
+    target.tagName === "TEXTAREA" ||
+    target.tagName === "SELECT"
+  )
+}
+
 type Props = {
   readonly sources: readonly Source[]
   readonly hits: readonly SearchHit[] | null
@@ -17,6 +31,7 @@ type Props = {
   readonly busy: boolean
   readonly disabled: boolean
   readonly error: string | null
+  readonly volumes: readonly Volume[]
   readonly onSearch: (value: string) => void
   readonly onAdd: (source: NewSource) => Promise<boolean>
   readonly onRemove: (id: string) => void
@@ -29,6 +44,7 @@ export function SourceSidebar({
   busy,
   disabled,
   error,
+  volumes,
   onSearch,
   onAdd,
   onRemove,
@@ -39,25 +55,26 @@ export function SourceSidebar({
   const [location, setLocation] = useState("")
   const [volumeId, setVolumeId] = useState("")
   const [pendingRemove, setPendingRemove] = useState<string | null>(null)
-  const [volumes, setVolumes] = useState<readonly Volume[]>([])
   const canSubmit = name.trim() !== "" && location.trim() !== ""
+  const searchRef = useRef<HTMLInputElement>(null)
+  const { preferences } = usePreferences()
+  const focusSearchBinding = preferences.keybindings.focusSearch
 
   useEffect(() => {
-    if (!adding) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!matchesShortcut(focusSearchBinding, event, PLATFORM)) return
+      if (isTypingTarget(event.target)) return
 
-    let active = true
-    listVolumes()
-      .then((found) => {
-        if (active) setVolumes(found)
-      })
-      .catch(() => {
-        if (active) setVolumes([])
-      })
+      event.preventDefault()
+      searchRef.current?.focus()
+    }
+
+    window.addEventListener("keydown", onKeyDown)
 
     return () => {
-      active = false
+      window.removeEventListener("keydown", onKeyDown)
     }
-  }, [adding])
+  }, [focusSearchBinding])
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -88,6 +105,7 @@ export function SourceSidebar({
 
       <div className="search">
         <input
+          ref={searchRef}
           value={search}
           onChange={(event) => onSearch(event.target.value)}
           placeholder="Buscar fuentes…"

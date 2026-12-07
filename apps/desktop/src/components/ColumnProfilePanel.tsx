@@ -99,8 +99,6 @@ export function ColumnProfilePanel({ table, columnIndex, onClose }: Props) {
           </div>
         </div>
       ) : null}
-
-      <p className="profile-note">Sobre {table.rows.length} filas mostradas.</p>
     </aside>
   )
 }

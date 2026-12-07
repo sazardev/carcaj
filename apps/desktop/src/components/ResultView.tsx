@@ -303,11 +303,6 @@ function ResultViewInner({ table }: Props) {
             }}
             selectedColumn={profileColumn}
           />
-
-          <p className="grid-hint">
-            Flechas mover · Shift + flechas seleccionar · Shift + Espacio fila · Ctrl + Espacio
-            columna · Ctrl + A todo · Ctrl + C copiar · clic derecho para más acciones
-          </p>
         </>
       ) : (
         <Suspense fallback={<p className="chart-empty">Cargando gráficos…</p>}>

@@ -7,40 +7,6 @@
   stroke-linecap: round;
 }
 
-.bridge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-faint);
-  font-size: 10.5px;
-}
-
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--text-faint);
-  transition: background-color var(--motion) ease;
-}
-
-.bridge-ready .dot {
-  background: var(--ok);
-}
-
-.bridge-unavailable .dot {
-  background: var(--warn);
-}
-
-.bridge-demo .dot {
-  background: var(--accent);
-}
-
-.meta-item {
-  color: var(--text-faint);
-  font-family: var(--mono);
-  font-size: 10px;
-}
-
 .mono {
   color: var(--text-faint);
   font-family: var(--mono);
@@ -299,13 +265,6 @@
   background: var(--bg-soft);
   color: var(--text-soft);
   font-size: 10.5px;
-}
-
-.hint {
-  margin-left: auto;
-  color: var(--text-faint);
-  font-family: var(--mono);
-  font-size: 9.5px;
 }
 
 .chip-button {

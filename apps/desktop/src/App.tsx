@@ -2,6 +2,9 @@ import { useEffect, useState } from "react"
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom"
 
 import { CommandPalette } from "./components/CommandPalette"
+import { PLATFORM } from "./lib/platform"
+import { usePreferences } from "./lib/preferences-context"
+import { matchesShortcut } from "./lib/shortcuts"
 import { NotFoundScreen } from "./screens/NotFoundScreen"
 import { SettingsScreen } from "./screens/SettingsScreen"
 import { AboutSettings } from "./screens/settings/AboutSettings"
@@ -12,15 +15,18 @@ import { WorkspaceScreen } from "./screens/WorkspaceScreen"
 
 export function App() {
   const navigate = useNavigate()
+  const { preferences } = usePreferences()
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const { openSettings, openPalette } = preferences.keybindings
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === ",") {
+      if (matchesShortcut(openSettings, event, PLATFORM)) {
         event.preventDefault()
         navigate("/settings")
+        return
       }
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      if (matchesShortcut(openPalette, event, PLATFORM)) {
         event.preventDefault()
         setPaletteOpen((open) => !open)
       }
@@ -31,7 +37,7 @@ export function App() {
     return () => {
       window.removeEventListener("keydown", onKeyDown)
     }
-  }, [navigate])
+  }, [navigate, openSettings, openPalette])
 
   return (
     <>

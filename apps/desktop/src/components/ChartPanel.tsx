@@ -155,11 +155,6 @@ export function ChartPanel({ table }: Props) {
       ) : (
         <p className="chart-empty">No hay datos compatibles con este gráfico.</p>
       )}
-
-      <p className="chart-note">
-        {table.rows.length} filas mostradas
-        {series?.kind === "category" && series.truncated ? " · series limitadas" : ""}
-      </p>
     </div>
   )
 }

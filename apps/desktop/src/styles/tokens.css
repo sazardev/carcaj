@@ -85,22 +85,8 @@ textarea {
   background: var(--bg-hover);
 }
 
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 0.3;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   :root {
     --motion: 140ms;
-  }
-
-  .bridge-connecting .dot {
-    animation: pulse 1.6s ease-in-out infinite;
   }
 }

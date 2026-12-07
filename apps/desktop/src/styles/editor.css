@@ -1,0 +1,39 @@
+.cm-tooltip-autocomplete {
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+  outline: 1px solid var(--bg-hover);
+}
+
+.cm-tooltip-autocomplete > ul {
+  max-height: 260px;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.cm-tooltip-autocomplete > ul > li {
+  padding: 5px 9px;
+}
+
+.cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.cm-completionIcon {
+  display: none;
+}
+
+.cm-completionLabel {
+  color: var(--text);
+}
+
+.cm-completionDetail {
+  margin-left: 8px;
+  color: var(--text-faint);
+  font-style: normal;
+}
+
+.cm-completionMatchedText {
+  color: var(--accent);
+  text-decoration: none;
+}

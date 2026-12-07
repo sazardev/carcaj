@@ -1,3 +1,5 @@
+import { normalizeKeybindings } from "./keybindings"
+import { DEFAULT_KEYBINDINGS, type KeyBindings } from "./shortcuts"
 import { type ResolvedTheme, resolveTheme, type ThemeChoice } from "./theme"
 
 export const UI_FONT_VALUES = ["sans", "mono", "system"] as const
@@ -24,23 +26,6 @@ export type ContrastPreference = (typeof CONTRAST_VALUES)[number]
 export const RADIUS_VALUES = ["normal", "soft", "sharp"] as const
 export type RadiusPreference = (typeof RADIUS_VALUES)[number]
 
-export const RUN_SHORTCUT_VALUES = ["mod-enter", "mod-shift-enter", "f5"] as const
-export type RunShortcut = (typeof RUN_SHORTCUT_VALUES)[number]
-
-/** CodeMirror key names for each configurable run shortcut. */
-export const RUN_SHORTCUT_KEYS: Record<RunShortcut, string> = {
-  "mod-enter": "Mod-Enter",
-  "mod-shift-enter": "Mod-Shift-Enter",
-  f5: "F5",
-}
-
-/** Human labels for each configurable run shortcut. */
-export const RUN_SHORTCUT_LABELS: Record<RunShortcut, string> = {
-  "mod-enter": "Ctrl/⌘ + Enter",
-  "mod-shift-enter": "Ctrl/⌘ + Shift + Enter",
-  f5: "F5",
-}
-
 const THEME_VALUES: readonly ThemeChoice[] = ["system", "paper", "slate", "ink", "graphite"]
 
 export type Preferences = {
@@ -55,7 +40,7 @@ export type Preferences = {
   readonly radius: RadiusPreference
   readonly tableStripes: boolean
   readonly editorWrap: boolean
-  readonly runShortcut: RunShortcut
+  readonly keybindings: KeyBindings
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
@@ -70,7 +55,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   radius: "normal",
   tableStripes: false,
   editorWrap: false,
-  runShortcut: "mod-enter",
+  keybindings: DEFAULT_KEYBINDINGS,
 }
 
 const STORAGE_KEY = "carcaj.preferences"
@@ -92,7 +77,9 @@ export function normalizePreferences(value: unknown): Preferences {
     return DEFAULT_PREFERENCES
   }
 
-  const record = value as Partial<Record<keyof Preferences, unknown>>
+  const record = value as Partial<Record<keyof Preferences, unknown>> & {
+    readonly runShortcut?: unknown
+  }
 
   return {
     theme: pick(record.theme, THEME_VALUES, DEFAULT_PREFERENCES.theme),
@@ -106,7 +93,7 @@ export function normalizePreferences(value: unknown): Preferences {
     radius: pick(record.radius, RADIUS_VALUES, DEFAULT_PREFERENCES.radius),
     tableStripes: pickBoolean(record.tableStripes, DEFAULT_PREFERENCES.tableStripes),
     editorWrap: pickBoolean(record.editorWrap, DEFAULT_PREFERENCES.editorWrap),
-    runShortcut: pick(record.runShortcut, RUN_SHORTCUT_VALUES, DEFAULT_PREFERENCES.runShortcut),
+    keybindings: normalizeKeybindings(record.keybindings, record.runShortcut),
   }
 }
 
