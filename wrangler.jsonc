@@ -1,0 +1,12 @@
+{
+  "name": "carcaj",
+  "compatibility_date": "2026-10-19",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "site"
+  }
+  // Para publicar en tu dominio, descomenta (la zona debe estar en Cloudflare):
+  // "routes": [{ "pattern": "carcaj.sazardev.stream", "custom_domain": true }]
+}
