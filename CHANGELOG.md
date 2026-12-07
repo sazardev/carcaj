@@ -12,6 +12,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 - Shell CLI con subcomandos (`doctor`, `sources`, `query`).
 - Flavors por features de Cargo (`minimal`, `memory`, `full`, `custom`).
 - Detección de volúmenes montados (discos externos, USB y red) y selector en el formulario de fuentes.
+- Versionado único (`VERSION` + `scripts/version.sh`), updater automático de Tauri y workflow de release.
 - Guard rails de arquitectura, tamaño de archivo y secretos.
 
 ### Changed

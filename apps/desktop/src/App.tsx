@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom"
 
 import { CommandPalette } from "./components/CommandPalette"
+import { UpdateBanner } from "./components/UpdateBanner"
 import { PLATFORM } from "./lib/platform"
 import { usePreferences } from "./lib/preferences-context"
 import { matchesShortcut } from "./lib/shortcuts"
@@ -53,6 +54,7 @@ export function App() {
         <Route path="*" element={<NotFoundScreen />} />
       </Routes>
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <UpdateBanner />
     </>
   )
 }

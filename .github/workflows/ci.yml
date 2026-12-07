@@ -29,6 +29,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: ./scripts/check-architecture.sh
       - run: ./scripts/check-file-size.sh --all
+      - run: ./scripts/version.sh check
       - run: bash -n scripts/*.sh
       - run: cargo check -p carcaj-core --no-default-features
       - run: cargo fmt --all -- --check

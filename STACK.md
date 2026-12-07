@@ -79,6 +79,9 @@ Limitaciones conocidas del primer corte:
 - Arrow con las features mínimas necesarias.
 - Las dependencias pesadas entran por **feature flags**: `carcaj-core` ya
   compila con `default-features = false` (flavor `minimal`).
+- El updater usa `tauri-plugin-updater` con firmas minisign y el `latest.json`
+  de GitHub Releases; la clave pública vive en `tauri.conf.json` y la privada
+  fuera del repo (ver `RELEASING.md`).
 
 ### 3.3 Flavors
 

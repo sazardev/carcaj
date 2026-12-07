@@ -27,8 +27,9 @@
     }
   },
   "bundle": {
-    "active": false,
+    "active": true,
     "targets": "all",
+    "createUpdaterArtifacts": true,
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -36,5 +37,11 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDU4NTQ2OTcxOTdCRTlCMTMKUldRVG03NlhjV2xVV0V0RnhWQ2Z5Y1BFeEdyenNvVnRFOVp3T25BMGF2N3pvOWZXdk80N0JIa1AK",
+      "endpoints": ["https://github.com/sazardev/carcaj/releases/latest/download/latest.json"]
+    }
   }
 }

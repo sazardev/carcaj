@@ -26,6 +26,8 @@ pre-commit:
     shell-syntax:
       glob: "*.sh"
       run: bash -n scripts/*.sh
+    version-sync:
+      run: ./scripts/version.sh check
     merge-conflicts:
       run: git diff --cached --check
 

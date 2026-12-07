@@ -163,6 +163,7 @@ pnpm --dir apps/desktop tauri dev
 - [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md): roadmap técnico de integraciones.
 - [CHANGELOG.md](CHANGELOG.md): cambios notables.
 - [docs/adr](docs/adr): decisiones registradas (ADRs).
+- [RELEASING.md](RELEASING.md): versionado, changelog, updater y release.
 - [SECURITY.md](SECURITY.md): cómo reportar vulnerabilidades.
 
 ## Contribuir
