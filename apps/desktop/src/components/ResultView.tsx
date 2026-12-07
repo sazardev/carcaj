@@ -1,27 +1,16 @@
-import { lazy, memo, Suspense, useEffect, useState } from "react"
+import { lazy, memo, Suspense, useState } from "react"
 
 import type { QueryTable } from "../lib/arrow"
-import {
-  copyText,
-  downloadBytes,
-  downloadText,
-  EXPORT_FORMATS,
-  type ExportFormat,
-  exportFileName,
-  selectionData,
-  serialize,
-} from "../lib/export"
-import {
-  type GridSelection,
-  type GridTarget,
-  selectAll,
-  selectionSize,
-} from "../lib/grid-selection"
+import type { GridSelection, GridTarget } from "../lib/grid-selection"
+import { selectAll } from "../lib/grid-selection"
 import { buildResultMenu } from "../lib/result-menu"
+import { useResultExport } from "../lib/use-result-export"
+import { useTableState } from "../lib/use-table-state"
 import { ColumnProfilePanel } from "./ColumnProfilePanel"
 import { ContextMenu } from "./ContextMenu"
 import { ResultTable } from "./ResultTable"
 import { RowDetailsModal } from "./RowDetailsModal"
+import { ResultActions } from "./result/ResultActions"
 
 const ChartPanel = lazy(() =>
   import("./ChartPanel").then((module) => ({ default: module.ChartPanel })),
@@ -29,109 +18,25 @@ const ChartPanel = lazy(() =>
 
 type View = "table" | "chart"
 
-type SelectionState = {
-  readonly table: QueryTable
-  readonly selection: GridSelection | null
-}
-
-type ProfileState = {
-  readonly table: QueryTable
-  readonly column: number
-}
-
-type NoticeState = {
-  readonly table: QueryTable
-  readonly text: string
-}
-
-type ContextState = {
-  readonly table: QueryTable
-  readonly menu: {
-    readonly x: number
-    readonly y: number
-    readonly target: GridTarget
-  }
-}
-
-type DetailsState = {
-  readonly table: QueryTable
-  readonly row: number
+type ContextMenuRequest = {
+  readonly x: number
+  readonly y: number
+  readonly target: GridTarget
 }
 
 type Props = {
   readonly table: QueryTable
 }
 
-const EMPTY_SIZE = { rows: 0, cols: 0 }
-
 function ResultViewInner({ table }: Props) {
   const [view, setView] = useState<View>("table")
-  const [format, setFormat] = useState<ExportFormat>("tsv")
-  const [selectionState, setSelectionState] = useState<SelectionState | null>(null)
-  const [profileState, setProfileState] = useState<ProfileState | null>(null)
-  const [noticeState, setNoticeState] = useState<NoticeState | null>(null)
-  const [contextState, setContextState] = useState<ContextState | null>(null)
-  const [detailsState, setDetailsState] = useState<DetailsState | null>(null)
+  const [selection, setSelection] = useTableState<GridSelection | null>(table)
+  const [profileColumn, setProfileColumn] = useTableState<number>(table)
+  const [context, setContext] = useTableState<ContextMenuRequest>(table)
+  const [detailsRow, setDetailsRow] = useTableState<number>(table)
+  const { format, setFormat, notice, copyTarget, downloadTarget } = useResultExport(table)
 
-  const selection =
-    selectionState !== null && selectionState.table === table ? selectionState.selection : null
-  const profileColumn =
-    profileState !== null && profileState.table === table ? profileState.column : null
-  const notice = noticeState !== null && noticeState.table === table ? noticeState.text : null
-  const context = contextState !== null && contextState.table === table ? contextState.menu : null
-  const detailsRow = detailsState !== null && detailsState.table === table ? detailsState.row : null
   const bounds = { rows: table.rows.length, cols: table.columns.length }
-  const size = selection === null ? EMPTY_SIZE : selectionSize(selection)
-
-  useEffect(() => {
-    if (notice === null) return
-
-    const timer = window.setTimeout(() => {
-      setNoticeState(null)
-    }, 2400)
-
-    return () => {
-      window.clearTimeout(timer)
-    }
-  }, [notice])
-
-  const copyTarget = async (target: GridSelection | null, targetFormat: ExportFormat) => {
-    if (targetFormat === "arrow") return
-
-    const targetSize = target === null ? bounds : selectionSize(target)
-    const header = target === null ? true : targetSize.rows > 1
-    const copied = await copyText(serialize(selectionData(table, target), targetFormat, { header }))
-
-    setNoticeState({
-      table,
-      text: copied
-        ? `Copiado ${targetFormat.toUpperCase()} · ${targetSize.rows}×${targetSize.cols}`
-        : "No se pudo copiar",
-    })
-  }
-
-  const downloadTarget = (target: GridSelection | null, targetFormat: ExportFormat) => {
-    const info = EXPORT_FORMATS.find((entry) => entry.value === targetFormat)
-    if (info === undefined) return
-    const name = exportFileName(targetFormat)
-
-    if (targetFormat === "arrow") {
-      if (table.ipc === undefined) {
-        setNoticeState({ table, text: "Arrow IPC no disponible" })
-        return
-      }
-      downloadBytes(name, info.mime, table.ipc)
-    } else {
-      downloadText(
-        name,
-        info.mime,
-        serialize(selectionData(table, target), targetFormat, { header: true }),
-      )
-    }
-
-    setNoticeState({ table, text: `Descargado ${name}` })
-  }
-
   const contextColumn =
     context?.target.kind === "column"
       ? context.target.col
@@ -162,19 +67,19 @@ function ResultViewInner({ table }: Props) {
             contextColumn === null
               ? null
               : () => {
-                  setProfileState({ table, column: contextColumn })
+                  setProfileColumn(contextColumn)
                 },
           onDetails:
             contextRow === null
               ? null
               : () => {
-                  setDetailsState({ table, row: contextRow })
+                  setDetailsRow(contextRow)
                 },
           onSelect: (next) => {
-            setSelectionState({ table, selection: next })
+            setSelection(next)
           },
           onClear: () => {
-            setSelectionState({ table, selection: null })
+            setSelection(null)
           },
         })
 
@@ -210,78 +115,29 @@ function ResultViewInner({ table }: Props) {
 
       {view === "table" ? (
         <>
-          <div className="result-actions">
-            <span className="selection-summary">
-              {selection === null
-                ? "Sin selección · se copia todo"
-                : `${size.rows} × ${size.cols} celdas`}
-            </span>
-            <label className="export-field">
-              <span>Formato</span>
-              <select
-                value={format}
-                onChange={(event) => {
-                  const next = EXPORT_FORMATS.find((entry) => entry.value === event.target.value)
-                  if (next) setFormat(next.value)
-                }}
-              >
-                {EXPORT_FORMATS.map((entry) => (
-                  <option key={entry.value} value={entry.value}>
-                    {entry.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              type="button"
-              className="button small"
-              onClick={() => {
-                void copyTarget(selection, format)
-              }}
-              disabled={format === "arrow"}
-            >
-              Copiar
-            </button>
-            <button
-              type="button"
-              className="button small"
-              onClick={() => {
-                downloadTarget(selection, format)
-              }}
-            >
-              Descargar
-            </button>
-            <button
-              type="button"
-              className="button ghost small"
-              onClick={() => {
-                setSelectionState({ table, selection: selectAll(bounds) })
-              }}
-            >
-              Todo
-            </button>
-            <button
-              type="button"
-              className="button ghost small"
-              onClick={() => {
-                setSelectionState({ table, selection: null })
-              }}
-            >
-              Limpiar
-            </button>
-            {notice !== null ? (
-              <span className="notice" role="status">
-                {notice}
-              </span>
-            ) : null}
-          </div>
+          <ResultActions
+            selection={selection}
+            format={format}
+            notice={notice}
+            onFormatChange={setFormat}
+            onCopy={(target, targetFormat) => {
+              void copyTarget(target, targetFormat)
+            }}
+            onDownload={downloadTarget}
+            onSelectAll={() => {
+              setSelection(selectAll(bounds))
+            }}
+            onClear={() => {
+              setSelection(null)
+            }}
+          />
 
           {profileColumn !== null ? (
             <ColumnProfilePanel
               table={table}
               columnIndex={profileColumn}
               onClose={() => {
-                setProfileState(null)
+                setProfileColumn(null)
               }}
             />
           ) : null}
@@ -290,16 +146,16 @@ function ResultViewInner({ table }: Props) {
             table={table}
             selection={selection}
             onSelectionChange={(next) => {
-              setSelectionState({ table, selection: next })
+              setSelection(next)
             }}
             onCopy={() => {
               void copyTarget(selection, format)
             }}
             onColumnProfile={(index) => {
-              setProfileState(profileColumn === index ? null : { table, column: index })
+              setProfileColumn(profileColumn === index ? null : index)
             }}
             onContextMenu={(request) => {
-              setContextState({ table, menu: request })
+              setContext(request)
             }}
             selectedColumn={profileColumn}
           />
@@ -317,7 +173,7 @@ function ResultViewInner({ table }: Props) {
           label="Acciones del resultado"
           items={menuItems}
           onClose={() => {
-            setContextState(null)
+            setContext(null)
           }}
         />
       ) : null}
@@ -327,7 +183,7 @@ function ResultViewInner({ table }: Props) {
           table={table}
           row={detailsRow}
           onClose={() => {
-            setDetailsState(null)
+            setDetailsRow(null)
           }}
         />
       ) : null}
