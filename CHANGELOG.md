@@ -26,6 +26,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 - Exportación de gráficos a SVG y de resultados a Parquet; descarga de los datos
   del gráfico en TSV.
 
+### Changed
+
+- Perfilado de columnas en una sola pasada (−54 % con 100k filas), río temático
+  sin claves intermedias (−72 %) y rango seguro con millones de valores.
+
 ## [0.2.1] - 2026-12-07
 
 ### Fixed

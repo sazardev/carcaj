@@ -1,5 +1,5 @@
 import type { QueryTable } from "./arrow"
-import { type Aggregation, cellNumber, NULL_CELL } from "./chart-data"
+import { type Aggregation, cellNumber, extent, NULL_CELL } from "./chart-data"
 
 const MAX_BAR3D_CATEGORIES = 10
 const MAX_SURFACE_BINS = 10
@@ -151,10 +151,12 @@ export function buildSurfaceData(
 
   const xs = triples.map(([x]) => x)
   const ys = triples.map(([, y]) => y)
-  const minX = Math.min(...xs)
-  const maxX = Math.max(...xs)
-  const minY = Math.min(...ys)
-  const maxY = Math.max(...ys)
+  const xRange = extent(xs)
+  const yRange = extent(ys)
+  const minX = xRange?.[0] ?? 0
+  const maxX = xRange?.[1] ?? 0
+  const minY = yRange?.[0] ?? 0
+  const maxY = yRange?.[1] ?? 0
   const widthX = (maxX - minX) / bins
   const widthY = (maxY - minY) / bins
   const cells = new Map<string, { sum: number; count: number }>()

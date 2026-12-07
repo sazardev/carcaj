@@ -1,5 +1,6 @@
 import type { QueryTable } from "./arrow"
-import { type ColumnKind, cellNumber, classifyColumn, profileColumn } from "./chart-data"
+import type { ColumnKind } from "./chart-data"
+import { profileColumnDetailed } from "./chart-profile"
 
 /** Descriptive statistics of one result column. */
 export type ColumnStatistics = {
@@ -31,17 +32,6 @@ export function quantile(sorted: readonly number[], fraction: number): number | 
   return low + (high - low) * (position - lower)
 }
 
-function numericValues(table: QueryTable, index: number): number[] {
-  const values: number[] = []
-
-  for (const row of table.rows) {
-    const value = cellNumber(row[index] ?? "∅")
-    if (value !== null) values.push(value)
-  }
-
-  return values
-}
-
 function standardDeviation(values: readonly number[], mean: number): number | null {
   if (values.length < 2) return null
 
@@ -54,9 +44,10 @@ function standardDeviation(values: readonly number[], mean: number): number | nu
 /** Summarizes every column of a result (numeric stats only for numeric ones). */
 export function summarizeColumns(table: QueryTable): ColumnStatistics[] {
   return table.columns.map((column, index) => {
-    const profile = profileColumn(table, index)
-    const values = classifyColumn(table, index) === "numeric" ? numericValues(table, index) : []
-    values.sort((left, right) => left - right)
+    const detailed = profileColumnDetailed(table, index)
+    const profile = detailed.profile
+    const values =
+      profile.kind === "numeric" ? [...detailed.numbers].sort((left, right) => left - right) : []
     const mean = profile.mean
 
     return {

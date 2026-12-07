@@ -8,8 +8,8 @@ import {
   classifyColumn,
   defaultConfig,
   formatNumber,
-  profileColumn,
 } from "./chart-data"
+import { profileColumn } from "./chart-profile"
 
 function tableOf(columns: readonly string[], rows: readonly (readonly string[])[]): QueryTable {
   return {

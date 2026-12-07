@@ -5,7 +5,6 @@ export const NULL_CELL = "∅"
 const MAX_BAR_CATEGORIES = 20
 const MAX_DONUT_SLICES = 12
 const HISTOGRAM_BINS = 20
-const TOP_VALUES = 8
 
 export type ColumnKind = "numeric" | "categorical"
 
@@ -121,6 +120,20 @@ export function isNullCell(cell: string): boolean {
   return cell === NULL_CELL
 }
 
+/** Minimum and maximum in one pass, safe for very large arrays. */
+export function extent(values: readonly number[]): readonly [number, number] | null {
+  if (values.length === 0) return null
+  let min = Number.POSITIVE_INFINITY
+  let max = Number.NEGATIVE_INFINITY
+
+  for (const value of values) {
+    if (value < min) min = value
+    if (value > max) max = value
+  }
+
+  return [min, max]
+}
+
 export function cellNumber(cell: string): number | null {
   if (isNullCell(cell)) return null
   const trimmed = cell.trim()
@@ -156,7 +169,7 @@ function numericValues(table: QueryTable, index: number): number[] {
   return values
 }
 
-function histogram(numbers: readonly number[], bins = HISTOGRAM_BINS): HistogramBin[] {
+export function histogram(numbers: readonly number[], bins = HISTOGRAM_BINS): HistogramBin[] {
   if (numbers.length === 0) return []
 
   let min = Number.POSITIVE_INFINITY
@@ -182,40 +195,6 @@ function histogram(numbers: readonly number[], bins = HISTOGRAM_BINS): Histogram
     end: min + (index + 1) * width,
     count,
   }))
-}
-
-export function profileColumn(table: QueryTable, index: number): ColumnProfile {
-  const column = table.columns[index]
-  const cells = table.rows.map((row) => row[index] ?? NULL_CELL)
-  const present = cells.filter((cell) => !isNullCell(cell))
-  const counts = new Map<string, number>()
-  for (const cell of present) {
-    counts.set(cell, (counts.get(cell) ?? 0) + 1)
-  }
-
-  const top = [...counts.entries()]
-    .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))
-    .slice(0, TOP_VALUES)
-    .map(([value, count]) => ({ value, count }))
-
-  const kind = classifyColumn(table, index)
-  const numbers = kind === "numeric" ? numericValues(table, index) : []
-  const sum = numbers.reduce((total, number) => total + number, 0)
-
-  return {
-    name: column?.name ?? `columna ${index + 1}`,
-    type: column?.type ?? "desconocido",
-    kind,
-    total: cells.length,
-    present: present.length,
-    missing: cells.length - present.length,
-    distinct: counts.size,
-    min: numbers.length > 0 ? Math.min(...numbers) : null,
-    max: numbers.length > 0 ? Math.max(...numbers) : null,
-    mean: numbers.length > 0 ? sum / numbers.length : null,
-    top,
-    histogram: histogram(numbers),
-  }
 }
 
 type Group = {
@@ -295,12 +274,13 @@ export function buildChart(table: QueryTable, config: ChartConfig): ChartSeries 
 
   if (config.type === "kpi") {
     const numbers = numericValues(table, config.yIndex)
+    const range = extent(numbers)
     const group: Group = {
       rows: table.rows.length,
       numbers: numbers.length,
       sum: numbers.reduce((total, number) => total + number, 0),
-      min: numbers.length > 0 ? Math.min(...numbers) : 0,
-      max: numbers.length > 0 ? Math.max(...numbers) : 0,
+      min: range?.[0] ?? 0,
+      max: range?.[1] ?? 0,
     }
 
     return {

@@ -4,6 +4,7 @@ import {
   type Aggregation,
   cellNumber,
   classifyColumn,
+  extent,
   NULL_CELL,
 } from "./chart-data"
 
@@ -164,8 +165,9 @@ export function buildGaugeData(
   if (numbers.length === 0 && aggregation !== "count") return null
 
   const sum = numbers.reduce((total, value) => total + value, 0)
-  const min = numbers.length === 0 ? 0 : Math.min(...numbers)
-  const max = numbers.length === 0 ? 0 : Math.max(...numbers)
+  const range = extent(numbers)
+  const min = range?.[0] ?? 0
+  const max = range?.[1] ?? 0
   const value =
     aggregation === "count"
       ? table.rows.length
@@ -224,8 +226,9 @@ export function buildCandlestickData(
   for (const [label, numbers] of entries) {
     const [open = 0] = numbers
     const close = numbers.at(-1) ?? open
+    const range = extent(numbers)
     labels.push(label)
-    values.push([open, close, Math.min(...numbers), Math.max(...numbers)])
+    values.push([open, close, range?.[0] ?? open, range?.[1] ?? open])
   }
 
   return values.length === 0 ? null : { kind: "candlestick", labels, values }
@@ -260,11 +263,12 @@ export function buildParallelData(
 
   const dimensions = columns.map((index, position) => {
     const values = rows.map((row) => row[position] ?? 0)
+    const range = extent(values)
 
     return {
       name: table.columns[index]?.name ?? `columna ${index + 1}`,
-      min: Math.min(...values),
-      max: Math.max(...values),
+      min: range?.[0] ?? 0,
+      max: range?.[1] ?? 0,
     }
   })
 
@@ -297,23 +301,22 @@ export function buildThemeRiverData(
     return numericX ? Number(a) - Number(b) : a.localeCompare(b)
   })
   const series = columns.map((index) => table.columns[index]?.name ?? `columna ${index + 1}`)
-  const cells = new Map<string, number>()
+  const seriesValues = series.map(() => new Map<string, number>())
+  const pairs = columns.map((index, position) => [index, position] as const)
 
   for (const row of rows) {
     const time = row[xIndex] ?? NULL_CELL
-    columns.forEach((index, position) => {
+    for (const [index, position] of pairs) {
       const value = cellNumber(row[index] ?? NULL_CELL)
-      const name = series[position] ?? ""
-      if (value === null) return
-      const key = `${time}\u0000${name}`
-      cells.set(key, (cells.get(key) ?? 0) + value)
-    })
+      const values = seriesValues[position]
+      if (value === null || values === undefined) continue
+      values.set(time, (values.get(time) ?? 0) + value)
+    }
   }
   const points: [string, number, string][] = []
-  for (const [key, value] of cells) {
-    const [time = "", name = ""] = key.split("\u0000")
-    points.push([time, value, name])
-  }
+  seriesValues.forEach((values, position) => {
+    for (const [time, value] of values) points.push([time, value, series[position] ?? ""])
+  })
 
   return points.length === 0 ? null : { kind: "themeriver", points, series }
 }

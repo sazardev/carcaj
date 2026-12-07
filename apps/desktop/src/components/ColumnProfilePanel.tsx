@@ -1,7 +1,8 @@
 import { useMemo } from "react"
 
 import type { QueryTable } from "../lib/arrow"
-import { formatNumber, profileColumn } from "../lib/chart-data"
+import { formatNumber } from "../lib/chart-data"
+import { profileColumn } from "../lib/chart-profile"
 
 type Props = {
   readonly table: QueryTable

@@ -53,7 +53,8 @@ Trabajo:
 - [ ] Caché de metadatos de archivos y de esquemas.
 - [ ] Caché de resultados por consulta.
 - [ ] Pool de trabajo bloqueante separado del hilo UI (ya existe el patrón).
-- [ ] Optimizar `buildThemeRiverData` (148 ms/100k) y `summarizeColumns`.
+- [x] Optimizar `buildThemeRiverData` y `summarizeColumns` (−72 % y −54 % con
+      100k filas) y eliminar desbordes de pila en agregados.
 - [ ] Presupuesto de tamaño de bundle y carga diferida de módulos pesados.
 
 ## Fase 2 · Potencia analítica
