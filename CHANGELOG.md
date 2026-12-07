@@ -6,6 +6,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
 ### Added
 
+- Las fuentes locales registradas se exponen como vistas SQL con su nombre
+  (`SELECT * FROM ventas`) y pueden unirse entre sí.
+- Extensiones `json` y `parquet` de DuckDB incluidas en el binario.
 - Historial y favoritas de consultas en el editor SQL, persistidos en el
   navegador (FR-011).
 - Nuevos gráficos: radar, sankey, treemap, sunburst, embudo, gauge, velas,

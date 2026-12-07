@@ -131,7 +131,10 @@ impl Carcaj {
             index.index(&source)?;
         }
 
-        let executor = Arc::new(DuckDbQueryExecutor::open_in_memory()?);
+        let executor = Arc::new(
+            DuckDbQueryExecutor::open_in_memory()?
+                .with_sources(Arc::clone(&repository) as Arc<dyn SourceRepository>),
+        );
 
         Ok(Self::new(repository, index, executor))
     }

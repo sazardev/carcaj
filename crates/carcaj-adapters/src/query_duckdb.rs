@@ -13,12 +13,14 @@
 //! one once the first batch was produced.
 
 use std::path::Path;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use arrow::record_batch::RecordBatch;
 use carcaj_application::{Query, QueryExecutor, QueryResult};
-use carcaj_domain::DomainError;
+use carcaj_domain::{DomainError, SourceRepository};
 use duckdb::{Config, Connection};
+
+use crate::federation;
 
 /// Memory ceiling for the embedded engine.
 ///
@@ -29,6 +31,9 @@ const MAX_MEMORY: &str = "2GB";
 /// Executes SQL against an embedded `DuckDB` engine.
 pub struct DuckDbQueryExecutor {
     connection: Mutex<Connection>,
+    /// When present, every local source is exposed as a temporary view
+    /// named after the source before each query runs.
+    sources: Option<Arc<dyn SourceRepository>>,
 }
 
 impl std::fmt::Debug for DuckDbQueryExecutor {
@@ -67,7 +72,20 @@ impl DuckDbQueryExecutor {
     fn from_connection(connection: Connection) -> Self {
         Self {
             connection: Mutex::new(connection),
+            sources: None,
         }
+    }
+
+    /// Exposes the catalog's local sources as SQL views before each query.
+    ///
+    /// A source registered as `ventas` pointing at `/data/ventas.csv` can be
+    /// queried as `SELECT * FROM ventas`, and joined with any other source.
+    /// Remote locations (S3, databases, lakehouses) are skipped until their
+    /// connectors land.
+    #[must_use]
+    pub fn with_sources(mut self, sources: Arc<dyn SourceRepository>) -> Self {
+        self.sources = Some(sources);
+        self
     }
 }
 
@@ -77,6 +95,9 @@ impl QueryExecutor for DuckDbQueryExecutor {
             .connection
             .lock()
             .map_err(|_| DomainError::query("duckdb lock poisoned"))?;
+        if let Some(sources) = &self.sources {
+            federation::attach_sources(&connection, sources.as_ref())?;
+        }
         let mut statement = connection.prepare(query.sql()).map_err(map_duckdb)?;
         let arrow = statement.query_arrow([]).map_err(map_duckdb)?;
         let schema = arrow.get_schema();
