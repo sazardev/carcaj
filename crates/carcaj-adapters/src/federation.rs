@@ -7,10 +7,10 @@
 //! | Source | Mechanism | State |
 //! | --- | --- | --- |
 //! | Local files (Parquet, CSV, JSON, Arrow) | `read_*` functions | done |
+//! | SQLite | `rusqlite` + appender | done |
 //! | S3-compatible storage | `httpfs` | planned |
 //! | PostgreSQL | `postgres_scanner` | planned |
 //! | MySQL | `mysql_scanner` | planned |
-//! | SQLite | `sqlite_scanner` | planned |
 //! | Iceberg | `iceberg` | planned |
 //! | Delta Lake | `delta` | planned |
 //!
@@ -28,8 +28,16 @@ use std::path::Path;
 pub(crate) fn attach_sources(
     connection: &Connection,
     sources: &dyn SourceRepository,
+    sql: &str,
 ) -> Result<(), DomainError> {
     for source in sources.list()? {
+        #[cfg(feature = "sqlite")]
+        if crate::federation_sqlite::is_sqlite_source(&source) {
+            if Path::new(source.location()).exists() {
+                crate::federation_sqlite::attach(connection, &source, sql)?;
+            }
+            continue;
+        }
         if !is_local_location(source.location()) {
             continue;
         }
@@ -125,7 +133,7 @@ mod tests {
         std::fs::write(&csv, "region,total\nNorte,10\nSur,20\n").unwrap();
         let (connection, sources) = connection_with(&csv);
 
-        attach_sources(&connection, &sources).unwrap();
+        attach_sources(&connection, &sources, "SELECT * FROM ventas").unwrap();
 
         let mut statement = connection.prepare("SELECT sum(total) FROM ventas").unwrap();
         let total: Option<f64> = statement.query_row([], |row| row.get(0)).unwrap();
@@ -140,7 +148,7 @@ mod tests {
         let connection = Connection::open_in_memory().unwrap();
         let sources = FixedSources(vec![source("ventas 2026 \"final\"", csv.to_str().unwrap())]);
 
-        attach_sources(&connection, &sources).unwrap();
+        attach_sources(&connection, &sources, "SELECT * FROM ventas").unwrap();
 
         let mut statement = connection
             .prepare("SELECT count(*) FROM \"ventas 2026 \"\"final\"\"\"")
@@ -154,7 +162,7 @@ mod tests {
         let connection = Connection::open_in_memory().unwrap();
         let sources = FixedSources(vec![source("eventos", "s3://bucket/eventos/")]);
 
-        attach_sources(&connection, &sources).unwrap();
+        attach_sources(&connection, &sources, "SELECT * FROM ventas").unwrap();
 
         assert!(connection.prepare("SELECT * FROM eventos").is_err());
     }
@@ -164,7 +172,7 @@ mod tests {
         let connection = Connection::open_in_memory().unwrap();
         let sources = FixedSources(vec![source("roto", "/no/existe.parquet")]);
 
-        attach_sources(&connection, &sources).unwrap();
+        attach_sources(&connection, &sources, "SELECT * FROM ventas").unwrap();
 
         assert!(connection.prepare("SELECT * FROM roto").is_err());
     }

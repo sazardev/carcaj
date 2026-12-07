@@ -8,6 +8,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
 - Las fuentes locales registradas se exponen como vistas SQL con su nombre
   (`SELECT * FROM ventas`) y pueden unirse entre sí.
+- Conector SQLite: las tablas de una base SQLite registrada se consultan como
+  `fuente.tabla` desde SQL y se unen con el resto de fuentes.
 - Cancelación de la consulta en ejecución desde la UI.
 - Extensiones `json` y `parquet` de DuckDB incluidas en el binario.
 - Historial y favoritas de consultas en el editor SQL, persistidos en el

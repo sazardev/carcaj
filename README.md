@@ -37,7 +37,8 @@ binarios publicados: compila desde el código.
 - **Core Rust** con Clean Architecture: dominio, aplicación, adaptadores y
   fachada (`carcaj-core`) sin dependencias de UI.
 - **Federación local**: cada fuente registrada se expone como vista SQL con su
-  nombre (`SELECT * FROM ventas`) y se puede unir con las demás.
+  nombre (`SELECT * FROM ventas`) y se puede unir con las demás. Las bases
+  SQLite exponen sus tablas como `fuente.tabla`.
 - **Catálogo SQLite** persistente y **DuckDB** embebido para consultar.
 - **Resultados Arrow IPC** de punta a punta.
 - **CLI headless** (`carcaj doctor`, fuentes y consultas).

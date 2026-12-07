@@ -9,6 +9,8 @@
 pub mod catalog_sqlite;
 #[cfg(feature = "duckdb")]
 pub mod federation;
+#[cfg(all(feature = "duckdb", feature = "sqlite"))]
+pub mod federation_sqlite;
 #[cfg(feature = "media")]
 pub mod media_sysinfo;
 #[cfg(feature = "memory")]

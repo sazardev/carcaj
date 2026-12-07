@@ -22,7 +22,8 @@ descarga).
 - [x] Exportación (TSV, CSV, JSON, JSONL, Markdown, SQL, Arrow, Parquet,
       PNG/SVG/PDF) e historial/favoritas.
 - [x] Federación de fuentes locales como vistas SQL (`SELECT * FROM ventas`).
-- [ ] Conectores remotos: S3, SQLite, PostgreSQL, MySQL, Iceberg, Delta.
+- [x] Conector SQLite: tablas expuestas como `fuente.tabla`.
+- [ ] Conectores: S3, PostgreSQL, MySQL, Iceberg, Delta.
 - [ ] Gestión de conexiones (SSH/TLS, probar, guardar sin secretos).
 - [ ] Autocompletado SQL desde catálogo y esquema.
 - [ ] Empaquetado multiplataforma firmado, updater, Homebrew/AUR/winget.

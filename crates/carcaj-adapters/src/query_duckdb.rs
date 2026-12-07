@@ -101,7 +101,7 @@ impl QueryExecutor for DuckDbQueryExecutor {
             .lock()
             .map_err(|_| DomainError::query("duckdb lock poisoned"))?;
         if let Some(sources) = &self.sources {
-            federation::attach_sources(&connection, sources.as_ref())?;
+            federation::attach_sources(&connection, sources.as_ref(), query.sql())?;
         }
         let mut statement = connection.prepare(query.sql()).map_err(map_duckdb)?;
         let arrow = statement.query_arrow([]).map_err(map_duckdb)?;
