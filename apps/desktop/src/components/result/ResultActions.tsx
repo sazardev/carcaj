@@ -24,6 +24,7 @@ export function ResultActions({
   onClear,
 }: Props) {
   const size = selection === null ? { rows: 0, cols: 0 } : selectionSize(selection)
+  const copyable = EXPORT_FORMATS.find((entry) => entry.value === format)?.copyable ?? false
 
   return (
     <div className="result-actions">
@@ -54,7 +55,7 @@ export function ResultActions({
         onClick={() => {
           onCopy(selection, format)
         }}
-        disabled={format === "arrow"}
+        disabled={!copyable}
       >
         Copiar
       </button>

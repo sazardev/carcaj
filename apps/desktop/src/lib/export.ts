@@ -2,7 +2,16 @@ import type { QueryTable } from "./arrow"
 import { cellNumber } from "./chart-data"
 import { type GridSelection, selectionRect } from "./grid-selection"
 
-export type ExportFormat = "tsv" | "csv" | "json" | "jsonl" | "markdown" | "txt" | "sql" | "arrow"
+export type ExportFormat =
+  | "tsv"
+  | "csv"
+  | "json"
+  | "jsonl"
+  | "markdown"
+  | "txt"
+  | "sql"
+  | "arrow"
+  | "parquet"
 
 export type ExportFormatInfo = {
   readonly value: ExportFormat
@@ -37,6 +46,13 @@ export const EXPORT_FORMATS: readonly ExportFormatInfo[] = [
     label: "Arrow IPC",
     extension: "arrow",
     mime: "application/vnd.apache.arrow.stream",
+    copyable: false,
+  },
+  {
+    value: "parquet",
+    label: "Parquet",
+    extension: "parquet",
+    mime: "application/vnd.apache.parquet",
     copyable: false,
   },
 ]
@@ -193,7 +209,7 @@ function sql(data: ExportData): string {
 /** Serializes a result slice into a text format. */
 export function serialize(
   data: ExportData,
-  format: Exclude<ExportFormat, "arrow">,
+  format: Exclude<ExportFormat, "arrow" | "parquet">,
   options: SerializeOptions = {},
 ): string {
   const header = options.header ?? true

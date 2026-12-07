@@ -16,7 +16,7 @@ import {
   readChartTheme,
 } from "../lib/chart-options"
 import { buildBoxData, buildHeatmapData } from "../lib/chart-statistics"
-import { copyText } from "../lib/export"
+import { copyText, downloadText } from "../lib/export"
 import { usePreferences } from "../lib/preferences-context"
 import { EChart, type EChartHandle } from "./EChart"
 
@@ -143,6 +143,17 @@ export function ChartPanel({ table }: Props) {
     downloadDataUrl(image.dataUrl, "carcaj-grafico.png")
   }
 
+  const downloadSvg = () => {
+    const markup = chartRef.current?.svg()
+    if (!markup) return
+    downloadText("carcaj-grafico.svg", "image/svg+xml", markup)
+  }
+
+  const downloadChartData = () => {
+    if (exportText === "") return
+    downloadText("carcaj-grafico.tsv", "text/tab-separated-values", exportText)
+  }
+
   const copyData = async () => {
     if (exportText === "") return
     setNotice((await copyText(exportText)) ? "Datos copiados" : "No se pudo copiar")
@@ -257,6 +268,9 @@ export function ChartPanel({ table }: Props) {
           <button type="button" className="button small" onClick={downloadPng}>
             PNG
           </button>
+          <button type="button" className="button small" onClick={downloadSvg}>
+            SVG
+          </button>
           <button
             type="button"
             className="button small"
@@ -275,6 +289,14 @@ export function ChartPanel({ table }: Props) {
             disabled={exportText === ""}
           >
             Copiar datos
+          </button>
+          <button
+            type="button"
+            className="button small"
+            onClick={downloadChartData}
+            disabled={exportText === ""}
+          >
+            Descargar datos
           </button>
           <button
             type="button"

@@ -12,6 +12,19 @@ import {
   serialize,
 } from "./export"
 import { type GridSelection, selectionSize } from "./grid-selection"
+import { tableToParquet } from "./parquet"
+
+function selectionTable(table: QueryTable, target: GridSelection | null): QueryTable {
+  if (target === null) return table
+  const data = selectionData(table, target)
+
+  return {
+    columns: data.columns.map((name, index) => ({ name, type: data.types[index] ?? "" })),
+    rows: data.rows,
+    totalRows: data.rows.length,
+    truncated: false,
+  }
+}
 
 type ResultExport = {
   readonly format: ExportFormat
@@ -43,7 +56,7 @@ export function useResultExport(table: QueryTable): ResultExport {
   }, [notice])
 
   const copyTarget = async (target: GridSelection | null, targetFormat: ExportFormat) => {
-    if (targetFormat === "arrow") return
+    if (targetFormat === "arrow" || targetFormat === "parquet") return
 
     const bounds = { rows: table.rows.length, cols: table.columns.length }
     const targetSize = target === null ? bounds : selectionSize(target)
@@ -69,6 +82,8 @@ export function useResultExport(table: QueryTable): ResultExport {
         return
       }
       downloadBytes(name, info.mime, table.ipc)
+    } else if (targetFormat === "parquet") {
+      downloadBytes(name, info.mime, tableToParquet(selectionTable(table, target)))
     } else {
       downloadText(
         name,

@@ -14,7 +14,7 @@ import {
   VisualMapComponent,
 } from "echarts/components"
 import { init, use } from "echarts/core"
-import { CanvasRenderer } from "echarts/renderers"
+import { CanvasRenderer, SVGRenderer } from "echarts/renderers"
 import { useEffect, useRef } from "react"
 
 use([
@@ -29,6 +29,7 @@ use([
   TooltipComponent,
   VisualMapComponent,
   CanvasRenderer,
+  SVGRenderer,
 ])
 
 type ChartInstance = ReturnType<typeof init>
@@ -43,6 +44,7 @@ export type EChartImage = {
 /** Imperative handle exposed to the toolbar. */
 export type EChartHandle = {
   readonly image: (type?: "png" | "jpeg") => EChartImage | null
+  readonly svg: () => string | null
 }
 
 type Props = {
@@ -56,6 +58,7 @@ type Props = {
 export function EChart({ option, className, label, onReady }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<ChartInstance | null>(null)
+  const optionRef = useRef(option)
   const onReadyRef = useRef(onReady)
 
   useEffect(() => {
@@ -74,6 +77,21 @@ export function EChart({ option, className, label, onReady }: Props) {
         width: chart.getWidth(),
         height: chart.getHeight(),
       }),
+      svg: () => {
+        const holder = document.createElement("div")
+        holder.style.position = "fixed"
+        holder.style.left = "-10000px"
+        holder.style.width = `${chart.getWidth()}px`
+        holder.style.height = `${chart.getHeight()}px`
+        document.body.append(holder)
+        const svgChart = init(holder, undefined, { renderer: "svg" })
+        svgChart.setOption(optionRef.current, true)
+        const markup = svgChart.renderToSVGString()
+        svgChart.dispose()
+        holder.remove()
+
+        return markup
+      },
     })
     const observer = new ResizeObserver(() => {
       chart.resize()
@@ -88,6 +106,7 @@ export function EChart({ option, className, label, onReady }: Props) {
   }, [])
 
   useEffect(() => {
+    optionRef.current = option
     chartRef.current?.setOption(option, true)
   }, [option])
 
