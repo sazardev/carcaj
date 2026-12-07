@@ -4,6 +4,7 @@ import {
   seedAddSource,
   seedCoreInfo,
   seedQueryIpc,
+  seedQueryTable,
   seedRemoveSource,
   seedSearch,
   seedSources,
@@ -112,4 +113,35 @@ export async function cancelQuery(): Promise<void> {
   if (isSeedMode()) return
 
   await invoke("cancel_query")
+}
+
+/** One column exposed by a source table. */
+export type ColumnSchema = {
+  readonly name: string
+  readonly dataType: string
+}
+
+/** One table exposed by a source. */
+export type TableSchema = {
+  readonly name: string
+  readonly columns: readonly ColumnSchema[]
+}
+
+/** Describes the tables and columns a registered source exposes. */
+export async function describeSource(id: string): Promise<TableSchema[]> {
+  if (isSeedMode()) {
+    return id === "seed-ventas"
+      ? [
+          {
+            name: "ventas",
+            columns: seedQueryTable().columns.map((column) => ({
+              name: column.name,
+              dataType: column.type,
+            })),
+          },
+        ]
+      : []
+  }
+
+  return invoke<TableSchema[]>("describe_source", { id })
 }

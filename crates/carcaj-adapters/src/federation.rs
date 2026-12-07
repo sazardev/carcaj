@@ -21,6 +21,9 @@ use carcaj_domain::{DataSource, DomainError, SourceRepository};
 use duckdb::Connection;
 use std::path::Path;
 
+/// One described table: its name and `(column, engine type)` pairs.
+pub(crate) type DescribedTable = (String, Vec<(String, String)>);
+
 /// Exposes every local source as a temporary view named after the source.
 ///
 /// Remote locations (S3, databases, lakehouses) are skipped until their
@@ -58,6 +61,46 @@ pub(crate) fn attach_sources(
     }
 
     Ok(())
+}
+
+/// Describes a local file source as one table with its engine column types.
+pub(crate) fn describe(
+    connection: &Connection,
+    source: &DataSource,
+) -> Result<Vec<DescribedTable>, DomainError> {
+    connection
+        .execute_batch(&format!(
+            "CREATE OR REPLACE TEMP VIEW __carcaj_describe AS SELECT * FROM {};",
+            reader_for(source)
+        ))
+        .map_err(map_engine)?;
+    let described = describe_view(connection);
+    let _ = connection.execute_batch("DROP VIEW IF EXISTS __carcaj_describe;");
+
+    Ok(vec![(source.name().to_owned(), described?)])
+}
+
+fn describe_view(connection: &Connection) -> Result<Vec<(String, String)>, DomainError> {
+    let mut statement = connection
+        .prepare("DESCRIBE SELECT * FROM __carcaj_describe")
+        .map_err(map_engine)?;
+    let mut rows = statement.query([]).map_err(map_engine)?;
+    let mut columns = Vec::new();
+
+    while let Some(row) = rows.next().map_err(map_engine)? {
+        let name: String = row.get(0).map_err(map_engine)?;
+        let data_type: String = row.get(1).map_err(map_engine)?;
+        columns.push((name, data_type));
+    }
+
+    Ok(columns)
+}
+
+// `map_err` passes the error by value; a reference would force closures at
+// every call site.
+#[allow(clippy::needless_pass_by_value)]
+fn map_engine(error: duckdb::Error) -> DomainError {
+    DomainError::query(format!("duckdb: {error}"))
 }
 
 /// True for plain filesystem paths (remote URIs wait for their connectors).

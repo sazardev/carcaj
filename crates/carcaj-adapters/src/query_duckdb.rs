@@ -16,8 +16,8 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use arrow::record_batch::RecordBatch;
-use carcaj_application::{Query, QueryExecutor, QueryResult};
-use carcaj_domain::{DomainError, SourceRepository};
+use carcaj_application::{ColumnSchema, Query, QueryExecutor, QueryResult, TableSchema};
+use carcaj_domain::{DataSource, DomainError, SourceRepository};
 use duckdb::{Config, Connection, InterruptHandle};
 
 use crate::federation;
@@ -116,6 +116,36 @@ impl QueryExecutor for DuckDbQueryExecutor {
 
         Ok(())
     }
+
+    fn describe(&self, source: &DataSource) -> Result<Vec<TableSchema>, DomainError> {
+        #[cfg(feature = "sqlite")]
+        if crate::federation_sqlite::is_sqlite_source(source)
+            && Path::new(source.location()).exists()
+        {
+            return crate::federation_sqlite::describe(source).map(to_schemas);
+        }
+        let connection = self
+            .connection
+            .lock()
+            .map_err(|_| DomainError::query("duckdb lock poisoned"))?;
+
+        federation::describe(&connection, source).map(to_schemas)
+    }
+}
+
+fn to_schemas(tables: Vec<federation::DescribedTable>) -> Vec<TableSchema> {
+    tables
+        .into_iter()
+        .map(|(name, columns)| {
+            TableSchema::new(
+                name,
+                columns
+                    .into_iter()
+                    .map(|(name, data_type)| ColumnSchema::new(name, data_type))
+                    .collect(),
+            )
+        })
+        .collect()
 }
 
 fn hardened_config() -> Result<Config, DomainError> {
@@ -268,6 +298,26 @@ mod tests {
         assert!(handle.join().unwrap().is_err());
         let query = Query::new("SELECT 1").unwrap();
         assert_eq!(executor.execute(&query).unwrap().row_count(), 1);
+    }
+
+    #[test]
+    fn describes_a_local_source() {
+        let directory = tempfile::tempdir().unwrap();
+        let csv = directory.path().join("ventas.csv");
+        std::fs::write(&csv, "region,total\nNorte,10\n").unwrap();
+        let source = DataSource::new(
+            "ventas",
+            carcaj_domain::SourceKind::LocalFile,
+            csv.to_str().unwrap(),
+        )
+        .unwrap();
+
+        let tables = executor().describe(&source).unwrap();
+
+        assert_eq!(tables.len(), 1);
+        assert_eq!(tables[0].name(), "ventas");
+        assert_eq!(tables[0].columns()[0].name(), "region");
+        assert_eq!(tables[0].columns()[1].name(), "total");
     }
 
     fn int_batch(values: &[i32]) -> RecordBatch {

@@ -19,3 +19,5 @@ pub mod memory;
 pub mod query_duckdb;
 #[cfg(feature = "tantivy")]
 pub mod search_tantivy;
+#[cfg(all(feature = "duckdb", feature = "sqlite"))]
+mod sqlite_types;

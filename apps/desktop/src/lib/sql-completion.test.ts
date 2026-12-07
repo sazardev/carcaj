@@ -72,4 +72,37 @@ describe("buildOptions", () => {
     expect(labels).toContain("ventas")
     expect(labels).toContain("region")
   })
+
+  it("suggests qualified and bare columns from source schemas", () => {
+    const labels = buildOptions({
+      sources,
+      volumes,
+      table: null,
+      schemas: [
+        {
+          name: "crm",
+          columns: [
+            { name: "id", dataType: "BIGINT" },
+            { name: "nombre", dataType: "VARCHAR" },
+          ],
+        },
+      ],
+    }).map((option) => option.label)
+
+    expect(labels).toContain("crm.id")
+    expect(labels).toContain("id")
+    expect(labels).toContain("nombre")
+  })
+
+  it("does not repeat bare columns already offered by the result", () => {
+    const labels = buildOptions({
+      sources,
+      volumes,
+      table,
+      schemas: [{ name: "crm", columns: [{ name: "region", dataType: "VARCHAR" }] }],
+    }).map((option) => option.label)
+
+    expect(labels.filter((label) => label === "region")).toHaveLength(1)
+    expect(labels).toContain("crm.region")
+  })
 })

@@ -4,7 +4,7 @@
 //! engines directly. Tabular results cross the bridge as Arrow IPC bytes.
 
 use carcaj_core::{
-    Carcaj, DataSource, Query, SearchHit, SearchQuery, SourceId, SourceKind, Volume,
+    Carcaj, DataSource, Query, SearchHit, SearchQuery, SourceId, SourceKind, TableSchema, Volume,
 };
 use serde::Serialize;
 use tauri::{Manager, State};
@@ -86,6 +86,38 @@ impl From<Volume> for VolumeDto {
             total_bytes: volume.total_bytes(),
             available_bytes: volume.available_bytes(),
             file_system: volume.file_system().map(ToOwned::to_owned),
+        }
+    }
+}
+
+/// One column of a source table.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ColumnSchemaDto {
+    name: String,
+    data_type: String,
+}
+
+/// One table exposed by a source.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct TableSchemaDto {
+    name: String,
+    columns: Vec<ColumnSchemaDto>,
+}
+
+impl From<TableSchema> for TableSchemaDto {
+    fn from(table: TableSchema) -> Self {
+        Self {
+            name: table.name().to_owned(),
+            columns: table
+                .columns()
+                .iter()
+                .map(|column| ColumnSchemaDto {
+                    name: column.name().to_owned(),
+                    data_type: column.data_type().to_owned(),
+                })
+                .collect(),
         }
     }
 }
@@ -210,6 +242,23 @@ fn cancel_query(core: State<'_, Carcaj>) -> Result<(), String> {
     core.query().cancel().map_err(|error| error.to_string())
 }
 
+/// Describes the tables and columns a registered source exposes.
+#[tauri::command]
+fn describe_source(core: State<'_, Carcaj>, id: String) -> Result<Vec<TableSchemaDto>, String> {
+    let source = core
+        .catalog()
+        .list()
+        .map_err(|error| error.to_string())?
+        .into_iter()
+        .find(|source| source.id().to_string() == id)
+        .ok_or_else(|| "source not found".to_owned())?;
+
+    core.query()
+        .describe(&source)
+        .map(|tables| tables.into_iter().map(TableSchemaDto::from).collect())
+        .map_err(|error| error.to_string())
+}
+
 /// Starts the desktop shell.
 pub fn run() {
     tauri::Builder::default()
@@ -230,7 +279,8 @@ pub fn run() {
             search_sources,
             list_volumes,
             run_query,
-            cancel_query
+            cancel_query,
+            describe_source
         ])
         .run(tauri::generate_context!())
         .unwrap_or_else(|error| {

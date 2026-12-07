@@ -1,13 +1,14 @@
 import type { Completion, CompletionContext, CompletionResult } from "@codemirror/autocomplete"
 
 import type { QueryTable } from "./arrow"
-import type { Source, Volume } from "./core"
+import type { Source, TableSchema, Volume } from "./core"
 import { formatKind } from "./format"
 
 export type SqlCompletionData = {
   readonly sources: readonly Source[]
   readonly volumes: readonly Volume[]
   readonly table: QueryTable | null
+  readonly schemas?: readonly TableSchema[]
 }
 
 /** Read-only SQL keywords; writing keywords are intentionally absent. */
@@ -127,6 +128,24 @@ export function buildOptions(data: SqlCompletionData): Completion[] {
       detail: column.type,
       boost: 1,
     })
+  }
+  const seen = new Set(options.map((option) => option.label))
+  for (const schema of data.schemas ?? []) {
+    for (const column of schema.columns) {
+      const qualified = `${schema.name}.${column.name}`
+      if (seen.has(qualified)) continue
+      seen.add(qualified)
+      options.push({ label: qualified, type: "property", detail: column.dataType })
+      if (!seen.has(column.name)) {
+        seen.add(column.name)
+        options.push({
+          label: column.name,
+          type: "property",
+          detail: `${schema.name} · ${column.dataType}`,
+          boost: 1,
+        })
+      }
+    }
   }
 
   return options

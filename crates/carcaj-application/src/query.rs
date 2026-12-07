@@ -6,7 +6,9 @@ use std::sync::Arc;
 use arrow::datatypes::{Schema, SchemaRef};
 use arrow::ipc::writer::StreamWriter;
 use arrow::record_batch::RecordBatch;
-use carcaj_domain::DomainError;
+use carcaj_domain::{DataSource, DomainError};
+
+use crate::schema::TableSchema;
 
 mod sql_guard;
 
@@ -175,6 +177,17 @@ pub trait QueryExecutor: Send + Sync {
     fn cancel(&self) -> Result<(), DomainError> {
         Err(DomainError::query("cancellation is not supported"))
     }
+
+    /// Describes the tables a source exposes, when the engine supports it.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DomainError::Query`] when the source cannot be described.
+    fn describe(&self, source: &DataSource) -> Result<Vec<TableSchema>, DomainError> {
+        let _ = source;
+
+        Err(DomainError::query("schema discovery is not supported"))
+    }
 }
 
 /// Application service that exposes query execution to the shells.
@@ -214,6 +227,15 @@ impl QueryService {
     /// Returns [`DomainError::Query`] when the engine cannot be interrupted.
     pub fn cancel(&self) -> Result<(), DomainError> {
         self.executor.cancel()
+    }
+
+    /// Describes the tables a source exposes.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DomainError::Query`] when the source cannot be described.
+    pub fn describe(&self, source: &DataSource) -> Result<Vec<TableSchema>, DomainError> {
+        self.executor.describe(source)
     }
 
     /// Validates and executes a SQL string.

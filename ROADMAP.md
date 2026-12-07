@@ -25,7 +25,7 @@ descarga).
 - [x] Conector SQLite: tablas expuestas como `fuente.tabla`.
 - [ ] Conectores: S3, PostgreSQL, MySQL, Iceberg, Delta.
 - [ ] Gestión de conexiones (SSH/TLS, probar, guardar sin secretos).
-- [ ] Autocompletado SQL desde catálogo y esquema.
+- [x] Autocompletado SQL desde catálogo y esquema.
 - [ ] Empaquetado multiplataforma firmado, updater, Homebrew/AUR/winget.
 - [x] Cancelación de consultas en ejecución.
 - [ ] Límites de tiempo y memoria configurables.

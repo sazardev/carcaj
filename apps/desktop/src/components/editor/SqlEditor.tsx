@@ -2,10 +2,10 @@ import { autocompletion } from "@codemirror/autocomplete"
 import { sql } from "@codemirror/lang-sql"
 import { EditorView, keymap } from "@codemirror/view"
 import CodeMirror from "@uiw/react-codemirror"
-import { useEffect, useMemo, useRef } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 import type { QueryTable } from "../../lib/arrow"
-import type { Source, Volume } from "../../lib/core"
+import { describeSource, type Source, type TableSchema, type Volume } from "../../lib/core"
 import { carcajEditorTheme } from "../../lib/editor-theme"
 import { usePreferences } from "../../lib/preferences-context"
 import { parseShortcut, type ShortcutModifier } from "../../lib/shortcuts"
@@ -63,20 +63,33 @@ export function SqlEditor({ value, onChange, onRun, runnable, table, sources, vo
   const runKey = toCodeMirrorKey(preferences.keybindings.runQuery)
   const runRef = useRef(onRun)
   const runnableRef = useRef(runnable)
+  const [schemas, setSchemas] = useState<readonly TableSchema[]>([])
 
   useEffect(() => {
     runRef.current = onRun
     runnableRef.current = runnable
   }, [onRun, runnable])
 
+  useEffect(() => {
+    let active = true
+    Promise.allSettled(sources.map((source) => describeSource(source.id))).then((results) => {
+      if (!active) return
+      setSchemas(results.flatMap((result) => (result.status === "fulfilled" ? result.value : [])))
+    })
+
+    return () => {
+      active = false
+    }
+  }, [sources])
+
   const completion = useMemo(
     () =>
       autocompletion({
-        override: [sqlCompletionSource({ sources, volumes, table })],
+        override: [sqlCompletionSource({ sources, volumes, table, schemas })],
         activateOnTyping: true,
         maxRenderedOptions: 40,
       }),
-    [sources, volumes, table],
+    [sources, volumes, table, schemas],
   )
 
   const extensions = useMemo(

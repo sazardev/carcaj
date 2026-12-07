@@ -18,7 +18,8 @@ use carcaj_adapters::memory::{
 
 pub use arrow;
 pub use carcaj_application::{
-    CatalogService, MediaService, Query, QueryExecutor, QueryResult, QueryService, SearchService,
+    CatalogService, ColumnSchema, MediaService, Query, QueryExecutor, QueryResult, QueryService,
+    SearchService, TableSchema,
 };
 pub use carcaj_domain::{
     DataSource, DomainError, SearchHit, SearchIndex, SearchQuery, SourceId, SourceKind,

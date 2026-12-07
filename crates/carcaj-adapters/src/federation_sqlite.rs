@@ -10,10 +10,9 @@
 //! are copied through `rusqlite` + the `DuckDB` appender. That is fast enough
 //! for exploration-sized databases and keeps everything in-process.
 
+use crate::sqlite_types::ColumnType;
 use carcaj_domain::{DataSource, DomainError};
-use duckdb::types::Value;
 use duckdb::{Connection, ToSql};
-use rusqlite::types::ValueRef;
 use rusqlite::{Connection as SqliteConnection, OpenFlags};
 
 /// Per-table materialization cap (rows).
@@ -34,29 +33,54 @@ pub(crate) fn attach(duck: &Connection, source: &DataSource, sql: &str) -> Resul
     if !references(sql, source.name()) {
         return Ok(());
     }
-    let sqlite = SqliteConnection::open_with_flags(
-        source.location(),
-        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
-    )
-    .map_err(map_sqlite)?;
+    let sqlite = open_sqlite(source)?;
     let schema = quote(source.name());
     duck.execute_batch(&format!("CREATE SCHEMA IF NOT EXISTS {schema};"))
         .map_err(map_duckdb)?;
 
-    let mut statement = sqlite
-        .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
-        .map_err(map_sqlite)?;
-    let tables = statement
-        .query_map([], |row| row.get::<_, String>(0))
-        .map_err(map_sqlite)?
-        .collect::<Result<Vec<_>, _>>()
-        .map_err(map_sqlite)?;
-
-    for table in tables {
+    for table in table_names(&sqlite)? {
         copy_table(duck, &sqlite, source.name(), &table)?;
     }
 
     Ok(())
+}
+
+/// Describes every table of a SQLite source as `source.table`.
+pub(crate) fn describe(
+    source: &DataSource,
+) -> Result<Vec<crate::federation::DescribedTable>, DomainError> {
+    let sqlite = open_sqlite(source)?;
+    let mut described = Vec::new();
+
+    for table in table_names(&sqlite)? {
+        let columns = columns(&sqlite, &table)?
+            .into_iter()
+            .map(|(name, kind)| (name, kind.duck_name().to_owned()))
+            .collect();
+        described.push((format!("{}.{}", source.name(), table), columns));
+    }
+
+    Ok(described)
+}
+
+fn open_sqlite(source: &DataSource) -> Result<SqliteConnection, DomainError> {
+    SqliteConnection::open_with_flags(
+        source.location(),
+        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+    )
+    .map_err(map_sqlite)
+}
+
+fn table_names(sqlite: &SqliteConnection) -> Result<Vec<String>, DomainError> {
+    let mut statement = sqlite
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
+        .map_err(map_sqlite)?;
+
+    statement
+        .query_map([], |row| row.get::<_, String>(0))
+        .map_err(map_sqlite)?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(map_sqlite)
 }
 
 fn references(sql: &str, name: &str) -> bool {
@@ -120,89 +144,6 @@ fn copy_table(
     Ok(())
 }
 
-/// Column kinds kept from SQLite's declared type affinity.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ColumnType {
-    Bigint,
-    Double,
-    Boolean,
-    Varchar,
-    Blob,
-}
-
-impl ColumnType {
-    fn from_declared(declared: &str) -> Self {
-        let upper = declared.to_ascii_uppercase();
-
-        if upper.contains("BOOL") {
-            Self::Boolean
-        } else if upper.contains("INT") {
-            Self::Bigint
-        } else if upper.contains("CHAR") || upper.contains("CLOB") || upper.contains("TEXT") {
-            Self::Varchar
-        } else if upper.contains("BLOB") {
-            Self::Blob
-        } else if upper.contains("REAL") || upper.contains("FLOA") || upper.contains("DOUB") {
-            Self::Double
-        } else {
-            Self::Varchar
-        }
-    }
-
-    const fn duck_name(self) -> &'static str {
-        match self {
-            Self::Bigint => "BIGINT",
-            Self::Double => "DOUBLE",
-            Self::Boolean => "BOOLEAN",
-            Self::Varchar => "VARCHAR",
-            Self::Blob => "BLOB",
-        }
-    }
-
-    /// SQLite stores any value in any column; coerce to the `DuckDB` type,
-    /// falling back to `NULL` when the value cannot be represented.
-    #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
-    fn coerce(self, value: ValueRef<'_>) -> Value {
-        match self {
-            Self::Varchar => match value {
-                ValueRef::Null => Value::Null,
-                ValueRef::Integer(number) => Value::Text(number.to_string()),
-                ValueRef::Real(number) => Value::Text(number.to_string()),
-                ValueRef::Text(bytes) | ValueRef::Blob(bytes) => {
-                    Value::Text(String::from_utf8_lossy(bytes).into_owned())
-                }
-            },
-            Self::Bigint => match value {
-                ValueRef::Integer(number) => Value::BigInt(number),
-                ValueRef::Real(number) => Value::BigInt(number.round() as i64),
-                ValueRef::Text(bytes) => parse(bytes).map_or(Value::Null, Value::BigInt),
-                ValueRef::Null | ValueRef::Blob(_) => Value::Null,
-            },
-            Self::Double => match value {
-                ValueRef::Integer(number) => Value::Double(number as f64),
-                ValueRef::Real(number) => Value::Double(number),
-                ValueRef::Text(bytes) => parse(bytes).map_or(Value::Null, Value::Double),
-                ValueRef::Null | ValueRef::Blob(_) => Value::Null,
-            },
-            Self::Boolean => match value {
-                ValueRef::Integer(number) => Value::Boolean(number != 0),
-                ValueRef::Real(number) => Value::Boolean(number != 0.0),
-                ValueRef::Text(bytes) => {
-                    let text = String::from_utf8_lossy(bytes).trim().to_ascii_lowercase();
-                    Value::Boolean(matches!(text.as_str(), "1" | "true" | "yes"))
-                }
-                ValueRef::Null | ValueRef::Blob(_) => Value::Null,
-            },
-            Self::Blob => match value {
-                ValueRef::Null => Value::Null,
-                ValueRef::Integer(number) => Value::Blob(number.to_string().into_bytes()),
-                ValueRef::Real(number) => Value::Blob(number.to_string().into_bytes()),
-                ValueRef::Text(bytes) | ValueRef::Blob(bytes) => Value::Blob(bytes.to_vec()),
-            },
-        }
-    }
-}
-
 fn columns(
     sqlite: &SqliteConnection,
     table: &str,
@@ -224,10 +165,6 @@ fn columns(
 
 fn quote(name: &str) -> String {
     format!("\"{}\"", name.replace('"', "\"\""))
-}
-
-fn parse<T: std::str::FromStr>(bytes: &[u8]) -> Option<T> {
-    String::from_utf8_lossy(bytes).trim().parse().ok()
 }
 
 // `map_err` passes the error by value; a reference would force closures at
@@ -335,6 +272,27 @@ mod tests {
         assert_eq!(valor, Some(1));
         assert_eq!(texto, "42");
         assert_eq!(flag, Some(true));
+    }
+
+    #[test]
+    fn describes_tables_with_types() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = database(directory.path());
+        let crm = source("crm", path.to_str().unwrap());
+
+        let tables = describe(&crm).unwrap();
+
+        let clientes = tables
+            .iter()
+            .find(|(name, _)| name == "crm.clientes")
+            .unwrap();
+        let names = clientes
+            .1
+            .iter()
+            .map(|(name, _)| name.as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(names, ["id", "nombre", "score"]);
+        assert_eq!(clientes.1[2].1, "DOUBLE");
     }
 
     #[test]

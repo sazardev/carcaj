@@ -8,9 +8,11 @@
 pub mod catalog;
 pub mod media;
 pub mod query;
+pub mod schema;
 pub mod search;
 
 pub use catalog::CatalogService;
 pub use media::MediaService;
 pub use query::{Query, QueryExecutor, QueryResult, QueryService};
+pub use schema::{ColumnSchema, TableSchema};
 pub use search::SearchService;
