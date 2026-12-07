@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
+### Added
+
+- Vista de estadística por columna (cuartiles, mediana, media, desviación) y
+  copia del resumen en CSV.
+- Exportación de gráficos a PNG y PDF, copia de datos e imagen, y nuevos
+  gráficos de caja y heatmap.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

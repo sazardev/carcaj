@@ -394,7 +394,7 @@ checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
 name = "carcaj-adapters"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "arrow",
  "carcaj-application",
@@ -407,7 +407,7 @@ dependencies = [
 
 [[package]]
 name = "carcaj-application"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "arrow",
  "carcaj-domain",
@@ -415,7 +415,7 @@ dependencies = [
 
 [[package]]
 name = "carcaj-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "carcaj-core",
  "clap",
@@ -423,7 +423,7 @@ dependencies = [
 
 [[package]]
 name = "carcaj-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "arrow",
  "carcaj-adapters",
@@ -434,7 +434,7 @@ dependencies = [
 
 [[package]]
 name = "carcaj-domain"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "thiserror",
  "uuid",
