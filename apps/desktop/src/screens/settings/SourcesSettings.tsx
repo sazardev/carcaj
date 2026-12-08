@@ -4,10 +4,12 @@ import { Link } from "react-router-dom"
 import { listSources, type Source } from "../../lib/core"
 import { errorMessage } from "../../lib/errors"
 import { formatKind } from "../../lib/format"
+import { useTranslation } from "../../lib/use-translation"
 
 export function SourcesSettings() {
   const [sources, setSources] = useState<readonly Source[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const { t } = useTranslation()
 
   useEffect(() => {
     let active = true
@@ -27,9 +29,9 @@ export function SourcesSettings() {
 
   return (
     <section className="settings-section">
-      <h2>Fuentes</h2>
+      <h2>{t("settings.section.sources")}</h2>
       <p className="settings-lede">
-        Cada fuente tiene su propia ruta: <code>#/settings/sources/&lt;id&gt;</code>.
+        {t("sourcesSettings.lede")} <code>#/settings/sources/&lt;id&gt;</code>.
       </p>
 
       {error !== null ? (
@@ -37,9 +39,9 @@ export function SourcesSettings() {
           {error}
         </p>
       ) : null}
-      {sources === null && error === null ? <p className="empty">Cargando…</p> : null}
+      {sources === null && error === null ? <p className="empty">{t("common.loading")}</p> : null}
       {sources !== null && sources.length === 0 ? (
-        <p className="empty">No hay fuentes registradas.</p>
+        <p className="empty">{t("sourcesSettings.empty")}</p>
       ) : null}
 
       {sources !== null ? (

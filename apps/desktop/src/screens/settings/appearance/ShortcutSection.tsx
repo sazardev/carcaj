@@ -16,6 +16,7 @@ import {
   SHORTCUT_IDS,
   type ShortcutId,
 } from "../../../lib/shortcuts"
+import { useTranslation } from "../../../lib/use-translation"
 
 type RecordingCallbacks = {
   readonly onCancel: () => void
@@ -42,6 +43,7 @@ function ShortcutRow({
   onStart,
 }: ShortcutRowProps) {
   const definition = SHORTCUT_DEFINITIONS[id]
+  const { t } = useTranslation()
 
   useEffect(() => {
     if (!recording) return
@@ -62,15 +64,15 @@ function ShortcutRow({
 
       const next = bindingFromEvent(event, PLATFORM)
       if (next === null) {
-        onInvalid("Esa tecla no se puede usar en un atajo.")
+        onInvalid(t("shortcuts.invalidKey"))
         return
       }
       if (!isBindableShortcut(next)) {
-        onInvalid("Añade al menos un modificador (o usa F1–F12).")
+        onInvalid(t("shortcuts.needsModifier"))
         return
       }
       if (isReservedShortcut(next)) {
-        onInvalid("Esa combinación está reservada para copiar, pegar o deshacer.")
+        onInvalid(t("shortcuts.reserved"))
         return
       }
 
@@ -82,23 +84,23 @@ function ShortcutRow({
     return () => {
       window.removeEventListener("keydown", onKeyDown, true)
     }
-  }, [recording, onCancel, onInvalid, onReset, onSave])
+  }, [recording, onCancel, onInvalid, onReset, onSave, t])
 
   return (
     <SettingRow
       label={definition.label}
-      hint={recording ? "Esc cancela · Retroceso restablece" : definition.description}
+      hint={recording ? t("shortcuts.recordingHint") : definition.description}
     >
       <div className="shortcut-controls">
         <kbd className={recording ? "shortcut-capture recording" : "shortcut-capture"}>
-          {recording ? "Pulsa teclas…" : formatShortcut(binding, PLATFORM)}
+          {recording ? t("shortcuts.pressKeys") : formatShortcut(binding, PLATFORM)}
         </kbd>
         <button
           type="button"
           className={recording ? "button small" : "button ghost small"}
           onClick={recording ? onCancel : onStart}
         >
-          {recording ? "Cancelar" : "Grabar"}
+          {recording ? t("shortcuts.cancel") : t("shortcuts.record")}
         </button>
       </div>
     </SettingRow>
@@ -107,6 +109,7 @@ function ShortcutRow({
 
 export function ShortcutSection() {
   const { preferences, update, resetShortcuts } = usePreferences()
+  const { t } = useTranslation()
   const [recording, setRecording] = useState<ShortcutId | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const bindings = preferences.keybindings
@@ -115,7 +118,10 @@ export function ShortcutSection() {
     const conflict = findConflict(bindings, id, binding, PLATFORM)
     if (conflict !== null) {
       setNotice(
-        `«${formatShortcut(binding, PLATFORM)}» ya lo usa «${SHORTCUT_DEFINITIONS[conflict].label}».`,
+        t("shortcuts.conflict", {
+          binding: formatShortcut(binding, PLATFORM),
+          action: SHORTCUT_DEFINITIONS[conflict].label,
+        }),
       )
       return false
     }
@@ -126,10 +132,7 @@ export function ShortcutSection() {
   }
 
   return (
-    <SettingSection
-      title="Atajos"
-      description="Teclas para las acciones principales. Se guardan en este equipo."
-    >
+    <SettingSection title={t("shortcuts.title")} description={t("shortcuts.description")}>
       {SHORTCUT_IDS.map((id) => (
         <ShortcutRow
           key={id}
@@ -165,7 +168,7 @@ export function ShortcutSection() {
             setNotice(null)
           }}
         >
-          Restablecer atajos
+          {t("shortcuts.reset")}
         </button>
       </div>
     </SettingSection>
