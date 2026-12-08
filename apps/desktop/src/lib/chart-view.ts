@@ -16,12 +16,14 @@ import {
   buildCandlestickOption,
   buildFunnelOption,
   buildGaugeOption,
+  buildGraphOption,
   buildHierarchyOption,
   buildParallelOption,
   buildPolarOption,
   buildRadarOption,
   buildSankeyOption,
   buildThemeRiverOption,
+  buildTreeOption,
 } from "./chart-advanced-options"
 import { type Aggregation, buildChart, type ChartType } from "./chart-data"
 import { seriesToTsv } from "./chart-export"
@@ -36,9 +38,11 @@ import {
   buildEffectScatterOption,
   buildHorizontalBarOption,
   buildLineVariantOption,
+  buildLollipopOption,
   buildPieOption,
   buildPolarLineOption,
   buildPolarScatterOption,
+  buildWaterfallOption,
 } from "./chart-options-variants"
 import { buildBoxData, buildHeatmapData } from "./chart-statistics"
 import { withDataZoom } from "./chart-zoom"
@@ -74,6 +78,8 @@ const BASE_TYPES: Partial<Record<ChartType, ChartType>> = {
   polarLine: "bar",
   polarScatter: "scatter",
   effectScatter: "scatter",
+  lollipop: "bar",
+  waterfall: "bar",
 }
 
 function empty(label: string): ChartView {
@@ -293,6 +299,32 @@ export function buildChartView(
         ? buildPolarScatterOption(series, theme)
         : buildEffectScatterOption(series, theme),
       `${config.type === "polarScatter" ? "Polar de dispersión" : "Dispersión con efecto"} de ${xName} y ${yName}`,
+      seriesToTsv(series),
+    )
+  }
+
+  if (config.type === "tree") {
+    const data = buildHierarchyData(table, config.xIndex, config.yIndex)
+    if (data.length === 0) return empty("No hay jerarquía para las columnas elegidas.")
+
+    return chart(buildTreeOption(data, theme), `Árbol de ${xName} y ${yName}`, seriesToTsv(data))
+  }
+
+  if (config.type === "graph") {
+    const data = buildSankeyData(table, config.xIndex, config.yIndex)
+    if (data === null) return empty("No hay relaciones entre las columnas elegidas.")
+
+    return chart(buildGraphOption(data, theme), `Red de ${xName} y ${yName}`, seriesToTsv(data))
+  }
+
+  if (config.type === "lollipop" || config.type === "waterfall") {
+    if (series.kind !== "category") return empty("No hay datos compatibles con este gráfico.")
+
+    return chart(
+      config.type === "lollipop"
+        ? buildLollipopOption(series, theme)
+        : buildWaterfallOption(series, theme),
+      `${config.type === "lollipop" ? "Lollipop" : "Cascada"} de ${yName} por ${xName}`,
       seriesToTsv(series),
     )
   }

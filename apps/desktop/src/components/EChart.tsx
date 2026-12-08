@@ -6,6 +6,7 @@ import {
   EffectScatterChart,
   FunnelChart,
   GaugeChart,
+  GraphChart,
   HeatmapChart,
   LineChart,
   ParallelChart,
@@ -15,6 +16,7 @@ import {
   ScatterChart,
   SunburstChart,
   ThemeRiverChart,
+  TreeChart,
   TreemapChart,
 } from "echarts/charts"
 import {
@@ -40,6 +42,7 @@ use([
   EffectScatterChart,
   FunnelChart,
   GaugeChart,
+  GraphChart,
   HeatmapChart,
   LineChart,
   ParallelChart,
@@ -49,6 +52,7 @@ use([
   ScatterChart,
   SunburstChart,
   ThemeRiverChart,
+  TreeChart,
   TreemapChart,
   DataZoomComponent,
   GeoComponent,

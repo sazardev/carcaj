@@ -191,6 +191,10 @@ export const ES = {
   "chart.type.polarLine": "Polar de línea",
   "chart.type.polarScatter": "Polar de dispersión",
   "chart.type.effectScatter": "Dispersión con efecto",
+  "chart.type.tree": "Árbol",
+  "chart.type.graph": "Red",
+  "chart.type.lollipop": "Lollipop",
+  "chart.type.waterfall": "Cascada",
 } as const
 
 export type MessageKey = keyof typeof ES

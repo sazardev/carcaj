@@ -193,4 +193,8 @@ export const EN: Record<MessageKey, string> = {
   "chart.type.polarLine": "Polar line",
   "chart.type.polarScatter": "Polar scatter",
   "chart.type.effectScatter": "Effect scatter",
+  "chart.type.tree": "Tree",
+  "chart.type.graph": "Network",
+  "chart.type.lollipop": "Lollipop",
+  "chart.type.waterfall": "Waterfall",
 }

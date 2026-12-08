@@ -176,3 +176,71 @@ export function buildPolarScatterOption(series: ScatterSeries, theme: ChartTheme
     ],
   }
 }
+
+/** Bars with a dot on top. */
+export function buildLollipopOption(series: CategorySeries, theme: ChartTheme): EChartsOption {
+  return {
+    ...baseOption(theme),
+    tooltip: tooltip(theme, "axis"),
+    grid: GRID,
+    xAxis: categoryAxis(theme, series.labels),
+    yAxis: valueAxis(theme),
+    series: [
+      {
+        type: "bar",
+        data: [...series.values],
+        barWidth: 2,
+        itemStyle: { color: theme.grid },
+        silent: true,
+      },
+      {
+        type: "scatter",
+        data: series.values.map((value, index) => [index, value]),
+        symbolSize: 8,
+        itemStyle: { color: theme.accent },
+      },
+    ],
+  }
+}
+
+/** Running total as stacked bars: a transparent base plus the signed delta. */
+export function buildWaterfallOption(series: CategorySeries, theme: ChartTheme): EChartsOption {
+  const base: number[] = []
+  const delta: number[] = []
+  let running = 0
+
+  for (const value of series.values) {
+    base.push(value < 0 ? running + value : running)
+    delta.push(Math.abs(value))
+    running += value
+  }
+
+  return {
+    ...baseOption(theme),
+    tooltip: tooltip(theme, "axis"),
+    grid: GRID,
+    xAxis: categoryAxis(theme, series.labels),
+    yAxis: valueAxis(theme),
+    series: [
+      {
+        type: "bar",
+        stack: "waterfall",
+        data: base,
+        itemStyle: { color: "transparent" },
+        emphasis: { itemStyle: { color: "transparent" } },
+        silent: true,
+      },
+      {
+        type: "bar",
+        stack: "waterfall",
+        barMaxWidth: 36,
+        data: delta.map((value, index) => ({
+          value,
+          itemStyle: {
+            color: (series.values[index] ?? 0) < 0 ? withAlpha(theme.accent, 0.45) : theme.accent,
+          },
+        })),
+      },
+    ],
+  }
+}

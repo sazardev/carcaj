@@ -61,6 +61,10 @@ const CHART_LABEL_KEYS: Record<ChartType, MessageKey> = {
   polarLine: "chart.type.polarLine",
   polarScatter: "chart.type.polarScatter",
   effectScatter: "chart.type.effectScatter",
+  tree: "chart.type.tree",
+  graph: "chart.type.graph",
+  lollipop: "chart.type.lollipop",
+  waterfall: "chart.type.waterfall",
 }
 
 type Props = {
