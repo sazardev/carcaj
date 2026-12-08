@@ -10,90 +10,87 @@ import type {
   SidebarWidth,
 } from "../../../lib/preferences"
 import { usePreferences } from "../../../lib/preferences-context"
-
-const DENSITY_OPTIONS: readonly SegmentOption<Density>[] = [
-  { value: "compact", label: "Compacta" },
-  { value: "normal", label: "Normal" },
-  { value: "spacious", label: "Amplia" },
-]
-
-const SIDEBAR_OPTIONS: readonly SegmentOption<SidebarPosition>[] = [
-  { value: "left", label: "Izquierda" },
-  { value: "right", label: "Derecha" },
-]
-
-const SIDEBAR_WIDTH_OPTIONS: readonly SegmentOption<SidebarWidth>[] = [
-  { value: "narrow", label: "Estrecha" },
-  { value: "normal", label: "Normal" },
-  { value: "wide", label: "Amplia" },
-]
-
-const CONTRAST_OPTIONS: readonly SegmentOption<ContrastPreference>[] = [
-  { value: "normal", label: "Normal" },
-  { value: "high", label: "Alto" },
-]
-
-const RADIUS_OPTIONS: readonly SegmentOption<RadiusPreference>[] = [
-  { value: "sharp", label: "Recto" },
-  { value: "normal", label: "Normal" },
-  { value: "soft", label: "Suave" },
-]
+import { useTranslation } from "../../../lib/use-translation"
 
 export function InterfaceSection() {
   const { preferences, update } = usePreferences()
+  const { t } = useTranslation()
+  const density: readonly SegmentOption<Density>[] = [
+    { value: "compact", label: t("interface.density.compact") },
+    { value: "normal", label: t("interface.density.normal") },
+    { value: "spacious", label: t("interface.density.spacious") },
+  ]
+  const sidebar: readonly SegmentOption<SidebarPosition>[] = [
+    { value: "left", label: t("interface.sidebar.left") },
+    { value: "right", label: t("interface.sidebar.right") },
+  ]
+  const sidebarWidth: readonly SegmentOption<SidebarWidth>[] = [
+    { value: "narrow", label: t("interface.sidebarWidth.narrow") },
+    { value: "normal", label: t("interface.sidebarWidth.normal") },
+    { value: "wide", label: t("interface.sidebarWidth.wide") },
+  ]
+  const contrast: readonly SegmentOption<ContrastPreference>[] = [
+    { value: "normal", label: t("interface.contrast.normal") },
+    { value: "high", label: t("interface.contrast.high") },
+  ]
+  const radius: readonly SegmentOption<RadiusPreference>[] = [
+    { value: "sharp", label: t("interface.radius.sharp") },
+    { value: "normal", label: t("interface.radius.normal") },
+    { value: "soft", label: t("interface.radius.soft") },
+  ]
 
   return (
-    <SettingSection title="Interfaz" description="Densidad, distribución, movimiento y tabla.">
-      <SettingRow label="Densidad" hint="Espaciado general de la app">
+    <SettingSection title={t("interface.title")} description={t("interface.description")}>
+      <SettingRow label={t("interface.density")} hint={t("interface.density.hint")}>
         <Segmented
-          label="Densidad"
+          label={t("interface.density")}
           value={preferences.density}
-          options={DENSITY_OPTIONS}
+          options={density}
           onChange={(value) => update({ density: value })}
         />
       </SettingRow>
-      <SettingRow label="Barra lateral" hint="Posición del panel de fuentes">
+      <SettingRow label={t("interface.sidebar")} hint={t("interface.sidebar.hint")}>
         <Segmented
-          label="Barra lateral"
+          label={t("interface.sidebar")}
           value={preferences.sidebar}
-          options={SIDEBAR_OPTIONS}
+          options={sidebar}
           onChange={(value) => update({ sidebar: value })}
         />
       </SettingRow>
-      <SettingRow label="Ancho de la barra" hint="Tamaño del panel de fuentes">
+      <SettingRow label={t("interface.sidebarWidth")} hint={t("interface.sidebarWidth.hint")}>
         <Segmented
-          label="Ancho de la barra"
+          label={t("interface.sidebarWidth")}
           value={preferences.sidebarWidth}
-          options={SIDEBAR_WIDTH_OPTIONS}
+          options={sidebarWidth}
           onChange={(value) => update({ sidebarWidth: value })}
         />
       </SettingRow>
-      <SettingRow label="Contraste" hint="Más peso en textos secundarios">
+      <SettingRow label={t("interface.contrast")} hint={t("interface.contrast.hint")}>
         <Segmented
-          label="Contraste"
+          label={t("interface.contrast")}
           value={preferences.contrast}
-          options={CONTRAST_OPTIONS}
+          options={contrast}
           onChange={(value) => update({ contrast: value })}
         />
       </SettingRow>
-      <SettingRow label="Esquinas" hint="Radio de paneles y controles">
+      <SettingRow label={t("interface.radius")} hint={t("interface.radius.hint")}>
         <Segmented
-          label="Esquinas"
+          label={t("interface.radius")}
           value={preferences.radius}
-          options={RADIUS_OPTIONS}
+          options={radius}
           onChange={(value) => update({ radius: value })}
         />
       </SettingRow>
-      <SettingRow label="Animaciones" hint="Transiciones suaves al interactuar">
+      <SettingRow label={t("interface.motion")} hint={t("interface.motion.hint")}>
         <Toggle
-          label="Animaciones"
+          label={t("interface.motion")}
           checked={preferences.motion === "on"}
           onChange={(checked) => update({ motion: checked ? "on" : "off" })}
         />
       </SettingRow>
-      <SettingRow label="Filas alternas" hint="Fondo sutil en las filas pares de la tabla">
+      <SettingRow label={t("interface.stripes")} hint={t("interface.stripes.hint")}>
         <Toggle
-          label="Filas alternas"
+          label={t("interface.stripes")}
           checked={preferences.tableStripes}
           onChange={(checked) => update({ tableStripes: checked })}
         />

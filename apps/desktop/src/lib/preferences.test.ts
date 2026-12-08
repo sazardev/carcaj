@@ -12,6 +12,7 @@ describe("normalizePreferences", () => {
   it("keeps valid values", () => {
     const normalized = normalizePreferences({
       theme: "ink",
+      language: "en",
       uiFont: "mono",
       codeSize: "large",
       density: "compact",
@@ -32,6 +33,7 @@ describe("normalizePreferences", () => {
 
     expect(normalized).toEqual({
       theme: "ink",
+      language: "en",
       uiFont: "mono",
       codeSize: "large",
       density: "compact",
@@ -54,6 +56,7 @@ describe("normalizePreferences", () => {
   it("replaces invalid values with defaults", () => {
     const normalized = normalizePreferences({
       theme: "neon",
+      language: "klingon",
       uiFont: "comic",
       density: 42,
       contrast: "neon",
@@ -64,6 +67,7 @@ describe("normalizePreferences", () => {
     })
 
     expect(normalized.theme).toBe("system")
+    expect(normalized.language).toBe("system")
     expect(normalized.uiFont).toBe("sans")
     expect(normalized.density).toBe("normal")
     expect(normalized.contrast).toBe("normal")

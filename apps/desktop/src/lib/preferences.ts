@@ -1,3 +1,4 @@
+import { LANGUAGE_VALUES, type LanguageChoice, resolveLanguage } from "./i18n"
 import { normalizeKeybindings } from "./keybindings"
 import { DEFAULT_KEYBINDINGS, type KeyBindings } from "./shortcuts"
 import { type ResolvedTheme, resolveTheme, type ThemeChoice } from "./theme"
@@ -30,6 +31,7 @@ const THEME_VALUES: readonly ThemeChoice[] = ["system", "paper", "slate", "ink",
 
 export type Preferences = {
   readonly theme: ThemeChoice
+  readonly language: LanguageChoice
   readonly uiFont: UiFont
   readonly codeSize: CodeSize
   readonly density: Density
@@ -45,6 +47,7 @@ export type Preferences = {
 
 export const DEFAULT_PREFERENCES: Preferences = {
   theme: "system",
+  language: "system",
   uiFont: "sans",
   codeSize: "normal",
   density: "normal",
@@ -83,6 +86,7 @@ export function normalizePreferences(value: unknown): Preferences {
 
   return {
     theme: pick(record.theme, THEME_VALUES, DEFAULT_PREFERENCES.theme),
+    language: pick(record.language, LANGUAGE_VALUES, DEFAULT_PREFERENCES.language),
     uiFont: pick(record.uiFont, UI_FONT_VALUES, DEFAULT_PREFERENCES.uiFont),
     codeSize: pick(record.codeSize, CODE_SIZE_VALUES, DEFAULT_PREFERENCES.codeSize),
     density: pick(record.density, DENSITY_VALUES, DEFAULT_PREFERENCES.density),
@@ -133,6 +137,7 @@ export function applyPreferences(preferences: Preferences): ResolvedTheme {
   const resolvedTheme = resolveTheme(preferences.theme, prefersDark)
 
   root.setAttribute("data-theme", resolvedTheme)
+  root.setAttribute("lang", resolveLanguage(preferences.language, navigator.language))
   root.setAttribute("data-ui-font", preferences.uiFont)
   root.setAttribute("data-code-size", preferences.codeSize)
   root.setAttribute("data-density", preferences.density)
