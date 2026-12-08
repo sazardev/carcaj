@@ -187,15 +187,21 @@ export function WorkspaceScreen() {
     }
   }
 
-  const handleRun = async (override?: string) => {
+  const executeSql = async (sqlToRun: string, mode: "replace" | "append") => {
     const tab = activeTab
     if (tab === null) return
     setBusy(true)
     cancelRequested.current = false
     patchTab(tab.id, { error: null })
     try {
-      const buffer = await runQuery(override ?? tab.sql, tab.maxRows)
-      patchTab(tab.id, { result: decodeQuery(buffer), error: null })
+      const offset = mode === "append" && tab.result !== null ? tab.result.rows.length : 0
+      const buffer = await runQuery(sqlToRun, tab.maxRows, offset)
+      const page = decodeQuery(buffer)
+      patchTab(tab.id, {
+        result:
+          mode === "append" && tab.result !== null ? mergeQueryTables(tab.result, page) : page,
+        error: null,
+      })
     } catch (reason) {
       patchTab(tab.id, {
         result: null,
@@ -213,21 +219,18 @@ export function WorkspaceScreen() {
     })
   }
 
-  const handleLoadMore = async () => {
-    const tab = activeTab
-    if (tab?.result === null || tab?.result === undefined) return
-    setBusy(true)
-    cancelRequested.current = false
-    try {
-      const buffer = await runQuery(tab.sql, tab.maxRows, tab.result.rows.length)
-      patchTab(tab.id, { result: mergeQueryTables(tab.result, decodeQuery(buffer)) })
-    } catch (reason) {
-      patchTab(tab.id, {
-        error: cancelRequested.current ? "Consulta cancelada" : errorMessage(reason),
-      })
-    } finally {
-      setBusy(false)
-    }
+  const handleRun = (override?: string) => {
+    void executeSql(override ?? activeTab?.sql ?? "", "replace")
+  }
+
+  const handleExplain = () => {
+    const sql = activeTab?.sql ?? ""
+    if (sql.trim() === "") return
+    void executeSql(`EXPLAIN ${sql}`, "replace")
+  }
+
+  const handleLoadMore = () => {
+    void executeSql(activeTab?.sql ?? "", "append")
   }
 
   const canLoadMore =
@@ -309,6 +312,8 @@ export function WorkspaceScreen() {
           onCancel={handleCancel}
           onLoadMore={handleLoadMore}
           canLoadMore={canLoadMore}
+          onExplain={handleExplain}
+          canExplain={!seeded}
           onSaveWorkspace={handleSaveWorkspace}
           onOpenWorkspace={handleOpenWorkspace}
           tabs={summaries(tabs)}

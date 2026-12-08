@@ -32,6 +32,8 @@ type Props = {
   readonly onCancel: () => void
   readonly onLoadMore: () => void
   readonly canLoadMore: boolean
+  readonly onExplain: () => void
+  readonly canExplain: boolean
   readonly onSaveWorkspace: () => void
   readonly onOpenWorkspace: (file: File) => void
   readonly tabs: readonly TabSummary[]
@@ -56,6 +58,8 @@ export function QueryWorkspace({
   onCancel,
   onLoadMore,
   canLoadMore,
+  onExplain,
+  canExplain,
   onSaveWorkspace,
   onOpenWorkspace,
   tabs,
@@ -131,6 +135,14 @@ export function QueryWorkspace({
           </label>
           <button type="button" className="button primary" onClick={run} disabled={!runnable}>
             {busy ? "Ejecutando…" : "Ejecutar"}
+          </button>
+          <button
+            type="button"
+            className="button ghost small"
+            onClick={onExplain}
+            disabled={!runnable || !canExplain}
+          >
+            Plan
           </button>
           {busy ? (
             <button type="button" className="button ghost" onClick={onCancel}>
