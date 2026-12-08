@@ -187,14 +187,14 @@ export function WorkspaceScreen() {
     }
   }
 
-  const handleRun = async () => {
+  const handleRun = async (override?: string) => {
     const tab = activeTab
     if (tab === null) return
     setBusy(true)
     cancelRequested.current = false
     patchTab(tab.id, { error: null })
     try {
-      const buffer = await runQuery(tab.sql, tab.maxRows)
+      const buffer = await runQuery(override ?? tab.sql, tab.maxRows)
       patchTab(tab.id, { result: decodeQuery(buffer), error: null })
     } catch (reason) {
       patchTab(tab.id, {

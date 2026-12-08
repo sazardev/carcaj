@@ -51,6 +51,7 @@ type Props = {
   readonly value: string
   readonly onChange: (value: string) => void
   readonly onRun: () => void
+  readonly onSelectionChange: (selection: string | null) => void
   readonly runnable: boolean
   readonly table: QueryTable | null
   readonly sources: readonly Source[]
@@ -58,17 +59,28 @@ type Props = {
 }
 
 /** SQL editor: highlighting, configurable run key and catalog-aware completions. */
-export function SqlEditor({ value, onChange, onRun, runnable, table, sources, volumes }: Props) {
+export function SqlEditor({
+  value,
+  onChange,
+  onRun,
+  onSelectionChange,
+  runnable,
+  table,
+  sources,
+  volumes,
+}: Props) {
   const { preferences } = usePreferences()
   const runKey = toCodeMirrorKey(preferences.keybindings.runQuery)
   const runRef = useRef(onRun)
   const runnableRef = useRef(runnable)
+  const selectionRef = useRef(onSelectionChange)
   const [schemas, setSchemas] = useState<readonly TableSchema[]>([])
 
   useEffect(() => {
     runRef.current = onRun
     runnableRef.current = runnable
-  }, [onRun, runnable])
+    selectionRef.current = onSelectionChange
+  }, [onRun, runnable, onSelectionChange])
 
   useEffect(() => {
     let active = true
@@ -96,6 +108,12 @@ export function SqlEditor({ value, onChange, onRun, runnable, table, sources, vo
     () => [
       sql(),
       completion,
+      EditorView.updateListener.of((update) => {
+        if (!update.selectionSet && !update.docChanged) return
+        const { from, to } = update.state.selection.main
+        const text = from === to ? "" : update.state.sliceDoc(from, to)
+        selectionRef.current(text === "" ? null : text)
+      }),
       keymap.of(
         runKey === null
           ? []

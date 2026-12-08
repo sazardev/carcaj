@@ -1,5 +1,8 @@
+import { useState } from "react"
+
 import type { QueryTable } from "../lib/arrow"
 import type { Source, Volume } from "../lib/core"
+import { effectiveSql, runsSelection } from "../lib/sql-selection"
 import type { TabSummary } from "../lib/tabs"
 import { useQueryHistory } from "../lib/use-query-history"
 import { SqlEditor } from "./editor/SqlEditor"
@@ -25,7 +28,7 @@ type Props = {
   readonly volumes: readonly Volume[]
   readonly onSqlChange: (value: string) => void
   readonly onMaxRowsChange: (value: number) => void
-  readonly onRun: () => void
+  readonly onRun: (sql: string) => void
   readonly onCancel: () => void
   readonly onSaveWorkspace: () => void
   readonly onOpenWorkspace: (file: File) => void
@@ -58,10 +61,12 @@ export function QueryWorkspace({
   onCloseTab,
 }: Props) {
   const history = useQueryHistory()
+  const [selection, setSelection] = useState<string | null>(null)
   const runnable = queryText.trim() !== "" && !busy && !disabled
   const run = () => {
-    history.remember(queryText)
-    onRun()
+    const sql = effectiveSql(queryText, selection)
+    history.remember(sql)
+    onRun(sql)
   }
 
   return (
@@ -99,6 +104,7 @@ export function QueryWorkspace({
           value={queryText}
           onChange={onSqlChange}
           onRun={run}
+          onSelectionChange={setSelection}
           runnable={runnable}
           table={result}
           sources={sources}
@@ -126,6 +132,11 @@ export function QueryWorkspace({
             <button type="button" className="button ghost" onClick={onCancel}>
               Cancelar
             </button>
+          ) : null}
+          {runsSelection(selection) ? (
+            <span className="notice" role="status">
+              Se ejecutará la selección
+            </span>
           ) : null}
         </div>
 
