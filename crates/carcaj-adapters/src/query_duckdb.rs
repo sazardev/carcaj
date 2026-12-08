@@ -160,7 +160,10 @@ fn page_sql(query: &Query) -> String {
         .next()
         .unwrap_or_default()
         .to_ascii_uppercase();
-    if matches!(head.as_str(), "EXPLAIN" | "DESCRIBE" | "DESC" | "SHOW" | "SUMMARIZE") {
+    if matches!(
+        head.as_str(),
+        "EXPLAIN" | "DESCRIBE" | "DESC" | "SHOW" | "SUMMARIZE"
+    ) {
         return sql.to_owned();
     }
     let limit = query.max_rows().saturating_add(1);
