@@ -4,6 +4,8 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-07
+
 ### Added
 
 - Las fuentes locales registradas se exponen como vistas SQL con su nombre
