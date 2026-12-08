@@ -65,6 +65,10 @@ const CHART_LABEL_KEYS: Record<ChartType, MessageKey> = {
   graph: "chart.type.graph",
   lollipop: "chart.type.lollipop",
   waterfall: "chart.type.waterfall",
+  stackedBar: "chart.type.stackedBar",
+  stackedArea: "chart.type.stackedArea",
+  scatterGL: "chart.type.scatterGL",
+  ringGauge: "chart.type.ringGauge",
 }
 
 type Props = {

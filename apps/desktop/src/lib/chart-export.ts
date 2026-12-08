@@ -6,6 +6,7 @@ import type {
   ParallelData,
   RadarData,
   SankeyData,
+  StackedData,
   ThemeRiverData,
 } from "./chart-advanced-data"
 import type { ChartSeries } from "./chart-data"
@@ -21,6 +22,7 @@ export type ExportableSeries =
   | GaugeData
   | CandlestickData
   | ParallelData
+  | StackedData
   | ThemeRiverData
   | GeoData
   | Scatter3DData
@@ -77,6 +79,14 @@ export function seriesToTsv(series: ExportableSeries): string {
       return [
         "origen\tdestino\tvalor",
         ...series.links.map((link) => `${link.source}\t${link.target}\t${link.value}`),
+      ].join("\n")
+    case "stacked":
+      return [
+        ["categoria", ...series.series.map((entry) => entry.name)].join("\t"),
+        ...series.labels.map(
+          (label, index) =>
+            `${label}\t${series.series.map((entry) => entry.values[index] ?? 0).join("\t")}`,
+        ),
       ].join("\n")
     case "gauge":
       return `medida\tvalor\tmin\tmax\n${series.label}\t${series.value}\t${series.min}\t${series.max}`

@@ -10,6 +10,7 @@ import {
   buildParallelData,
   buildRadarData,
   buildSankeyData,
+  buildStackedData,
   buildThemeRiverData,
 } from "./chart-advanced-data"
 import {
@@ -22,6 +23,7 @@ import {
   buildPolarOption,
   buildRadarOption,
   buildSankeyOption,
+  buildStackedOption,
   buildThemeRiverOption,
   buildTreeOption,
 } from "./chart-advanced-options"
@@ -42,6 +44,8 @@ import {
   buildPieOption,
   buildPolarLineOption,
   buildPolarScatterOption,
+  buildRingGaugeOption,
+  buildScatterGLOption,
   buildWaterfallOption,
 } from "./chart-options-variants"
 import { buildBoxData, buildHeatmapData } from "./chart-statistics"
@@ -80,6 +84,7 @@ const BASE_TYPES: Partial<Record<ChartType, ChartType>> = {
   effectScatter: "scatter",
   lollipop: "bar",
   waterfall: "bar",
+  scatterGL: "scatter",
 }
 
 function empty(label: string): ChartView {
@@ -327,6 +332,35 @@ export function buildChartView(
       `${config.type === "lollipop" ? "Lollipop" : "Cascada"} de ${yName} por ${xName}`,
       seriesToTsv(series),
     )
+  }
+
+  if (config.type === "stackedBar" || config.type === "stackedArea") {
+    const data = buildStackedData(table, config.xIndex, config.yIndex)
+    if (data === null) return empty("No hay datos para apilar.")
+
+    return chart(
+      buildStackedOption(data, theme, config.type === "stackedArea"),
+      `${config.type === "stackedArea" ? "Área apilada" : "Barras apiladas"} de ${yName} por ${xName}`,
+      seriesToTsv(data),
+    )
+  }
+
+  if (config.type === "scatterGL") {
+    if (series.kind !== "scatter") return empty("No hay datos compatibles con este gráfico.")
+
+    return chart(
+      buildScatterGLOption(series, theme),
+      `Dispersión WebGL de ${xName} y ${yName}`,
+      seriesToTsv(series),
+      true,
+    )
+  }
+
+  if (config.type === "ringGauge") {
+    const data = buildGaugeData(table, config.yIndex, config.aggregation)
+    if (data === null) return empty("El gauge necesita valores numéricos.")
+
+    return chart(buildRingGaugeOption(data, theme), data.label, seriesToTsv(data))
   }
 
   const option = buildChartOption(series, config.type, theme)

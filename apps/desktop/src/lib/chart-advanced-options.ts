@@ -7,6 +7,7 @@ import type {
   ParallelData,
   RadarData,
   SankeyData,
+  StackedData,
   ThemeRiverData,
 } from "./chart-advanced-data"
 import { type CategorySeries, formatNumber } from "./chart-data"
@@ -347,5 +348,28 @@ export function buildGraphOption(data: SankeyData, theme: ChartTheme): EChartsOp
         emphasis: { focus: "adjacency" },
       },
     ],
+  }
+}
+
+/** Stacked bars or areas of x/y counts. */
+export function buildStackedOption(
+  data: StackedData,
+  theme: ChartTheme,
+  area: boolean,
+): EChartsOption {
+  return {
+    ...baseOption(theme),
+    tooltip: tooltip(theme, "axis"),
+    legend: legend(theme),
+    grid: GRID,
+    xAxis: categoryAxis(theme, data.labels),
+    yAxis: valueAxis(theme),
+    series: data.series.map((entry) => ({
+      type: area ? "line" : "bar",
+      name: entry.name,
+      stack: "total",
+      data: [...entry.values],
+      ...(area ? { areaStyle: { opacity: 0.7 }, symbol: "none" } : { barMaxWidth: 28 }),
+    })),
   }
 }

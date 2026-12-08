@@ -320,3 +320,51 @@ export function buildThemeRiverData(
 
   return points.length === 0 ? null : { kind: "themeriver", points, series }
 }
+
+export type StackedData = {
+  readonly kind: "stacked"
+  readonly labels: readonly string[]
+  readonly series: readonly { readonly name: string; readonly values: readonly number[] }[]
+}
+
+/** Counts of x/y pairs as stacked series, capped by frequency. */
+export function buildStackedData(
+  table: QueryTable,
+  xIndex: number,
+  yIndex: number,
+  maxSeries = 6,
+  maxLabels = 16,
+): StackedData | null {
+  const cells = new Map<string, number>()
+  const xCounts = new Map<string, number>()
+  const yCounts = new Map<string, number>()
+
+  for (const row of table.rows) {
+    const x = row[xIndex] ?? NULL_CELL
+    const y = row[yIndex] ?? NULL_CELL
+    xCounts.set(x, (xCounts.get(x) ?? 0) + 1)
+    yCounts.set(y, (yCounts.get(y) ?? 0) + 1)
+    const key = `${x}\u0000${y}`
+    cells.set(key, (cells.get(key) ?? 0) + 1)
+  }
+  if (cells.size === 0) return null
+
+  const rank = (counts: Map<string, number>, limit: number) =>
+    [...counts.entries()]
+      .sort((left, right) => right[1] - left[1])
+      .slice(0, limit)
+      .map(([label]) => label)
+  const labels = rank(xCounts, maxLabels)
+  const series = rank(yCounts, maxSeries)
+  const values = series.map((name) => {
+    const map = new Map(labels.map((label) => [label, 0]))
+    for (const [key, count] of cells) {
+      const [x = "", y = ""] = key.split("\u0000")
+      if (y === name && map.has(x)) map.set(x, count)
+    }
+
+    return { name, values: labels.map((label) => map.get(label) ?? 0) }
+  })
+
+  return { kind: "stacked", labels, series: values }
+}

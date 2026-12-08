@@ -2,7 +2,8 @@
 
 import type { EChartsOption } from "echarts"
 
-import type { CategorySeries, ScatterSeries } from "./chart-data"
+import type { GaugeData } from "./chart-advanced-data"
+import { type CategorySeries, formatNumber, type ScatterSeries } from "./chart-data"
 import {
   baseOption,
   type ChartTheme,
@@ -240,6 +241,58 @@ export function buildWaterfallOption(series: CategorySeries, theme: ChartTheme):
             color: (series.values[index] ?? 0) < 0 ? withAlpha(theme.accent, 0.45) : theme.accent,
           },
         })),
+      },
+    ],
+  }
+}
+
+/** WebGL scatter for very dense point clouds. */
+export function buildScatterGLOption(series: ScatterSeries, theme: ChartTheme): EChartsOption {
+  return {
+    ...baseOption(theme),
+    tooltip: tooltip(theme, "item"),
+    grid: GRID,
+    xAxis: valueAxis(theme),
+    yAxis: valueAxis(theme),
+    series: [
+      {
+        type: "scatterGL",
+        data: series.points.map(([x, y]) => [x, y]),
+        symbolSize: 4,
+        itemStyle: { color: withAlpha(theme.accent, 0.7) },
+      },
+    ],
+  } as unknown as EChartsOption
+}
+
+/** Ring gauge: a thick progress arc with rounded caps. */
+export function buildRingGaugeOption(data: GaugeData, theme: ChartTheme): EChartsOption {
+  return {
+    ...baseOption(theme),
+    series: [
+      {
+        type: "gauge",
+        min: data.min,
+        max: data.max,
+        radius: "82%",
+        startAngle: 90,
+        endAngle: -270,
+        progress: { show: true, width: 12, roundCap: true, itemStyle: { color: theme.accent } },
+        axisLine: { lineStyle: { width: 12, color: [[1, theme.grid]] } },
+        axisTick: { show: false },
+        splitLine: { show: false },
+        axisLabel: { show: false },
+        pointer: { show: false },
+        anchor: { show: false },
+        title: { offsetCenter: [0, "68%"], color: theme.muted, fontFamily: MONO, fontSize: 10 },
+        detail: {
+          offsetCenter: [0, 0],
+          color: theme.text,
+          fontFamily: MONO,
+          fontSize: 20,
+          formatter: (value: number) => formatNumber(value),
+        },
+        data: [{ value: data.value, name: data.label }],
       },
     ],
   }

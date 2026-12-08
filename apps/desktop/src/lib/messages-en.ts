@@ -197,4 +197,8 @@ export const EN: Record<MessageKey, string> = {
   "chart.type.graph": "Network",
   "chart.type.lollipop": "Lollipop",
   "chart.type.waterfall": "Waterfall",
+  "chart.type.stackedBar": "Stacked bars",
+  "chart.type.stackedArea": "Stacked area",
+  "chart.type.scatterGL": "WebGL scatter",
+  "chart.type.ringGauge": "Ring gauge",
 }

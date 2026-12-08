@@ -195,6 +195,10 @@ export const ES = {
   "chart.type.graph": "Red",
   "chart.type.lollipop": "Lollipop",
   "chart.type.waterfall": "Cascada",
+  "chart.type.stackedBar": "Barras apiladas",
+  "chart.type.stackedArea": "Área apilada",
+  "chart.type.scatterGL": "Dispersión WebGL",
+  "chart.type.ringGauge": "Gauge anular",
 } as const
 
 export type MessageKey = keyof typeof ES
