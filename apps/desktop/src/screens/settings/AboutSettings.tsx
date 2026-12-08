@@ -2,10 +2,12 @@ import { useEffect, useState } from "react"
 
 import { type CoreInfo, readCoreInfo } from "../../lib/core"
 import { errorMessage } from "../../lib/errors"
+import { useTranslation } from "../../lib/use-translation"
 
 export function AboutSettings() {
   const [info, setInfo] = useState<CoreInfo | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const { t } = useTranslation()
 
   useEffect(() => {
     let active = true
@@ -25,10 +27,8 @@ export function AboutSettings() {
 
   return (
     <section className="settings-section">
-      <h2>Acerca de</h2>
-      <p className="settings-lede">
-        Carcaj es local-first: el core corre en tu equipo y la UI solo habla con él.
-      </p>
+      <h2>{t("about.title")}</h2>
+      <p className="settings-lede">{t("about.lede")}</p>
 
       {error !== null ? (
         <p className="alert" role="alert">
@@ -38,13 +38,13 @@ export function AboutSettings() {
 
       {info ? (
         <dl className="detail-grid">
-          <dt>versión</dt>
+          <dt>{t("about.version")}</dt>
           <dd>{info.version}</dd>
-          <dt>flavor</dt>
+          <dt>{t("about.flavor")}</dt>
           <dd>{info.flavor}</dd>
-          <dt>arquitectura</dt>
+          <dt>{t("about.architecture")}</dt>
           <dd>{info.architecture}</dd>
-          <dt>fuentes</dt>
+          <dt>{t("about.sources")}</dt>
           <dd>{info.sources}</dd>
         </dl>
       ) : null}

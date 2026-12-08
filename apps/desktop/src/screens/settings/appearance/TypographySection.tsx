@@ -4,46 +4,43 @@ import { SettingSection } from "../../../components/settings/SettingSection"
 import { Toggle } from "../../../components/settings/Toggle"
 import type { CodeSize, UiFont } from "../../../lib/preferences"
 import { usePreferences } from "../../../lib/preferences-context"
-
-const UI_FONT_OPTIONS: readonly SegmentOption<UiFont>[] = [
-  { value: "sans", label: "Geist" },
-  { value: "mono", label: "Geist Mono" },
-  { value: "system", label: "Sistema" },
-]
-
-const CODE_SIZE_OPTIONS: readonly SegmentOption<CodeSize>[] = [
-  { value: "small", label: "Pequeño" },
-  { value: "normal", label: "Normal" },
-  { value: "large", label: "Grande" },
-]
+import { useTranslation } from "../../../lib/use-translation"
 
 export function TypographySection() {
   const { preferences, update } = usePreferences()
+  const { t } = useTranslation()
+  const uiFontOptions: readonly SegmentOption<UiFont>[] = [
+    { value: "sans", label: "Geist" },
+    { value: "mono", label: "Geist Mono" },
+    { value: "system", label: t("typography.system") },
+  ]
+  const codeSizeOptions: readonly SegmentOption<CodeSize>[] = [
+    { value: "small", label: t("typography.small") },
+    { value: "normal", label: t("typography.normal") },
+    { value: "large", label: t("typography.large") },
+  ]
 
   return (
-    <SettingSection
-      title="Tipografía"
-      description="Fuente de la interfaz y tamaño del código y los datos."
-    >
-      <SettingRow label="Fuente de la interfaz" hint="Geist Sans, Geist Mono o la del sistema">
+    <SettingSection title={t("typography.title")} description={t("typography.description")}>
+      <SettingRow label={t("typography.uiFont")} hint={t("typography.uiFont.hint")}>
         <Segmented
-          label="Fuente de la interfaz"
+          label={t("typography.uiFont")}
           value={preferences.uiFont}
-          options={UI_FONT_OPTIONS}
+          options={uiFontOptions}
           onChange={(value) => update({ uiFont: value })}
         />
       </SettingRow>
-      <SettingRow label="Tamaño del código" hint="Editor SQL, tabla y metadatos">
+      <SettingRow label={t("typography.codeSize")} hint={t("typography.codeSize.hint")}>
         <Segmented
-          label="Tamaño del código"
+          label={t("typography.codeSize")}
           value={preferences.codeSize}
-          options={CODE_SIZE_OPTIONS}
+          options={codeSizeOptions}
           onChange={(value) => update({ codeSize: value })}
         />
       </SettingRow>
-      <SettingRow label="Ajuste de línea" hint="El editor SQL envuelve las líneas largas">
+      <SettingRow label={t("typography.wrap")} hint={t("typography.wrap.hint")}>
         <Toggle
-          label="Ajuste de línea"
+          label={t("typography.wrap")}
           checked={preferences.editorWrap}
           onChange={(checked) => update({ editorWrap: checked })}
         />

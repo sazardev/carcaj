@@ -1,17 +1,25 @@
 import { SettingSection } from "../../../components/settings/SettingSection"
+import type { MessageKey } from "../../../lib/i18n"
 import { usePreferences } from "../../../lib/preferences-context"
-import { THEME_CHOICES } from "../../../lib/theme"
+import { THEME_CHOICES, type ThemeChoice } from "../../../lib/theme"
+import { useTranslation } from "../../../lib/use-translation"
+
+const THEME_LABEL_KEYS = {
+  system: "theme.system",
+  paper: "theme.paper",
+  slate: "theme.slate",
+  ink: "theme.ink",
+  graphite: "theme.graphite",
+} as const satisfies Record<ThemeChoice, MessageKey>
 
 export function ThemeSection() {
   const { preferences, update } = usePreferences()
+  const { t } = useTranslation()
 
   return (
-    <SettingSection
-      title="Tema"
-      description="Paletas monocromáticas; el resaltado de SQL y la tabla siguen la misma."
-    >
+    <SettingSection title={t("theme.title")} description={t("theme.description")}>
       <fieldset className="theme-grid">
-        <legend className="sr-only">Tema</legend>
+        <legend className="sr-only">{t("theme.title")}</legend>
         {THEME_CHOICES.map((option) => (
           <button
             key={option.id}
@@ -30,7 +38,7 @@ export function ThemeSection() {
                 <span className="theme-swatch-dot" />
               </span>
             )}
-            <span className="theme-card-label">{option.label}</span>
+            <span className="theme-card-label">{t(THEME_LABEL_KEYS[option.id])}</span>
           </button>
         ))}
       </fieldset>

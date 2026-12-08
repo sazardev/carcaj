@@ -1,15 +1,18 @@
 import { Link } from "react-router-dom"
 
+import { useTranslation } from "../lib/use-translation"
 import { Logo } from "./Logo"
 
 export function TopBar() {
+  const { t } = useTranslation()
+
   return (
     <header className="topbar">
       <div className="brand">
         <Logo />
         <span className="brand-name">Carcaj</span>
       </div>
-      <Link to="/settings" className="icon-button" aria-label="Ajustes">
+      <Link to="/settings" className="icon-button" aria-label={t("topbar.settings")}>
         <GearIcon />
       </Link>
     </header>
