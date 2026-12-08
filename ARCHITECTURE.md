@@ -11,7 +11,7 @@ ejecutarse solo (CLI, daemon, servidor, pruebas) sin arrastrar Tauri ni React.
 ```text
 ┌─────────────────────────────────────────────────────────────┐
 │ Shells (adaptadores de entrada)                              │
-│   apps/desktop/src-tauri        apps/carcaj-cli              │
+│   apps/desktop/src-tauri   apps/carcaj-cli (CLI + MCP)       │
 └───────────────────────────┬─────────────────────────────────┘
                             │ carcaj-core (fachada pública)
 ┌───────────────────────────▼─────────────────────────────────┐
@@ -72,8 +72,13 @@ La UI **nunca** importa `carcaj-adapters`, aunque esté en el mismo workspace.
 | `SearchIndex` | domain | memoria; Tantivy pendiente |
 | `QueryExecutor` | application | `DuckDB` (`DuckDbQueryExecutor`); `UnavailableQueryExecutor` falla explícitamente en flavor `memory` |
 | `VolumeProvider` | domain | `sysinfo` (`SysinfoVolumeProvider`, feature `media`), fakes en tests |
+| `LanguageModel` | application | Ollama (`OllamaLanguageModel`, feature `ai`); fakes en tests |
 | `SecretStore` (futuro) | application | Llavero del SO |
 | `SourceConnector` (futuro) | application | Archivos, S3, Postgres, MySQL, Iceberg, Delta |
+
+La federación de fuentes vive en el adaptador DuckDB: `federation` expone cada
+fuente local como vista SQL y `federation_sqlite` copia las tablas de una base
+SQLite a un esquema con el nombre de la fuente.
 
 Regla: un puerto describe **lo que el caso de uso necesita**, no lo que un
 motor concreto ofrece.
@@ -139,11 +144,12 @@ UI: mensaje accionable + código de correlación
 ## 8. Core-only: cómo se separa
 
 `carcaj-core` + sus dependencias no incluyen Tauri, React ni Node. Hoy se
-demuestra con `apps/carcaj-cli`. En el futuro:
+demuestra con `apps/carcaj-cli`:
 
 - `carcaj-cli` con más comandos.
-- `carcajd` (daemon local) exponiendo el core por IPC.
-- Tests de integración del core sin shell.
+- `carcaj mcp`: servidor MCP por stdio para agentes (el core expuesto como
+  herramientas).
+- `carcajd` (daemon local) exponiendo el core por IPC, en el futuro.
 
 El `src-tauri` está **excluido del workspace** de Cargo a propósito: la UI no
 puede contaminar el grafo del core.
@@ -186,6 +192,8 @@ carcaj-core features
 ├── duckdb   → carcaj-adapters/duckdb
 ├── tantivy  → carcaj-adapters/tantivy
 ├── sqlite   → carcaj-adapters/sqlite
+├── media    → carcaj-adapters/media   (volúmenes)
+├── ai       → carcaj-adapters/ai      (Ollama)
 └── full     = duckdb + tantivy + sqlite
 ```
 

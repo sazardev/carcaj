@@ -24,6 +24,8 @@ series y las decisiones de diseño.
 | Casos de uso | **carcaj-application** | Orquestación de puertos |
 | Dominio | **carcaj-domain** | Entidades, objetos de valor y puertos |
 | Motores | **DuckDB + SQLite** (integrados); **Polars + Tantivy** (planificados) | Consulta, transformación, búsqueda, catálogo |
+| IA local | **Ollama** por HTTP (`reqwest`) | Preguntas y generación de SQL sin nube |
+| Agentes | **MCP** por stdio (`serde_json`) | Otro shell que controla el core |
 | Formato | **Apache Arrow** | Moneda común entre todos los motores |
 
 ## 3. Core (Rust)
@@ -35,6 +37,9 @@ series y las decisiones de diseño.
   worker threads, nunca en el hilo de la UI ni dentro de un worker async.
 - **thiserror** en bibliotecas; **anyhow** solo en binarios.
 - **serde** en los DTOs de la frontera, nunca en el dominio profundo.
+- **serde_json** para el protocolo MCP y la respuesta de Ollama.
+- **reqwest** (bloqueante, sin TLS: el endpoint es localhost) solo en el
+  adaptador de IA.
 - **tracing** para observabilidad estructurada y redactada.
 
 > Estado: `DuckDB` y SQLite ya están integrados. Tokio, Rayon, Polars y Tantivy
@@ -50,6 +55,8 @@ series y las decisiones de diseño.
 | Catálogo y metadatos | **SQLite (rusqlite, bundled)** | Transaccional, empotrado, cero administración |
 | S3 / object storage | **object_store** o extensión `httpfs` de DuckDB | Una sola vía para credenciales y rangos HTTP |
 | Intercambio | **arrow-rs** / **arrow-ipc** | Columnar, zero-copy, maduro |
+| IA local | **Ollama** (`/api/generate`) | Modelos locales, sin enviar datos fuera |
+| Agentes | **MCP** (JSON-RPC stdio) | Control del core por herramientas |
 
 Regla: **DuckDB es la puerta de entrada a los datos**. Se usan drivers nativos
 solo cuando una extensión de DuckDB no cubre la fuente o se necesita algo que
@@ -63,8 +70,7 @@ Limitaciones conocidas del primer corte:
 
 - `duckdb-rs` convierte un error de fetch a mitad de stream en fin de stream; no
   se puede distinguir un resultado parcial de uno completo.
-- La federación de las fuentes registradas en el motor y el índice Tantivy
-  están pendientes.
+- El índice Tantivy está pendiente (la búsqueda usa el índice en memoria).
 - La guarda de solo lectura es contra escrituras accidentales, no un sandbox:
   el SQL del usuario es privilegiado y puede leer archivos y red como el
   proceso.
@@ -95,7 +101,8 @@ Limitaciones conocidas del primer corte:
 Un feature solo añade un adaptador. Nunca cambia la semántica del dominio. Cada
 feature activa dependencias opcionales (`dep:duckdb`, `dep:rusqlite`, ...).
 `media` es ortogonal a los flavors: añade detección de volúmenes (discos
-externos, USB y shares montados) con `sysinfo`, sin tocar el motor.
+externos, USB y shares montados) con `sysinfo`, sin tocar el motor. `ai` es
+también ortogonal: añade el adaptador de Ollama para la IA local.
 
 ## 4. Frontera core ⇄ UI
 
@@ -106,7 +113,8 @@ externos, USB y shares montados) con `sysinfo`, sin tocar el motor.
 - La UI no conoce DuckDB, Tantivy ni SQLite. Solo importa `./lib/core` (tipos
   locales) y `@tauri-apps/api`.
 - Para el futuro core-only se puede añadir un servidor local (Arrow Flight SQL
-  o JSON-RPC) sin tocar el dominio: solo un nuevo shell.
+  o JSON-RPC) sin tocar el dominio: solo un nuevo shell. Ya existe uno: `carcaj
+  mcp` sirve el core por MCP (JSON-RPC sobre stdio) para agentes.
 
 ## 5. UI
 
@@ -121,6 +129,9 @@ externos, USB y shares montados) con `sysinfo`, sin tocar el motor.
 - Grid de resultados: **decisión pendiente (ADR)** entre Perspective (WASM,
   alto rendimiento), AG Grid (madurez) o una vista virtualizada propia.
 - **Apache Arrow JS** (`apache-arrow`) para leer el IPC en el frontend.
+- **ECharts 6 + echarts-gl** para los 16 tipos de gráfico 2D/3D (GL se carga
+  bajo demanda).
+- **hyparquet-writer** para exportar Parquet desde el navegador.
 
 ## 6. Tooling y guard rails
 

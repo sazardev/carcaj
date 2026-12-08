@@ -101,8 +101,17 @@ otro sitio. Carcaj propone un único escritorio local, rápido y multi-fuente.
 | FR-010 | Tabla de resultados virtualizada y paginada | v1 | pendiente |
 | FR-011 | Historial y favoritos de consultas | v1 | hecho (UI) |
 | FR-012 | Exportar resultados | v1 | hecho (CSV, TSV, JSON, JSONL, Markdown, SQL, Arrow IPC y Parquet) |
-| FR-013 | Federar las fuentes registradas en el motor | v1 | pendiente |
+| FR-013 | Federar las fuentes registradas en el motor | v1 | hecho (local; remoto en diseño) |
 | FR-014 | Detectar discos externos, USB y shares montados | v1 | parcial (selector de volumen en la UI) |
+| FR-015 | Conector SQLite (tablas por esquema de fuente) | v1 | hecho |
+| FR-016 | Cancelar consultas en ejecución | v1 | hecho |
+| FR-017 | Autocompletado SQL desde catálogo y esquema | v1 | hecho |
+| FR-018 | Multi-pestaña de consultas | v1 | hecho |
+| FR-019 | Workspace reproducible `.carcaj` | v1 | hecho |
+| FR-020 | Gráficos 2D/3D y export SVG/Parquet | v1 | hecho |
+| FR-021 | Servidor MCP para agentes | v1 | hecho |
+| FR-022 | IA local opcional (Ollama) | v1 | hecho (CLI/MCP) |
+| FR-023 | Salida JSON/JSONL en la CLI | v1 | hecho |
 
 ## 7. Requisitos no funcionales
 

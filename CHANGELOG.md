@@ -19,6 +19,10 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 - Snippets SQL en el editor (`select_from`, `cte`, `join`, `window`, …).
 - Multi-pestaña de consultas: cada pestaña conserva su SQL, límite, resultado y
   error.
+- Servidor MCP (`carcaj mcp`): herramientas para listar/registrar fuentes,
+  describir esquemas, ejecutar SQL y consultar la IA local por stdio.
+- IA local opcional con Ollama (`carcaj ask`, `carcaj ask --sql`), sin enviar
+  datos a la nube.
 - Cancelación de la consulta en ejecución desde la UI.
 - Extensiones `json` y `parquet` de DuckDB incluidas en el binario.
 - Historial y favoritas de consultas en el editor SQL, persistidos en el

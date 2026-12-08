@@ -41,7 +41,11 @@ binarios publicados: compila desde el código.
   SQLite exponen sus tablas como `fuente.tabla`.
 - **Catálogo SQLite** persistente y **DuckDB** embebido para consultar.
 - **Resultados Arrow IPC** de punta a punta.
-- **CLI headless** (`carcaj doctor`, fuentes y consultas).
+- **CLI headless** (`carcaj doctor`, fuentes, consultas, `ask` y `mcp`).
+- **Servidor MCP** (`carcaj mcp`): un agente controla el core por JSON-RPC sobre
+  stdio (fuentes, esquemas, SQL y la IA local).
+- **IA local opcional** (Ollama): preguntas y generación de SQL con el catálogo
+  como contexto, sin enviar datos a la nube.
 - **Cancelación de consultas** en ejecución desde la UI.
 - **UI de escritorio** (Tauri 2 + React 19): panel de fuentes, búsqueda, editor
   SQL multi-pestaña con resaltado y autocompletado desde el esquema, tabla
@@ -158,6 +162,9 @@ pnpm --dir apps/desktop tauri dev
 | `cargo run -p carcaj-cli -- doctor` | Estado del core y su flavor |
 | `cargo run -p carcaj-cli -- query "SELECT 42"` | Consulta DuckDB con salida de tabla |
 | `cargo run -p carcaj-cli -- query --format json "SELECT 42"` | Consulta con salida JSON (o `jsonl`) |
+| `cargo run -p carcaj-cli -- ask "¿qué es un puerto?"` | IA local con Ollama |
+| `cargo run -p carcaj-cli -- ask --sql "top ventas por región"` | Genera SQL con el catálogo como contexto |
+| `cargo run -p carcaj-cli -- mcp` | Sirve el core por MCP (stdio) para agentes |
 | `cargo deny check` | Licencias, bans, avisos de seguridad |
 | `cargo audit` | Vulnerabilidades conocidas (RustSec) |
 | `pnpm --dir apps/desktop check` | Biome + TypeScript + Vitest |
@@ -170,6 +177,7 @@ pnpm --dir apps/desktop tauri dev
 ## Documentación
 
 - [SPEC.md](SPEC.md): problema, usuarios, alcance y requisitos.
+- [docs/USAGE.md](docs/USAGE.md): guía de uso (escritorio, CLI, MCP, IA local).
 - [STACK.md](STACK.md): stack técnico y decisiones de rendimiento.
 - [RULES.md](RULES.md): reglas que todo cambio debe cumplir.
 - [ARCHITECTURE.md](ARCHITECTURE.md): Clean Architecture, grafos de dependencias y flujo de datos.

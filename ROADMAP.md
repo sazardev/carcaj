@@ -63,8 +63,10 @@ Trabajo:
 - [ ] Iceberg y Delta Lake (el foso futuro).
 - [ ] `EXPLAIN` visual y detección de consultas lentas.
 - [ ] Dashboards ligeros guardados como archivo (sin servidor).
-- [ ] IA local opcional (Ollama/LM Studio): generar SQL con contexto del
-      catálogo, explicar consultas, sugerir gráficos. Privada por defecto.
+- [x] IA local opcional (Ollama): preguntas y SQL con contexto del catálogo en
+      CLI/MCP. Pendiente el panel en la UI.
+- [x] Servidor MCP (`carcaj mcp`) para que un agente controle el core.
+- [ ] Explicar consultas y sugerir gráficos con la IA local.
 - [ ] API de plugins para conectores de comunidad.
 - [ ] Vistas materializadas temporales dentro de la sesión.
 

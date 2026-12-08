@@ -1,7 +1,11 @@
 # INTEGRATIONS · Roadmap técnico
 
-- **Estado:** propuesta consolidada (2026-12-06)
-- **Implementado hasta ahora:** detección de volúmenes (`media`) y selector de volumen en la UI. El resto son diseños.
+- **Estado:** propuesta consolidada (2026-12-06), actualizada 2026-12-07.
+- **Implementado hasta ahora:** detección de volúmenes (`media`), selector de
+  volumen en la UI, federación de fuentes locales como vistas SQL, conector
+  SQLite (rusqlite + appender), extensiones `json`/`parquet` estáticas,
+  cancelación de consultas, servidor MCP (`carcaj mcp`) e IA local con Ollama.
+  El resto son diseños.
 
 ## 1. Principios
 
@@ -62,8 +66,14 @@ CI multiplataforma ──► empaquetado y release
 - Puertos en aplicación: `SourceConnector`, `MetadataReader`, `FederationEngine`, `SecretStore`.
 - Adaptadores: `federation_duckdb` (ATTACH read-only, vistas, DETACH), `source_postgres`, `source_mysql`, `source_sqlite`, `source_mssql` (decisión pendiente), `connection_sqlite` (perfiles), `secret_keyring`.
 - Introspección vía `information_schema` tras el `ATTACH`; TLS `VerifyFull` por defecto.
-- Primera fase recomendada: SQLite local (sin red) para recorrer todo el camino: perfil → secreto → ATTACH → metadatos → vista → consulta Arrow.
-- Concurrencia: una conexión DuckDB serializada. Antes de escalar, `InterruptHandle`, deadline y worker dedicado. Pool solo con benchmark que lo justifique.
+- Primera fase **hecha** para SQLite local: `federation_sqlite` abre la base en
+  solo lectura con `rusqlite` y copia cada tabla a un esquema DuckDB con el
+  nombre de la fuente (appender, carga perezosa, tope de 1M filas por tabla).
+  No se usa `ATTACH`/`sqlite_scanner` porque no está bundleado.
+- Postgres/MySQL siguen pendientes: perfil → secreto → driver/ATTACH → metadatos
+  → vista → consulta Arrow.
+- Concurrencia: una conexión DuckDB serializada, con `InterruptHandle` ya
+  expuesto para cancelar consultas. Deadline y worker dedicado pendientes.
 
 ## 7. SSH / SFTP
 
@@ -83,7 +93,8 @@ CI multiplataforma ──► empaquetado y release
 
 ## 9. Extensiones DuckDB
 
-- Con `bundled`, solo entra `core_functions`: `parquet` y `json` requieren features explícitas. Primera acción: activarlas estáticamente.
+- Con `bundled`, solo entra `core_functions`. `parquet` y `json` ya se activan
+  estáticamente por las features del crate `duckdb` (`parquet`, `json`).
 - Las extensiones oficiales (httpfs, postgres_scanner, mysql_scanner, sqlite_scanner, iceberg, delta, aws) se empaquetan como binarios firmados, fijados por versión, build id y SHA-256 en `extensions/duckdb-extensions.lock`.
 - Carga: `extension_directory` dentro del bundle + `LOAD nombre`; `allow_unsigned_extensions` siempre false; `allow_community_extensions=false` salvo decisión MSSQL.
 - Origen: `https://extensions.duckdb.org/v1.4.5/<platform>/<ext>.duckdb_extension.gz`. CI descarga, verifica hash y cachea.
