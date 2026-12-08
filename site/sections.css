@@ -226,3 +226,10 @@
   border: 1px solid rgba(128, 128, 128, 0.25);
   border-radius: 8px;
 }
+
+.tours {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
