@@ -1,47 +1,84 @@
 import { useCallback, useMemo, useRef, useState } from "react"
 
 import type { QueryTable } from "../lib/arrow"
-import { CHART_GROUP_LABELS, CHART_TYPES, type ChartGroup, chartMeta } from "../lib/chart-catalog"
-import {
-  AGGREGATION_LABELS,
-  type Aggregation,
-  type ChartType,
-  classifyColumn,
-} from "../lib/chart-data"
+import { CHART_TYPES, type ChartGroup, chartMeta } from "../lib/chart-catalog"
+import { type Aggregation, type ChartType, classifyColumn } from "../lib/chart-data"
 import { downloadDataUrl } from "../lib/chart-export"
 import { readChartTheme } from "../lib/chart-options"
 import { buildChartView } from "../lib/chart-view"
 import { copyText, downloadText } from "../lib/export"
+import type { MessageKey } from "../lib/i18n"
 import { usePreferences } from "../lib/preferences-context"
+import { useTranslation } from "../lib/use-translation"
 import { EChart, type EChartHandle } from "./EChart"
 
 const AGGREGATIONS: readonly Aggregation[] = ["sum", "avg", "count", "min", "max"]
 const GROUPS: readonly ChartGroup[] = ["basic", "advanced", "three"]
 
+const AGGREGATION_KEYS: Record<Aggregation, MessageKey> = {
+  sum: "chart.aggregation.sum",
+  avg: "chart.aggregation.avg",
+  count: "chart.aggregation.count",
+  min: "chart.aggregation.min",
+  max: "chart.aggregation.max",
+}
+
+const GROUP_KEYS: Record<ChartGroup, MessageKey> = {
+  basic: "chart.group.basic",
+  advanced: "chart.group.advanced",
+  three: "chart.group.three",
+}
+
+const CHART_LABEL_KEYS: Record<ChartType, MessageKey> = {
+  bar: "chart.type.bar",
+  line: "chart.type.line",
+  area: "chart.type.area",
+  donut: "chart.type.donut",
+  scatter: "chart.type.scatter",
+  histogram: "chart.type.histogram",
+  box: "chart.type.box",
+  heatmap: "chart.type.heatmap",
+  kpi: "chart.type.kpi",
+  radar: "chart.type.radar",
+  sankey: "chart.type.sankey",
+  treemap: "chart.type.treemap",
+  sunburst: "chart.type.sunburst",
+  funnel: "chart.type.funnel",
+  gauge: "chart.type.gauge",
+  candlestick: "chart.type.candlestick",
+  parallel: "chart.type.parallel",
+  polar: "chart.type.polar",
+  themeriver: "chart.type.themeriver",
+  geo: "chart.type.geo",
+  scatter3d: "chart.type.scatter3d",
+  bar3d: "chart.type.bar3d",
+  surface: "chart.type.surface",
+}
+
 type Props = {
   readonly table: QueryTable
 }
 
-function xLabel(type: ChartType): string {
-  if (type === "histogram" || type === "radar") return "Columna"
-  if (type === "sankey") return "Origen"
-  if (type === "treemap" || type === "sunburst") return "Nivel 1"
-  if (type === "candlestick") return "Categoría"
+function xLabelKey(type: ChartType): MessageKey {
+  if (type === "histogram" || type === "radar") return "chart.column"
+  if (type === "sankey") return "chart.origin"
+  if (type === "treemap" || type === "sunburst") return "chart.level1"
+  if (type === "candlestick") return "chart.category"
 
-  return "Eje X"
+  return "chart.x"
 }
 
-function yLabel(type: ChartType): string {
-  if (type === "kpi" || type === "gauge") return "Métrica"
-  if (type === "sankey") return "Destino"
-  if (type === "treemap" || type === "sunburst") return "Nivel 2"
-  if (type === "scatter3d" || type === "bar3d" || type === "surface") return "Eje Y"
+function yLabelKey(type: ChartType): MessageKey {
+  if (type === "kpi" || type === "gauge") return "chart.metric"
+  if (type === "sankey") return "chart.target"
+  if (type === "treemap" || type === "sunburst") return "chart.level2"
 
-  return "Eje Y"
+  return "chart.y"
 }
 
 export function ChartPanel({ table }: Props) {
   const { resolvedTheme } = usePreferences()
+  const { t } = useTranslation()
   const [type, setType] = useState<ChartType>("bar")
   const [xIndex, setXIndex] = useState(0)
   const [yIndex, setYIndex] = useState(0)
@@ -116,7 +153,7 @@ export function ChartPanel({ table }: Props) {
 
   const copyData = async () => {
     if (exportText === "") return
-    setNotice((await copyText(exportText)) ? "Datos copiados" : "No se pudo copiar")
+    setNotice((await copyText(exportText)) ? t("chart.copied") : t("chart.copyFailed"))
   }
 
   const copyImage = async () => {
@@ -126,10 +163,10 @@ export function ChartPanel({ table }: Props) {
     try {
       const blob = await (await fetch(image.dataUrl)).blob()
       await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })])
-      setNotice("Imagen copiada")
+      setNotice(t("chart.imageCopied"))
     } catch {
       downloadDataUrl(image.dataUrl, "carcaj-grafico.png")
-      setNotice("No se pudo copiar; PNG descargado")
+      setNotice(t("chart.imageFailed"))
     }
   }
 
@@ -150,7 +187,7 @@ export function ChartPanel({ table }: Props) {
     <div className="chart-panel">
       <div className="chart-controls">
         <label className="chart-field">
-          <span>Tipo</span>
+          <span>{t("chart.type")}</span>
           <select
             value={type}
             onChange={(event) => {
@@ -159,10 +196,10 @@ export function ChartPanel({ table }: Props) {
             }}
           >
             {GROUPS.map((group) => (
-              <optgroup key={group} label={CHART_GROUP_LABELS[group]}>
+              <optgroup key={group} label={t(GROUP_KEYS[group])}>
                 {CHART_TYPES.filter((entry) => entry.group === group).map((entry) => (
                   <option key={entry.type} value={entry.type}>
-                    {entry.label}
+                    {t(CHART_LABEL_KEYS[entry.type])}
                   </option>
                 ))}
               </optgroup>
@@ -172,7 +209,7 @@ export function ChartPanel({ table }: Props) {
 
         {meta.x !== "none" ? (
           <label className="chart-field">
-            <span>{xLabel(type)}</span>
+            <span>{t(xLabelKey(type))}</span>
             <select value={xValue} onChange={(event) => setXIndex(Number(event.target.value))}>
               {xOptions.map((column) => (
                 <option key={column.index} value={column.index}>
@@ -185,7 +222,7 @@ export function ChartPanel({ table }: Props) {
 
         {meta.y !== "none" ? (
           <label className="chart-field">
-            <span>{yLabel(type)}</span>
+            <span>{t(yLabelKey(type))}</span>
             <select value={yValue} onChange={(event) => setYIndex(Number(event.target.value))}>
               {yOptions.map((column) => (
                 <option key={column.index} value={column.index}>
@@ -198,7 +235,7 @@ export function ChartPanel({ table }: Props) {
 
         {meta.z !== "none" ? (
           <label className="chart-field">
-            <span>Eje Z</span>
+            <span>{t("chart.z")}</span>
             <select value={zValue} onChange={(event) => setZIndex(Number(event.target.value))}>
               {zOptions.map((column) => (
                 <option key={column.index} value={column.index}>
@@ -211,7 +248,7 @@ export function ChartPanel({ table }: Props) {
 
         {meta.aggregation ? (
           <label className="chart-field">
-            <span>Agregación</span>
+            <span>{t("chart.aggregation")}</span>
             <select
               value={aggregation}
               onChange={(event) => {
@@ -221,7 +258,7 @@ export function ChartPanel({ table }: Props) {
             >
               {AGGREGATIONS.map((entry) => (
                 <option key={entry} value={entry}>
-                  {AGGREGATION_LABELS[entry]}
+                  {t(AGGREGATION_KEYS[entry])}
                 </option>
               ))}
             </select>
@@ -237,7 +274,7 @@ export function ChartPanel({ table }: Props) {
       ) : view.kind === "chart" ? (
         <EChart option={view.option} label={view.label} gl={view.three} onReady={handleReady} />
       ) : (
-        <p className="chart-empty">{view.label}</p>
+        <p className="chart-empty">{t("chart.empty")}</p>
       )}
 
       {view.kind === "chart" ? (
@@ -267,7 +304,7 @@ export function ChartPanel({ table }: Props) {
             }}
             disabled={exportText === ""}
           >
-            Copiar datos
+            {t("chart.copyData")}
           </button>
           <button
             type="button"
@@ -275,7 +312,7 @@ export function ChartPanel({ table }: Props) {
             onClick={downloadChartData}
             disabled={exportText === ""}
           >
-            Descargar datos
+            {t("chart.downloadData")}
           </button>
           <button
             type="button"
@@ -284,7 +321,7 @@ export function ChartPanel({ table }: Props) {
               void copyImage()
             }}
           >
-            Copiar imagen
+            {t("chart.copyImage")}
           </button>
           {notice !== null ? (
             <span className="notice" role="status">
