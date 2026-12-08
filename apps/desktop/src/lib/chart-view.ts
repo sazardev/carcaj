@@ -32,6 +32,14 @@ import {
   buildHeatmapOption,
   type ChartTheme,
 } from "./chart-options"
+import {
+  buildEffectScatterOption,
+  buildHorizontalBarOption,
+  buildLineVariantOption,
+  buildPieOption,
+  buildPolarLineOption,
+  buildPolarScatterOption,
+} from "./chart-options-variants"
 import { buildBoxData, buildHeatmapData } from "./chart-statistics"
 import { withDataZoom } from "./chart-zoom"
 
@@ -55,6 +63,18 @@ export type ChartView =
   | { readonly kind: "empty"; readonly label: string }
 
 const CARTESIAN: readonly ChartType[] = ["bar", "line", "area", "histogram"]
+
+/** Variants that reuse a basic series but render differently. */
+const BASE_TYPES: Partial<Record<ChartType, ChartType>> = {
+  pie: "bar",
+  rose: "bar",
+  hbar: "bar",
+  stepLine: "line",
+  smoothLine: "line",
+  polarLine: "bar",
+  polarScatter: "scatter",
+  effectScatter: "scatter",
+}
 
 function empty(label: string): ChartView {
   return { kind: "empty", label }
@@ -199,7 +219,9 @@ export function buildChartView(
     )
   }
 
-  const type = config.type === "funnel" || config.type === "polar" ? "bar" : config.type
+  const type =
+    BASE_TYPES[config.type] ??
+    (config.type === "funnel" || config.type === "polar" ? "bar" : config.type)
   const series = buildChart(table, { ...config, type })
   if (series === null) return empty("No hay datos compatibles con este gráfico.")
   if (series.kind === "kpi") return { kind: "kpi", label: series.label, value: series.value }
@@ -219,6 +241,58 @@ export function buildChartView(
     return chart(
       buildPolarOption(series, theme),
       `Polar de ${yName} por ${xName}`,
+      seriesToTsv(series),
+    )
+  }
+
+  if (config.type === "pie" || config.type === "rose") {
+    if (series.kind !== "category") return empty("No hay datos compatibles con este gráfico.")
+
+    return chart(
+      buildPieOption(series, theme, config.type === "rose"),
+      `${config.type === "rose" ? "Rosa" : "Tarta"} de ${yName} por ${xName}`,
+      seriesToTsv(series),
+    )
+  }
+
+  if (config.type === "hbar") {
+    if (series.kind !== "category") return empty("No hay datos compatibles con este gráfico.")
+
+    return chart(
+      buildHorizontalBarOption(series, theme),
+      `Barras horizontales de ${yName} por ${xName}`,
+      seriesToTsv(series),
+    )
+  }
+
+  if (config.type === "stepLine" || config.type === "smoothLine") {
+    if (series.kind !== "category") return empty("No hay datos compatibles con este gráfico.")
+
+    return chart(
+      buildLineVariantOption(series, theme, config.type === "stepLine" ? "step" : "smooth"),
+      `${config.type === "stepLine" ? "Línea escalonada" : "Línea suave"} de ${yName} por ${xName}`,
+      seriesToTsv(series),
+    )
+  }
+
+  if (config.type === "polarLine") {
+    if (series.kind !== "category") return empty("No hay datos compatibles con este gráfico.")
+
+    return chart(
+      buildPolarLineOption(series, theme),
+      `Polar de línea de ${yName} por ${xName}`,
+      seriesToTsv(series),
+    )
+  }
+
+  if (config.type === "polarScatter" || config.type === "effectScatter") {
+    if (series.kind !== "scatter") return empty("No hay datos compatibles con este gráfico.")
+
+    return chart(
+      config.type === "polarScatter"
+        ? buildPolarScatterOption(series, theme)
+        : buildEffectScatterOption(series, theme),
+      `${config.type === "polarScatter" ? "Polar de dispersión" : "Dispersión con efecto"} de ${xName} y ${yName}`,
       seriesToTsv(series),
     )
   }

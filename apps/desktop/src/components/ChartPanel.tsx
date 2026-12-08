@@ -53,6 +53,14 @@ const CHART_LABEL_KEYS: Record<ChartType, MessageKey> = {
   scatter3d: "chart.type.scatter3d",
   bar3d: "chart.type.bar3d",
   surface: "chart.type.surface",
+  pie: "chart.type.pie",
+  rose: "chart.type.rose",
+  hbar: "chart.type.hbar",
+  stepLine: "chart.type.stepLine",
+  smoothLine: "chart.type.smoothLine",
+  polarLine: "chart.type.polarLine",
+  polarScatter: "chart.type.polarScatter",
+  effectScatter: "chart.type.effectScatter",
 }
 
 type Props = {

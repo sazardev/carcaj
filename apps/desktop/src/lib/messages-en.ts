@@ -185,4 +185,12 @@ export const EN: Record<MessageKey, string> = {
   "chart.aggregation.count": "Count",
   "chart.aggregation.min": "Min",
   "chart.aggregation.max": "Max",
+  "chart.type.pie": "Pie",
+  "chart.type.rose": "Rose",
+  "chart.type.hbar": "Horizontal bars",
+  "chart.type.stepLine": "Step line",
+  "chart.type.smoothLine": "Smooth line",
+  "chart.type.polarLine": "Polar line",
+  "chart.type.polarScatter": "Polar scatter",
+  "chart.type.effectScatter": "Effect scatter",
 }

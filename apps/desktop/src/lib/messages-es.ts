@@ -183,6 +183,14 @@ export const ES = {
   "chart.aggregation.count": "Conteo",
   "chart.aggregation.min": "Mínimo",
   "chart.aggregation.max": "Máximo",
+  "chart.type.pie": "Tarta",
+  "chart.type.rose": "Rosa",
+  "chart.type.hbar": "Barras horizontales",
+  "chart.type.stepLine": "Línea escalonada",
+  "chart.type.smoothLine": "Línea suave",
+  "chart.type.polarLine": "Polar de línea",
+  "chart.type.polarScatter": "Polar de dispersión",
+  "chart.type.effectScatter": "Dispersión con efecto",
 } as const
 
 export type MessageKey = keyof typeof ES
