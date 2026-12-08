@@ -21,6 +21,7 @@ mod sql_guard;
 pub struct Query {
     sql: String,
     max_rows: usize,
+    offset: usize,
 }
 
 impl Query {
@@ -50,6 +51,7 @@ impl Query {
         Ok(Self {
             sql,
             max_rows: Self::DEFAULT_MAX_ROWS,
+            offset: 0,
         })
     }
 
@@ -70,6 +72,13 @@ impl Query {
         Ok(self)
     }
 
+    /// Skips the first `offset` rows (server-side pagination).
+    #[must_use]
+    pub const fn with_offset(mut self, offset: usize) -> Self {
+        self.offset = offset;
+        self
+    }
+
     /// Returns the SQL text.
     #[must_use]
     pub fn sql(&self) -> &str {
@@ -80,6 +89,12 @@ impl Query {
     #[must_use]
     pub const fn max_rows(&self) -> usize {
         self.max_rows
+    }
+
+    /// Returns the number of rows skipped.
+    #[must_use]
+    pub const fn offset(&self) -> usize {
+        self.offset
     }
 }
 
@@ -315,6 +330,14 @@ mod tests {
 
         assert!(query.clone().with_max_rows(0).is_err());
         assert!(query.with_max_rows(Query::MAX_ROWS_LIMIT + 1).is_err());
+    }
+
+    #[test]
+    fn carries_a_row_offset() {
+        let query = Query::new("SELECT 1").unwrap();
+
+        assert_eq!(query.offset(), 0);
+        assert_eq!(query.with_offset(25).offset(), 25);
     }
 
     #[test]

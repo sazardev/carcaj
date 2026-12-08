@@ -102,10 +102,10 @@ export async function listVolumes(): Promise<Volume[]> {
 }
 
 /** Runs SQL and returns the raw Arrow IPC stream sent by the core. */
-export async function runQuery(sql: string, maxRows: number): Promise<ArrayBuffer> {
+export async function runQuery(sql: string, maxRows: number, offset = 0): Promise<ArrayBuffer> {
   if (isSeedMode()) return seedQueryIpc()
 
-  return invoke<ArrayBuffer>("run_query", { sql, maxRows })
+  return invoke<ArrayBuffer>("run_query", { sql, maxRows, offset })
 }
 
 /** Interrupts the query currently running, when the engine supports it. */

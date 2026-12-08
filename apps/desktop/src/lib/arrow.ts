@@ -15,7 +15,7 @@ export type QueryTable = {
 }
 
 /** Extra rows decoded but not rendered, to keep React fast. */
-const MAX_RENDER_ROWS = 1000
+export const MAX_RENDER_ROWS = 1000
 
 /**
  * Decodes the Arrow IPC stream produced by the core.
@@ -55,6 +55,16 @@ function readMetadata(metadata: unknown, key: string): string | undefined {
   }
 
   return undefined
+}
+
+/** Appends one page to a result, keeping the render cap and the latest totals. */
+export function mergeQueryTables(first: QueryTable, next: QueryTable): QueryTable {
+  return {
+    columns: next.columns.length > 0 ? next.columns : first.columns,
+    rows: [...first.rows, ...next.rows].slice(0, MAX_RENDER_ROWS),
+    totalRows: next.totalRows,
+    truncated: next.truncated,
+  }
 }
 
 function formatCell(value: unknown): string {

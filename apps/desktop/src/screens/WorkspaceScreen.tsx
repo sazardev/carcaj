@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import { QueryWorkspace } from "../components/QueryWorkspace"
 import { SourceSidebar } from "../components/SourceSidebar"
 import { TopBar } from "../components/TopBar"
-import { decodeQuery } from "../lib/arrow"
+import { decodeQuery, MAX_RENDER_ROWS, mergeQueryTables } from "../lib/arrow"
 import {
   addSource,
   cancelQuery,
@@ -213,6 +213,30 @@ export function WorkspaceScreen() {
     })
   }
 
+  const handleLoadMore = async () => {
+    const tab = activeTab
+    if (tab?.result === null || tab?.result === undefined) return
+    setBusy(true)
+    cancelRequested.current = false
+    try {
+      const buffer = await runQuery(tab.sql, tab.maxRows, tab.result.rows.length)
+      patchTab(tab.id, { result: mergeQueryTables(tab.result, decodeQuery(buffer)) })
+    } catch (reason) {
+      patchTab(tab.id, {
+        error: cancelRequested.current ? "Consulta cancelada" : errorMessage(reason),
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const canLoadMore =
+    !busy &&
+    activeTab?.result !== null &&
+    activeTab?.result !== undefined &&
+    activeTab.result.rows.length < MAX_RENDER_ROWS &&
+    activeTab.result.rows.length < activeTab.result.totalRows
+
   const handleSaveWorkspace = () => {
     const workspace = createWorkspace({
       sql: activeTab?.sql ?? "",
@@ -283,6 +307,8 @@ export function WorkspaceScreen() {
           }}
           onRun={handleRun}
           onCancel={handleCancel}
+          onLoadMore={handleLoadMore}
+          canLoadMore={canLoadMore}
           onSaveWorkspace={handleSaveWorkspace}
           onOpenWorkspace={handleOpenWorkspace}
           tabs={summaries(tabs)}

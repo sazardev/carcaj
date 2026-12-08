@@ -103,7 +103,7 @@ impl QueryExecutor for DuckDbQueryExecutor {
         if let Some(sources) = &self.sources {
             federation::attach_sources(&connection, sources.as_ref(), query.sql())?;
         }
-        let mut statement = connection.prepare(query.sql()).map_err(map_duckdb)?;
+        let mut statement = connection.prepare(&page_sql(query)).map_err(map_duckdb)?;
         let arrow = statement.query_arrow([]).map_err(map_duckdb)?;
         let schema = arrow.get_schema();
         let limited = limit_batches(arrow, query.max_rows());
@@ -146,6 +146,29 @@ fn to_schemas(tables: Vec<federation::DescribedTable>) -> Vec<TableSchema> {
             )
         })
         .collect()
+}
+
+/// Wraps the query with a pushed-down `LIMIT`/`OFFSET` for pagination.
+///
+/// One extra row is fetched so truncation stays detectable. Statements that
+/// cannot live inside a subquery (`EXPLAIN`, `DESCRIBE`, ...) run untouched.
+fn page_sql(query: &Query) -> String {
+    let sql = query.sql().trim();
+    let sql = sql.trim_end_matches(';').trim_end();
+    let head = sql
+        .split_whitespace()
+        .next()
+        .unwrap_or_default()
+        .to_ascii_uppercase();
+    if matches!(head.as_str(), "EXPLAIN" | "DESCRIBE" | "DESC" | "SHOW" | "SUMMARIZE") {
+        return sql.to_owned();
+    }
+    let limit = query.max_rows().saturating_add(1);
+
+    format!(
+        "SELECT * FROM ({sql}) AS __carcaj_page LIMIT {limit} OFFSET {}",
+        query.offset()
+    )
 }
 
 fn hardened_config() -> Result<Config, DomainError> {
@@ -213,7 +236,7 @@ fn map_duckdb(error: duckdb::Error) -> DomainError {
 mod tests {
     use std::sync::Arc;
 
-    use arrow::array::{Int32Array, StringArray};
+    use arrow::array::{Int32Array, Int64Array, StringArray};
     use arrow::datatypes::{DataType, Field, Schema};
 
     use super::*;
@@ -279,6 +302,49 @@ mod tests {
         let error = executor().execute(&query).unwrap_err();
 
         assert!(matches!(error, DomainError::Query { .. }));
+    }
+
+    #[test]
+    fn pages_with_offset() {
+        let query = Query::new("SELECT i FROM range(10) AS t(i) ORDER BY i")
+            .unwrap()
+            .with_max_rows(3)
+            .unwrap()
+            .with_offset(5);
+
+        let result = executor().execute(&query).unwrap();
+
+        let batch = &result.batches()[0];
+        let values = batch
+            .column(0)
+            .as_any()
+            .downcast_ref::<Int64Array>()
+            .unwrap();
+        assert_eq!(values.values(), &[5, 6, 7]);
+        assert!(result.is_truncated());
+    }
+
+    #[test]
+    fn last_page_is_not_truncated() {
+        let query = Query::new("SELECT i FROM range(10) AS t(i) ORDER BY i")
+            .unwrap()
+            .with_max_rows(5)
+            .unwrap()
+            .with_offset(8);
+
+        let result = executor().execute(&query).unwrap();
+
+        assert_eq!(result.row_count(), 2);
+        assert!(!result.is_truncated());
+    }
+
+    #[test]
+    fn explains_a_query() {
+        let query = Query::new("EXPLAIN SELECT 1").unwrap();
+
+        let result = executor().execute(&query).unwrap();
+
+        assert!(result.row_count() > 0);
     }
 
     #[test]

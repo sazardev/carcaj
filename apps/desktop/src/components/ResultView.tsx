@@ -27,9 +27,11 @@ type ContextMenuRequest = {
 
 type Props = {
   readonly table: QueryTable
+  readonly canLoadMore: boolean
+  readonly onLoadMore: () => void
 }
 
-function ResultViewInner({ table }: Props) {
+function ResultViewInner({ table, canLoadMore, onLoadMore }: Props) {
   const [view, setView] = useState<View>("table")
   const [selection, setSelection] = useTableState<GridSelection | null>(table)
   const [profileColumn, setProfileColumn] = useTableState<number>(table)
@@ -120,6 +122,11 @@ function ResultViewInner({ table }: Props) {
           {table.rows.length < table.totalRows ? <span>mostrando {table.rows.length}</span> : null}
           {table.truncated ? <span className="warn">truncado por límite</span> : null}
         </div>
+        {canLoadMore ? (
+          <button type="button" className="button small" onClick={onLoadMore}>
+            Cargar más
+          </button>
+        ) : null}
       </div>
 
       {view === "table" ? (

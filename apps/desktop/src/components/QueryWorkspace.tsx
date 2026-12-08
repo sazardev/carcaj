@@ -30,6 +30,8 @@ type Props = {
   readonly onMaxRowsChange: (value: number) => void
   readonly onRun: (sql: string) => void
   readonly onCancel: () => void
+  readonly onLoadMore: () => void
+  readonly canLoadMore: boolean
   readonly onSaveWorkspace: () => void
   readonly onOpenWorkspace: (file: File) => void
   readonly tabs: readonly TabSummary[]
@@ -52,6 +54,8 @@ export function QueryWorkspace({
   onMaxRowsChange,
   onRun,
   onCancel,
+  onLoadMore,
+  canLoadMore,
   onSaveWorkspace,
   onOpenWorkspace,
   tabs,
@@ -176,7 +180,7 @@ export function QueryWorkspace({
             <p>Escribe SQL y pulsa Ejecutar. Los resultados viajan como Arrow IPC.</p>
           </div>
         ) : (
-          <ResultView table={result} />
+          <ResultView table={result} canLoadMore={canLoadMore} onLoadMore={onLoadMore} />
         )}
       </section>
     </main>
