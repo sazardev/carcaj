@@ -5,6 +5,8 @@
 //! (and eventually `carcaj-application`), never on `carcaj-core` or the UI.
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 
+#[cfg(feature = "ai")]
+pub mod ai_ollama;
 #[cfg(feature = "sqlite")]
 pub mod catalog_sqlite;
 #[cfg(feature = "duckdb")]

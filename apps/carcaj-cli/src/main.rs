@@ -12,6 +12,9 @@ use carcaj_core::arrow::util::pretty::print_batches;
 use carcaj_core::{Carcaj, Query, SourceId, SourceKind};
 use clap::{Parser, Subcommand, ValueEnum};
 
+mod mcp;
+mod mcp_tools;
+
 #[derive(Debug, Parser)]
 #[command(
     name = "carcaj",
@@ -46,6 +49,22 @@ enum Command {
         /// Máximo de filas devueltas.
         #[arg(long, value_name = "N")]
         max_rows: Option<usize>,
+        /// Filas a saltar antes de devolver resultados.
+        #[arg(long, value_name = "N", default_value_t = 0)]
+        offset: usize,
+    },
+    /// Sirve el core por MCP (JSON-RPC sobre stdio) para que un agente lo controle.
+    Mcp,
+    /// Pregunta a un modelo de IA local (Ollama).
+    Ask {
+        /// Pregunta o instrucción.
+        question: String,
+        /// Modelo de Ollama (por defecto `CARCAJ_MODEL` o qwen2.5:0.5b).
+        #[arg(long)]
+        model: Option<String>,
+        /// Genera SQL a partir de la pregunta y el catálogo.
+        #[arg(long)]
+        sql: bool,
     },
 }
 
@@ -127,8 +146,46 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
             sql,
             format,
             max_rows,
-        } => run_query(&core, &sql, format, max_rows),
+            offset,
+        } => run_query(&core, &sql, format, max_rows, offset),
+        Command::Mcp => mcp::serve(&core),
+        Command::Ask {
+            question,
+            model,
+            sql,
+        } => run_ask(&core, &question, model.as_deref(), sql),
     }
+}
+
+fn run_ask(
+    core: &Carcaj,
+    question: &str,
+    model: Option<&str>,
+    sql: bool,
+) -> Result<(), Box<dyn Error>> {
+    let ai = carcaj_core::local_ai(model)?;
+    let answer = if sql {
+        let context = core
+            .catalog()
+            .list()?
+            .iter()
+            .map(|source| {
+                format!(
+                    "- {} ({}) en {}",
+                    source.name(),
+                    source.kind().as_str(),
+                    source.location()
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        ai.suggest_sql(question, &context)?
+    } else {
+        ai.ask(question)?
+    };
+    println!("{answer}");
+
+    Ok(())
 }
 
 fn doctor(core: &Carcaj, db: &Path) -> Result<(), Box<dyn Error>> {
@@ -191,11 +248,13 @@ fn run_query(
     sql: &str,
     format: OutputFormat,
     max_rows: Option<usize>,
+    offset: usize,
 ) -> Result<(), Box<dyn Error>> {
     let mut query = Query::new(sql)?;
     if let Some(max_rows) = max_rows {
         query = query.with_max_rows(max_rows)?;
     }
+    query = query.with_offset(offset);
 
     let result = core.query().execute(&query)?;
 

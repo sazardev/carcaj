@@ -213,6 +213,7 @@ async fn run_query(
     core: State<'_, Carcaj>,
     sql: String,
     max_rows: Option<usize>,
+    offset: Option<usize>,
 ) -> Result<tauri::ipc::Response, String> {
     let core = core.inner().clone();
 
@@ -223,6 +224,9 @@ async fn run_query(
             query = query
                 .with_max_rows(max_rows)
                 .map_err(|error| error.to_string())?;
+        }
+        if let Some(offset) = offset {
+            query = query.with_offset(offset);
         }
 
         core.query()

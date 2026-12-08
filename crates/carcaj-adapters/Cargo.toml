@@ -12,7 +12,9 @@ arrow.workspace = true
 carcaj-application.workspace = true
 carcaj-domain.workspace = true
 duckdb = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }
 rusqlite = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
 sysinfo = { workspace = true, optional = true }
 
 [dev-dependencies]
@@ -26,6 +28,7 @@ duckdb = ["dep:duckdb"]
 media = ["dep:sysinfo"]
 tantivy = []
 sqlite = ["dep:rusqlite"]
+ai = ["dep:reqwest", "dep:serde_json"]
 
 [lints]
 workspace = true

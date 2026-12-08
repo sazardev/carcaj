@@ -18,6 +18,8 @@ carcaj-domain = { path = "crates/carcaj-domain" }
 
 arrow = { version = "56", features = ["ipc", "prettyprint"] }
 arrow-json = "56"
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json"] }
 clap = { version = "4", features = ["derive", "env"] }
 duckdb = { version = "=1.4.5", features = ["bundled", "json", "parquet"] }
 rusqlite = { version = "0.43", features = ["bundled"] }

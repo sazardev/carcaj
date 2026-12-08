@@ -24,6 +24,7 @@ duckdb = ["carcaj-adapters/duckdb"]
 media = ["carcaj-adapters/media"]
 tantivy = ["carcaj-adapters/tantivy"]
 sqlite = ["carcaj-adapters/sqlite"]
+ai = ["carcaj-adapters/ai"]
 # Production engines. `memory` is temporary: `open` uses the in-memory search
 # index until the Tantivy adapter lands.
 full = ["memory", "duckdb", "media", "tantivy", "sqlite"]

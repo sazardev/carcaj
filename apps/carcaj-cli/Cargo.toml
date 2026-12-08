@@ -13,8 +13,12 @@ path = "src/main.rs"
 
 [dependencies]
 arrow-json.workspace = true
-carcaj-core = { workspace = true, features = ["sqlite", "duckdb"] }
+carcaj-core = { workspace = true, features = ["sqlite", "duckdb", "ai"] }
 clap.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
 
 [lints]
 workspace = true

@@ -18,8 +18,8 @@ use carcaj_adapters::memory::{
 
 pub use arrow;
 pub use carcaj_application::{
-    CatalogService, ColumnSchema, MediaService, Query, QueryExecutor, QueryResult, QueryService,
-    SearchService, TableSchema,
+    AiService, CatalogService, ColumnSchema, LanguageModel, MediaService, Query, QueryExecutor,
+    QueryResult, QueryService, SearchService, TableSchema,
 };
 pub use carcaj_domain::{
     DataSource, DomainError, SearchHit, SearchIndex, SearchQuery, SourceId, SourceKind,
@@ -163,4 +163,21 @@ impl Carcaj {
     pub fn media(&self) -> Option<&MediaService> {
         self.media.as_ref()
     }
+}
+
+/// Builds the local AI service backed by Ollama.
+///
+/// The endpoint and model come from `CARCAJ_OLLAMA_URL` and `CARCAJ_MODEL`
+/// (or the `model` argument), defaulting to localhost and `qwen2.5:0.5b`.
+///
+/// # Errors
+///
+/// Returns [`DomainError`] when the HTTP client cannot be built.
+#[cfg(feature = "ai")]
+pub fn local_ai(model: Option<&str>) -> Result<AiService, DomainError> {
+    use carcaj_adapters::ai_ollama::OllamaLanguageModel;
+
+    Ok(AiService::new(Arc::new(OllamaLanguageModel::from_env(
+        model,
+    )?)))
 }

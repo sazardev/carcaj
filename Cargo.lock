@@ -400,7 +400,9 @@ dependencies = [
  "carcaj-application",
  "carcaj-domain",
  "duckdb",
+ "reqwest",
  "rusqlite",
+ "serde_json",
  "sysinfo",
  "tempfile",
 ]
@@ -420,6 +422,8 @@ dependencies = [
  "arrow-json",
  "carcaj-core",
  "clap",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]
