@@ -1,6 +1,7 @@
 import { useState } from "react"
 
 import type { FavoriteQuery, QueryHistoryEntry } from "../lib/query-history"
+import { useTranslation } from "../lib/use-translation"
 
 type Tab = "history" | "favorites"
 
@@ -28,6 +29,7 @@ export function QueryHistoryPanel({
   onRemoveFavorite,
   onClearHistory,
 }: Props) {
+  const { t } = useTranslation()
   const [tab, setTab] = useState<Tab | null>(null)
   const toggleTab = (next: Tab) => {
     setTab(tab === next ? null : next)
@@ -46,7 +48,7 @@ export function QueryHistoryPanel({
             toggleTab("history")
           }}
         >
-          Historial · {history.length}
+          {t("history.title")} · {history.length}
         </button>
         <button
           type="button"
@@ -56,7 +58,7 @@ export function QueryHistoryPanel({
             toggleTab("favorites")
           }}
         >
-          Favoritas · {favorites.length}
+          {t("history.favorites")} · {favorites.length}
         </button>
         {tab === "history" && history.length > 0 ? (
           <button
@@ -66,7 +68,7 @@ export function QueryHistoryPanel({
               onClearHistory()
             }}
           >
-            Limpiar
+            {t("history.clear")}
           </button>
         ) : null}
       </div>
@@ -74,14 +76,12 @@ export function QueryHistoryPanel({
       {tab !== null ? (
         entries.length === 0 ? (
           <p className="query-history-empty">
-            {tab === "history"
-              ? "Todavía no has ejecutado consultas."
-              : "Guarda una consulta con la estrella."}
+            {tab === "history" ? t("history.empty") : t("history.favoritesEmpty")}
           </p>
         ) : (
           <ul
             className="query-history-list"
-            aria-label={tab === "history" ? "Historial" : "Favoritas"}
+            aria-label={tab === "history" ? t("history.title") : t("history.favorites")}
           >
             {entries.map((entry) => (
               <li key={entry.sql}>
@@ -100,8 +100,8 @@ export function QueryHistoryPanel({
                   <button
                     type="button"
                     className="icon-button"
-                    aria-label="Guardar como favorita"
-                    title="Guardar como favorita"
+                    aria-label={t("history.saveFavorite")}
+                    title={t("history.saveFavorite")}
                     onClick={() => {
                       onToggleFavorite(entry.sql)
                     }}
@@ -112,8 +112,8 @@ export function QueryHistoryPanel({
                   <button
                     type="button"
                     className="icon-button"
-                    aria-label="Quitar favorita"
-                    title="Quitar favorita"
+                    aria-label={t("history.removeFavorite")}
+                    title={t("history.removeFavorite")}
                     onClick={() => {
                       onRemoveFavorite(entry.sql)
                     }}

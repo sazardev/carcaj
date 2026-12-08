@@ -1,5 +1,6 @@
 import { EXPORT_FORMATS, type ExportFormat } from "../../lib/export"
 import { type GridSelection, selectionSize } from "../../lib/grid-selection"
+import { useTranslation } from "../../lib/use-translation"
 
 type Props = {
   readonly selection: GridSelection | null
@@ -23,6 +24,7 @@ export function ResultActions({
   onSelectAll,
   onClear,
 }: Props) {
+  const { t } = useTranslation()
   const size = selection === null ? { rows: 0, cols: 0 } : selectionSize(selection)
   const copyable = EXPORT_FORMATS.find((entry) => entry.value === format)?.copyable ?? false
 
@@ -30,11 +32,11 @@ export function ResultActions({
     <div className="result-actions">
       <span className="selection-summary">
         {selection === null
-          ? "Sin selección · se copia todo"
-          : `${size.rows} × ${size.cols} celdas`}
+          ? t("result.noSelection")
+          : t("result.selection", { rows: size.rows, cols: size.cols })}
       </span>
       <label className="export-field">
-        <span>Formato</span>
+        <span>{t("result.format")}</span>
         <select
           value={format}
           onChange={(event) => {
@@ -57,7 +59,7 @@ export function ResultActions({
         }}
         disabled={!copyable}
       >
-        Copiar
+        {t("result.copy")}
       </button>
       <button
         type="button"
@@ -66,13 +68,13 @@ export function ResultActions({
           onDownload(selection, format)
         }}
       >
-        Descargar
+        {t("result.download")}
       </button>
       <button type="button" className="button ghost small" onClick={onSelectAll}>
-        Todo
+        {t("result.all")}
       </button>
       <button type="button" className="button ghost small" onClick={onClear}>
-        Limpiar
+        {t("result.clearSelection")}
       </button>
       {notice !== null ? (
         <span className="notice" role="status">

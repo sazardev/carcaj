@@ -5,6 +5,7 @@ import type { Source, Volume } from "../lib/core"
 import { effectiveSql, runsSelection } from "../lib/sql-selection"
 import type { TabSummary } from "../lib/tabs"
 import { useQueryHistory } from "../lib/use-query-history"
+import { useTranslation } from "../lib/use-translation"
 import { SqlEditor } from "./editor/SqlEditor"
 import { QueryHistoryPanel } from "./QueryHistoryPanel"
 import { QueryTabs } from "./QueryTabs"
@@ -69,6 +70,7 @@ export function QueryWorkspace({
   onCloseTab,
 }: Props) {
   const history = useQueryHistory()
+  const { t } = useTranslation()
   const [selection, setSelection] = useState<string | null>(null)
   const runnable = queryText.trim() !== "" && !busy && !disabled
   const run = () => {
@@ -90,10 +92,10 @@ export function QueryWorkspace({
           />
           <div className="panel-actions">
             <button type="button" className="chip-button" onClick={onSaveWorkspace}>
-              Guardar workspace
+              {t("query.saveWorkspace")}
             </button>
             <label className="chip-button">
-              Abrir workspace
+              {t("query.openWorkspace")}
               <input
                 type="file"
                 accept=".carcaj,application/json"
@@ -121,7 +123,7 @@ export function QueryWorkspace({
 
         <div className="editor-actions">
           <label className="inline-field">
-            <span>Máx. filas</span>
+            <span>{t("query.maxRows")}</span>
             <select
               value={maxRows}
               onChange={(event) => onMaxRowsChange(Number(event.target.value))}
@@ -134,7 +136,7 @@ export function QueryWorkspace({
             </select>
           </label>
           <button type="button" className="button primary" onClick={run} disabled={!runnable}>
-            {busy ? "Ejecutando…" : "Ejecutar"}
+            {busy ? t("query.running") : t("query.run")}
           </button>
           <button
             type="button"
@@ -142,16 +144,16 @@ export function QueryWorkspace({
             onClick={onExplain}
             disabled={!runnable || !canExplain}
           >
-            Plan
+            {t("query.plan")}
           </button>
           {busy ? (
             <button type="button" className="button ghost" onClick={onCancel}>
-              Cancelar
+              {t("query.cancel")}
             </button>
           ) : null}
           {runsSelection(selection) ? (
             <span className="notice" role="status">
-              Se ejecutará la selección
+              {t("query.runSelection")}
             </span>
           ) : null}
         </div>
@@ -188,8 +190,8 @@ export function QueryWorkspace({
       <section className="result-panel">
         {result === null ? (
           <div className="empty-state">
-            <p>Sin resultados todavía.</p>
-            <p>Escribe SQL y pulsa Ejecutar. Los resultados viajan como Arrow IPC.</p>
+            <p>{t("query.empty")}</p>
+            <p>{t("query.emptyHint")}</p>
           </div>
         ) : (
           <ResultView table={result} canLoadMore={canLoadMore} onLoadMore={onLoadMore} />

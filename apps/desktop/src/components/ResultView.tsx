@@ -6,6 +6,7 @@ import { selectAll } from "../lib/grid-selection"
 import { buildResultMenu } from "../lib/result-menu"
 import { useResultExport } from "../lib/use-result-export"
 import { useTableState } from "../lib/use-table-state"
+import { useTranslation } from "../lib/use-translation"
 import { ColumnProfilePanel } from "./ColumnProfilePanel"
 import { ContextMenu } from "./ContextMenu"
 import { ResultTable } from "./ResultTable"
@@ -32,6 +33,7 @@ type Props = {
 }
 
 function ResultViewInner({ table, canLoadMore, onLoadMore }: Props) {
+  const { t } = useTranslation()
   const [view, setView] = useState<View>("table")
   const [selection, setSelection] = useTableState<GridSelection | null>(table)
   const [profileColumn, setProfileColumn] = useTableState<number>(table)
@@ -90,14 +92,14 @@ function ResultViewInner({ table, canLoadMore, onLoadMore }: Props) {
     <div className="result">
       <div className="result-toolbar">
         <fieldset className="view-switch">
-          <legend className="sr-only">Vista del resultado</legend>
+          <legend className="sr-only">{t("result.view")}</legend>
           <button
             type="button"
             className={view === "table" ? "view-button active" : "view-button"}
             aria-pressed={view === "table"}
             onClick={() => setView("table")}
           >
-            Tabla
+            {t("result.table")}
           </button>
           <button
             type="button"
@@ -105,7 +107,7 @@ function ResultViewInner({ table, canLoadMore, onLoadMore }: Props) {
             aria-pressed={view === "chart"}
             onClick={() => setView("chart")}
           >
-            Gráfico
+            {t("result.chart")}
           </button>
           <button
             type="button"
@@ -113,18 +115,20 @@ function ResultViewInner({ table, canLoadMore, onLoadMore }: Props) {
             aria-pressed={view === "stats"}
             onClick={() => setView("stats")}
           >
-            Estadística
+            {t("result.stats")}
           </button>
         </fieldset>
         <div className="result-meta" aria-live="polite">
-          <span>{table.totalRows} filas</span>
-          <span>{table.columns.length} columnas</span>
-          {table.rows.length < table.totalRows ? <span>mostrando {table.rows.length}</span> : null}
-          {table.truncated ? <span className="warn">truncado por límite</span> : null}
+          <span>{t("result.rows", { count: table.totalRows })}</span>
+          <span>{t("result.columns", { count: table.columns.length })}</span>
+          {table.rows.length < table.totalRows ? (
+            <span>{t("result.showing", { count: table.rows.length })}</span>
+          ) : null}
+          {table.truncated ? <span className="warn">{t("result.truncated")}</span> : null}
         </div>
         {canLoadMore ? (
           <button type="button" className="button small" onClick={onLoadMore}>
-            Cargar más
+            {t("result.loadMore")}
           </button>
         ) : null}
       </div>
