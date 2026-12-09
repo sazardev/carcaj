@@ -4,6 +4,22 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
+### Added
+
+- 50 tipos de gráfico 2D/3D: apiladas, WebGL, polar, árbol, red, cascada,
+  lollipop, calendario visual y más variantes.
+- Interfaz multilingüe (español e inglés) con selector en Ajustes.
+- Restauración de la última sesión: pestañas, SQL y límite de filas.
+- Instaladores de un comando para Linux y Windows que resuelven las
+  dependencias del sistema.
+
+### Changed
+
+- Contrato IPC vigilado por `check-ipc-contract.py` (DTOs y metadatos Arrow).
+- Perfilado de columnas en una pasada y río temático sin claves intermedias.
+
 ## [0.3.0] - 2026-12-07
 
 ### Added
