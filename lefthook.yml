@@ -19,6 +19,9 @@ pre-commit:
       run: pnpm --dir apps/desktop exec biome check .
     architecture:
       run: ./scripts/check-architecture.sh
+    ipc-contract:
+      glob: "{apps/desktop/src-tauri/**,apps/desktop/src/lib/core.ts}"
+      run: ./scripts/check-ipc-contract.py
     file-size:
       run: ./scripts/check-file-size.sh
     secrets:
