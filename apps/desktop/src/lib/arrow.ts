@@ -17,6 +17,13 @@ export type QueryTable = {
 /** Extra rows decoded but not rendered, to keep React fast. */
 export const MAX_RENDER_ROWS = 1000
 
+/** Metadata keys of the Arrow IPC contract with the core. */
+export const IPC_METADATA = {
+  contractVersion: "carcaj.contract_version",
+  rowCount: "carcaj.row_count",
+  truncated: "carcaj.truncated",
+} as const
+
 /**
  * Decodes the Arrow IPC stream produced by the core.
  *
@@ -39,7 +46,7 @@ export function decodeQuery(input: ArrayBuffer | Uint8Array): QueryTable {
     columns: fields.map((field) => ({ name: field.name, type: String(field.type) })),
     rows,
     totalRows: table.numRows,
-    truncated: readMetadata(table.schema.metadata, "carcaj.truncated") === "true",
+    truncated: readMetadata(table.schema.metadata, IPC_METADATA.truncated) === "true",
     ipc: bytes,
   }
 }

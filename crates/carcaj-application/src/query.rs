@@ -98,6 +98,14 @@ impl Query {
     }
 }
 
+/// Schema metadata keys of the Arrow IPC contract with the UI.
+pub const METADATA_CONTRACT_VERSION: &str = "carcaj.contract_version";
+pub const METADATA_ROW_COUNT: &str = "carcaj.row_count";
+pub const METADATA_TRUNCATED: &str = "carcaj.truncated";
+
+/// Current version of the Arrow IPC contract.
+pub const CONTRACT_VERSION: &str = "1";
+
 /// Columnar result of a query.
 ///
 /// The schema is kept separately so an empty result can still be encoded as
@@ -152,9 +160,9 @@ impl QueryResult {
     pub fn to_ipc(&self) -> Result<Vec<u8>, DomainError> {
         let mut buffer = Vec::new();
         let mut metadata = self.schema.metadata().clone();
-        metadata.insert("carcaj.contract_version".to_owned(), "1".to_owned());
-        metadata.insert("carcaj.row_count".to_owned(), self.row_count().to_string());
-        metadata.insert("carcaj.truncated".to_owned(), self.truncated.to_string());
+        metadata.insert(METADATA_CONTRACT_VERSION.to_owned(), CONTRACT_VERSION.to_owned());
+        metadata.insert(METADATA_ROW_COUNT.to_owned(), self.row_count().to_string());
+        metadata.insert(METADATA_TRUNCATED.to_owned(), self.truncated.to_string());
         let schema = self.schema.as_ref().clone().with_metadata(metadata);
         {
             let mut writer = StreamWriter::try_new(&mut buffer, &schema)

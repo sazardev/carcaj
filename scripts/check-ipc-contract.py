@@ -12,6 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RUST = ROOT / "apps/desktop/src-tauri/src/lib.rs"
 TS = ROOT / "apps/desktop/src/lib/core.ts"
+ARROW_RS = ROOT / "crates/carcaj-application/src/query.rs"
+ARROW_TS = ROOT / "apps/desktop/src/lib/arrow.ts"
 
 # Rust struct -> TypeScript type.
 PAIRS = {
@@ -51,6 +53,21 @@ def ts_fields(text: str) -> dict[str, list[str]]:
     return fields
 
 
+def arrow_metadata() -> tuple[list[str], list[str]]:
+    rust = sorted(
+        re.findall(
+            r'pub const METADATA_\w+: &str = "([^"]+)";',
+            ARROW_RS.read_text(),
+        )
+    )
+    text = ARROW_TS.read_text()
+    block = text[text.index("export const IPC_METADATA"):]
+    block = block[: block.index("} as const")]
+    typescript = sorted(re.findall(r': "([^"]+)"', block))
+
+    return rust, typescript
+
+
 def main() -> int:
     rust = rust_fields(RUST.read_text())
     ts = ts_fields(TS.read_text())
@@ -73,9 +90,17 @@ def main() -> int:
             )
             failed = True
 
+    rust_meta, ts_meta = arrow_metadata()
+    if rust_meta != ts_meta:
+        print(
+            f"error: metadatos Arrow difieren (Rust: {rust_meta}, TS: {ts_meta})",
+            file=sys.stderr,
+        )
+        failed = True
+
     if failed:
         return 1
-    print(f"ipc-contract: ok ({len(PAIRS)} DTOs coinciden)")
+    print(f"ipc-contract: ok ({len(PAIRS)} DTOs y {len(rust_meta)} metadatos coinciden)")
 
     return 0
 

@@ -70,7 +70,8 @@ La UI solo habla con `src-tauri` por comandos Tauri: DTOs serializados y bytes
 Arrow IPC. Esa frontera no está generada, así que se vigila con
 `scripts/check-ipc-contract.py`, que compara campo a campo los DTOs de Rust con
 los tipos de `apps/desktop/src/lib/core.ts` (respetando `rename_all =
-"camelCase"`). Se ejecuta en el hook de pre-commit. Siguiente paso cuando haya
+"camelCase"`) y las claves de metadatos del Arrow IPC declaradas en
+`carcaj-application` y `lib/arrow.ts`. Se ejecuta en el hook de pre-commit. Siguiente paso cuando haya
 build de Tauri: generar los tipos con `ts-rs` en lugar de mantenerlos a mano.
 
 ## 4. Puertos y adaptadores
