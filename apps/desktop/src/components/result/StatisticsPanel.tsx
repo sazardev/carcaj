@@ -5,6 +5,7 @@ import type { QueryTable } from "../../lib/arrow"
 import { formatNumber } from "../../lib/chart-data"
 import { copyText } from "../../lib/export"
 import { type ColumnStatistics, summarizeColumns } from "../../lib/statistics"
+import { useTranslation } from "../../lib/use-translation"
 
 type Props = {
   readonly table: QueryTable
@@ -40,19 +41,20 @@ function toCsv(summaries: readonly ColumnStatistics[]): string {
 
 /** Descriptive statistics for every column of the current result. */
 export function StatisticsPanel({ table }: Props) {
+  const { t } = useTranslation()
   const summaries = useMemo(() => summarizeColumns(table), [table])
   const [notice, setNotice] = useState<string | null>(null)
 
   const copy = async () => {
     const copied = await copyText(toCsv(summaries))
-    setNotice(copied ? "CSV copiado" : "No se pudo copiar")
+    setNotice(copied ? t("stats.copied") : t("stats.copyFailed"))
   }
 
   return (
     <div className="statistics">
       <div className="statistics-actions">
         <span className="mono">
-          {summaries.length} columnas · {table.rows.length} filas
+          {t("stats.summary", { columns: summaries.length, rows: table.rows.length })}
         </span>
         <button
           type="button"
@@ -61,7 +63,7 @@ export function StatisticsPanel({ table }: Props) {
             void copy()
           }}
         >
-          Copiar CSV
+          {t("stats.copyCsv")}
         </button>
         {notice !== null ? (
           <span className="notice" role="status">
@@ -71,27 +73,29 @@ export function StatisticsPanel({ table }: Props) {
       </div>
 
       {summaries.length === 0 ? (
-        <p className="empty">La consulta no devolvió columnas.</p>
+        <p className="empty">{t("stats.empty")}</p>
       ) : (
         <div className="table-scroll">
           <table>
             <thead>
               <tr>
-                {[
-                  "columna",
-                  "tipo",
-                  "n",
-                  "nulos",
-                  "distintos",
-                  "mín",
-                  "p25",
-                  "mediana",
-                  "media",
-                  "p75",
-                  "máx",
-                  "desv",
-                ].map((label) => (
-                  <th key={label}>{label}</th>
+                {(
+                  [
+                    "stats.header.column",
+                    "stats.header.type",
+                    "stats.header.n",
+                    "stats.header.nulls",
+                    "stats.header.distinct",
+                    "stats.header.min",
+                    "stats.header.p25",
+                    "stats.header.median",
+                    "stats.header.mean",
+                    "stats.header.p75",
+                    "stats.header.max",
+                    "stats.header.stddev",
+                  ] as const
+                ).map((key) => (
+                  <th key={key}>{t(key)}</th>
                 ))}
               </tr>
             </thead>

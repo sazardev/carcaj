@@ -3,6 +3,7 @@ import { useMemo } from "react"
 import type { QueryTable } from "../lib/arrow"
 import { formatNumber } from "../lib/chart-data"
 import { profileColumn } from "../lib/chart-profile"
+import { useTranslation } from "../lib/use-translation"
 
 type Props = {
   readonly table: QueryTable
@@ -11,51 +12,57 @@ type Props = {
 }
 
 export function ColumnProfilePanel({ table, columnIndex, onClose }: Props) {
+  const { t } = useTranslation()
   const profile = useMemo(() => profileColumn(table, columnIndex), [table, columnIndex])
   const topMax = Math.max(1, ...profile.top.map((item) => item.count))
   const binMax = Math.max(1, ...profile.histogram.map((bin) => bin.count))
 
   return (
-    <aside className="column-profile" aria-label={`Perfil de ${profile.name}`}>
+    <aside className="column-profile" aria-label={t("profile.title", { name: profile.name })}>
       <header className="profile-head">
         <div>
           <span className="profile-name">{profile.name}</span>
           <span className="profile-type">{profile.type}</span>
         </div>
-        <button type="button" className="icon-button" onClick={onClose} aria-label="Cerrar perfil">
+        <button
+          type="button"
+          className="icon-button"
+          onClick={onClose}
+          aria-label={t("profile.close")}
+        >
           ×
         </button>
       </header>
 
       <dl className="profile-stats">
         <div>
-          <dt>Filas</dt>
+          <dt>{t("profile.rows")}</dt>
           <dd>{profile.total}</dd>
         </div>
         <div>
-          <dt>Presentes</dt>
+          <dt>{t("profile.present")}</dt>
           <dd>{profile.present}</dd>
         </div>
         <div>
-          <dt>Nulos</dt>
+          <dt>{t("profile.nulls")}</dt>
           <dd>{profile.missing}</dd>
         </div>
         <div>
-          <dt>Distintos</dt>
+          <dt>{t("profile.distinct")}</dt>
           <dd>{profile.distinct}</dd>
         </div>
         {profile.kind === "numeric" ? (
           <>
             <div>
-              <dt>Mín</dt>
+              <dt>{t("profile.min")}</dt>
               <dd>{profile.min === null ? "∅" : formatNumber(profile.min)}</dd>
             </div>
             <div>
-              <dt>Máx</dt>
+              <dt>{t("profile.max")}</dt>
               <dd>{profile.max === null ? "∅" : formatNumber(profile.max)}</dd>
             </div>
             <div>
-              <dt>Media</dt>
+              <dt>{t("profile.mean")}</dt>
               <dd>{profile.mean === null ? "∅" : formatNumber(profile.mean)}</dd>
             </div>
           </>
@@ -64,7 +71,7 @@ export function ColumnProfilePanel({ table, columnIndex, onClose }: Props) {
 
       {profile.top.length > 0 ? (
         <div className="profile-block">
-          <h4>Más frecuentes</h4>
+          <h4>{t("profile.top")}</h4>
           <ul className="profile-values">
             {profile.top.map((item) => (
               <li key={item.value}>
@@ -84,11 +91,14 @@ export function ColumnProfilePanel({ table, columnIndex, onClose }: Props) {
 
       {profile.histogram.length > 0 ? (
         <div className="profile-block">
-          <h4>Distribución</h4>
+          <h4>{t("profile.distribution")}</h4>
           <div
             className="mini-histogram"
             role="img"
-            aria-label={`Distribución de ${profile.name}: ${profile.histogram.length} intervalos`}
+            aria-label={t("profile.distributionLabel", {
+              name: profile.name,
+              bins: profile.histogram.length,
+            })}
           >
             {profile.histogram.map((bin) => (
               <span
