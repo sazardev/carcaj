@@ -20,7 +20,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 - Salida JSON y JSONL en la CLI para automatizar y consumir resultados.
 - Snippets SQL en el editor (`select_from`, `cte`, `join`, `window`, …).
 - Multi-pestaña de consultas: cada pestaña conserva su SQL, límite, resultado y
-  error.
+  error, y la sesión se restaura al volver a abrir la app.
 - Servidor MCP (`carcaj mcp`): herramientas para listar/registrar fuentes,
   describir esquemas, ejecutar SQL y consultar la IA local por stdio.
 - IA local opcional con Ollama (`carcaj ask`, `carcaj ask --sql`), sin enviar

@@ -21,6 +21,7 @@ import {
 } from "../lib/core"
 import { errorMessage } from "../lib/errors"
 import { downloadText } from "../lib/export"
+import { loadSession, saveSession } from "../lib/recent-session"
 import { SEED_SQL, seedQueryTable } from "../lib/seed"
 import {
   closeTab,
@@ -45,12 +46,14 @@ export function WorkspaceScreen() {
   const [volumes, setVolumes] = useState<readonly Volume[]>([])
   const [search, setSearch] = useState("")
   const [hits, setHits] = useState<readonly SearchHit[] | null>(null)
+  const [restored] = useState(loadSession)
   const [tabs, setTabs] = useState<QueryTab[]>(() => {
+    if (restored !== null) return restored.tabs
     const first = newTab(1, seeded ? SEED_SQL : DEFAULT_SQL, DEFAULT_MAX_ROWS)
 
     return [seeded ? { ...first, result: seedQueryTable() } : first]
   })
-  const [activeId, setActiveId] = useState(1)
+  const [activeId, setActiveId] = useState(() => restored?.activeId ?? 1)
   const [error, setError] = useState<string | null>(null)
   const [searchError, setSearchError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -123,6 +126,16 @@ export function WorkspaceScreen() {
       window.clearTimeout(timer)
     }
   }, [search])
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      saveSession(tabs, activeId)
+    }, 400)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [tabs, activeId])
 
   const refreshSources = async () => {
     setSources(await listSources())

@@ -80,7 +80,7 @@ Trabajo:
 - [ ] Onboarding de 10 segundos: arrastrar un archivo y ver esquema, perfil,
       gráfico y export.
 - [x] Multi-pestaña de consultas.
-- [ ] Sesiones recientes.
+- [x] Sesiones recientes (pestañas y SQL restaurados al abrir).
 
 ## Fase 4 · Diferenciación y prueba
 
