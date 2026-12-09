@@ -114,12 +114,29 @@ CI multiplataforma ──► empaquetado y release
 
 1. **M1 · Cerrar medios**: build del corte actual, picker, watchers y desconexión segura.
 2. **M2 · Secretos**: puerto + keyring + migración v2 + DTO `has_secret`.
-3. **M3 · Extensiones**: parquet/json estáticos, manifest y httpfs empaquetado.
-4. **M4 · Primera base de datos**: SQLite local de punta a punta con Arrow.
+3. **M3 · Extensiones**: `parquet`/`json` estáticos (hecho); manifest y httpfs empaquetado pendientes.
+4. **M4 · Primera base de datos**: SQLite local de punta a punta con Arrow (hecho con
+   `rusqlite` + appender en `federation_sqlite`, sin `ATTACH`).
 5. **M5 · Postgres/MySQL**: perfil, TLS, formulario y test de conexión.
 6. **M6 · SSH/SFTP** y túneles.
 7. **M7 · SMB/Windows Server y SQL Server**.
 8. **M8 · Release multiplataforma** con instaladores firmados.
+
+## 12. Estado de la federación (implementado)
+
+```text
+fuente local (CSV/JSON/Parquet/TXT) ──► vista SQL con el nombre de la fuente
+fuente SQLite (.db/.sqlite) ──────────► esquema "fuente" con una tabla por tabla
+consulta ────────────────────────────► DuckDB ──► Arrow IPC ──► UI/CLI/MCP
+```
+
+- El adaptador DuckDB expone las fuentes antes de cada consulta
+  (`crates/carcaj-adapters/src/federation.rs`).
+- SQLite se copia con appender, en solo lectura, con carga perezosa y tope de
+  1M filas por tabla (`federation_sqlite.rs`).
+- Las ubicaciones remotas se omiten hasta que existan sus conectores; una
+  fuente rota no rompe las demás consultas.
+- La CLI y el servidor MCP consumen el mismo core (`carcaj mcp`).
 
 ## 12. Riesgos transversales
 
