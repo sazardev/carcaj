@@ -17,6 +17,15 @@ if ($env:CARCAJ_DRY_RUN -eq "1") {
 $file = Join-Path $env:TEMP $asset.name
 Write-Host "Downloading $($asset.name)..."
 Invoke-WebRequest $asset.browser_download_url -OutFile $file
+
+# Tauri needs the WebView2 runtime; the installer bundles a bootstrapper, but
+# install it first when it is missing and winget is available.
+$webview = Get-ItemProperty "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" -ErrorAction SilentlyContinue
+if (-not $webview -and (Get-Command winget -ErrorAction SilentlyContinue)) {
+    Write-Host "Installing the WebView2 runtime..."
+    winget install --id Microsoft.EdgeWebView2Runtime -e --silent --accept-package-agreements --accept-source-agreements
+}
+
 Write-Host "Installing (the installer may ask for permission)..."
 Start-Process -FilePath $file -Wait
 Write-Host "Carcaj installed."
