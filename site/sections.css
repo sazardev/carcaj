@@ -233,3 +233,22 @@
   gap: 14px;
   margin-top: 14px;
 }
+
+.install-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.install-grid h3 {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+}
+
+.install-grid pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 8px;
+}
