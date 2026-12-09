@@ -199,6 +199,17 @@ export const ES = {
   "chart.type.stackedArea": "Área apilada",
   "chart.type.scatterGL": "Dispersión WebGL",
   "chart.type.ringGauge": "Gauge anular",
+  "chart.type.sparkline": "Sparkline",
+  "chart.type.bubble": "Burbujas",
+  "chart.type.semiDonut": "Semi dona",
+  "chart.type.stacked100Bar": "Barras 100 %",
+  "chart.type.stackedHorizontal": "Apiladas horizontales",
+  "chart.type.radarFilled": "Radar relleno",
+  "chart.type.polarArea": "Polar de área",
+  "chart.type.smoothArea": "Área suave",
+  "chart.type.histogramLine": "Histograma de línea",
+  "chart.type.horizontalHistogram": "Histograma horizontal",
+  "chart.type.polarHistogram": "Histograma polar",
 } as const
 
 export type MessageKey = keyof typeof ES

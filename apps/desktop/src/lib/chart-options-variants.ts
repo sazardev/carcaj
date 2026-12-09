@@ -2,8 +2,7 @@
 
 import type { EChartsOption } from "echarts"
 
-import type { GaugeData } from "./chart-advanced-data"
-import { type CategorySeries, formatNumber, type ScatterSeries } from "./chart-data"
+import type { CategorySeries, ScatterSeries } from "./chart-data"
 import {
   baseOption,
   type ChartTheme,
@@ -179,75 +178,161 @@ export function buildPolarScatterOption(series: ScatterSeries, theme: ChartTheme
 }
 
 /** Bars with a dot on top. */
-export function buildLollipopOption(series: CategorySeries, theme: ChartTheme): EChartsOption {
-  return {
-    ...baseOption(theme),
-    tooltip: tooltip(theme, "axis"),
-    grid: GRID,
-    xAxis: categoryAxis(theme, series.labels),
-    yAxis: valueAxis(theme),
-    series: [
-      {
-        type: "bar",
-        data: [...series.values],
-        barWidth: 2,
-        itemStyle: { color: theme.grid },
-        silent: true,
-      },
-      {
-        type: "scatter",
-        data: series.values.map((value, index) => [index, value]),
-        symbolSize: 8,
-        itemStyle: { color: theme.accent },
-      },
-    ],
-  }
+export type LabeledValues = {
+  readonly labels: readonly string[]
+  readonly values: readonly number[]
 }
 
-/** Running total as stacked bars: a transparent base plus the signed delta. */
-export function buildWaterfallOption(series: CategorySeries, theme: ChartTheme): EChartsOption {
-  const base: number[] = []
-  const delta: number[] = []
-  let running = 0
+/** Cheap visual variants that reuse a labeled series. */
+export function buildBasicVariantOption(
+  series: LabeledValues,
+  theme: ChartTheme,
+  variant:
+    | "sparkline"
+    | "semiDonut"
+    | "polarArea"
+    | "smoothArea"
+    | "histogramLine"
+    | "horizontalHistogram"
+    | "polarHistogram",
+): EChartsOption {
+  const data = [...series.values]
+  const labels = [...series.labels]
 
-  for (const value of series.values) {
-    base.push(value < 0 ? running + value : running)
-    delta.push(Math.abs(value))
-    running += value
-  }
-
-  return {
-    ...baseOption(theme),
-    tooltip: tooltip(theme, "axis"),
-    grid: GRID,
-    xAxis: categoryAxis(theme, series.labels),
-    yAxis: valueAxis(theme),
-    series: [
-      {
-        type: "bar",
-        stack: "waterfall",
-        data: base,
-        itemStyle: { color: "transparent" },
-        emphasis: { itemStyle: { color: "transparent" } },
-        silent: true,
-      },
-      {
-        type: "bar",
-        stack: "waterfall",
-        barMaxWidth: 36,
-        data: delta.map((value, index) => ({
-          value,
-          itemStyle: {
-            color: (series.values[index] ?? 0) < 0 ? withAlpha(theme.accent, 0.45) : theme.accent,
+  switch (variant) {
+    case "sparkline":
+      return {
+        ...baseOption(theme),
+        grid: GRID,
+        xAxis: categoryAxis(theme, labels),
+        yAxis: valueAxis(theme),
+        series: [
+          {
+            type: "line",
+            data,
+            symbol: "none",
+            smooth: true,
+            lineStyle: { color: theme.accent, width: 1.5 },
+            areaStyle: { color: withAlpha(theme.accent, 0.2) },
           },
-        })),
-      },
-    ],
+        ],
+      }
+    case "smoothArea":
+      return {
+        ...baseOption(theme),
+        tooltip: tooltip(theme, "axis"),
+        grid: GRID,
+        xAxis: categoryAxis(theme, labels),
+        yAxis: valueAxis(theme),
+        series: [
+          {
+            type: "line",
+            data,
+            symbol: "none",
+            smooth: true,
+            lineStyle: { color: theme.accent, width: 1.5 },
+            itemStyle: { color: theme.accent },
+            areaStyle: { color: withAlpha(theme.accent, 0.14) },
+          },
+        ],
+      }
+    case "semiDonut":
+      return {
+        ...baseOption(theme),
+        tooltip: tooltip(theme, "item"),
+        legend: legend(theme),
+        series: [
+          {
+            type: "pie",
+            radius: ["48%", "72%"],
+            center: ["50%", "58%"],
+            startAngle: 180,
+            endAngle: 0,
+            label: { show: false },
+            itemStyle: { borderWidth: 2, borderColor: theme.surface },
+            data: labels.map((label, index) => ({ name: label, value: data[index] ?? 0 })),
+          },
+        ],
+      }
+    case "polarArea":
+      return {
+        ...baseOption(theme),
+        tooltip: tooltip(theme, "item"),
+        ...polar(theme),
+        angleAxis: {
+          type: "category",
+          data: labels,
+          axisLabel: { color: theme.muted, fontFamily: MONO, fontSize: 9, hideOverlap: true },
+          axisLine: { lineStyle: { color: theme.grid } },
+        },
+        series: [
+          {
+            type: "line",
+            coordinateSystem: "polar",
+            data,
+            smooth: true,
+            lineStyle: { color: theme.accent },
+            itemStyle: { color: theme.accent },
+            areaStyle: { color: withAlpha(theme.accent, 0.2) },
+          },
+        ],
+      }
+    case "histogramLine":
+      return {
+        ...baseOption(theme),
+        tooltip: tooltip(theme, "axis"),
+        grid: GRID,
+        xAxis: categoryAxis(theme, labels),
+        yAxis: valueAxis(theme),
+        series: [
+          {
+            type: "line",
+            data,
+            smooth: true,
+            symbol: "none",
+            lineStyle: { color: theme.accent, width: 1.5 },
+            areaStyle: { color: withAlpha(theme.accent, 0.12) },
+          },
+        ],
+      }
+    case "horizontalHistogram":
+      return {
+        ...baseOption(theme),
+        tooltip: tooltip(theme, "axis"),
+        grid: GRID,
+        xAxis: valueAxis(theme),
+        yAxis: categoryAxis(theme, labels),
+        series: [
+          {
+            type: "bar",
+            data,
+            barMaxWidth: 20,
+            itemStyle: { color: theme.accent, borderRadius: [0, 2, 2, 0] },
+          },
+        ],
+      }
+    case "polarHistogram":
+      return {
+        ...baseOption(theme),
+        tooltip: tooltip(theme, "item"),
+        ...polar(theme),
+        angleAxis: {
+          type: "category",
+          data: labels,
+          axisLabel: { color: theme.muted, fontFamily: MONO, fontSize: 9, hideOverlap: true },
+          axisLine: { lineStyle: { color: theme.grid } },
+        },
+        series: [
+          { type: "bar", coordinateSystem: "polar", data, itemStyle: { color: theme.accent } },
+        ],
+      }
   }
 }
 
-/** WebGL scatter for very dense point clouds. */
-export function buildScatterGLOption(series: ScatterSeries, theme: ChartTheme): EChartsOption {
+/** Scatter with the symbol sized by the y value. */
+export function buildBubbleOption(series: ScatterSeries, theme: ChartTheme): EChartsOption {
+  const max = series.points.reduce((top, [, y]) => Math.max(top, Math.abs(y)), 1)
+
   return {
     ...baseOption(theme),
     tooltip: tooltip(theme, "item"),
@@ -256,43 +341,17 @@ export function buildScatterGLOption(series: ScatterSeries, theme: ChartTheme): 
     yAxis: valueAxis(theme),
     series: [
       {
-        type: "scatterGL",
+        type: "scatter",
         data: series.points.map(([x, y]) => [x, y]),
-        symbolSize: 4,
-        itemStyle: { color: withAlpha(theme.accent, 0.7) },
-      },
-    ],
-  } as unknown as EChartsOption
-}
-
-/** Ring gauge: a thick progress arc with rounded caps. */
-export function buildRingGaugeOption(data: GaugeData, theme: ChartTheme): EChartsOption {
-  return {
-    ...baseOption(theme),
-    series: [
-      {
-        type: "gauge",
-        min: data.min,
-        max: data.max,
-        radius: "82%",
-        startAngle: 90,
-        endAngle: -270,
-        progress: { show: true, width: 12, roundCap: true, itemStyle: { color: theme.accent } },
-        axisLine: { lineStyle: { width: 12, color: [[1, theme.grid]] } },
-        axisTick: { show: false },
-        splitLine: { show: false },
-        axisLabel: { show: false },
-        pointer: { show: false },
-        anchor: { show: false },
-        title: { offsetCenter: [0, "68%"], color: theme.muted, fontFamily: MONO, fontSize: 10 },
-        detail: {
-          offsetCenter: [0, 0],
-          color: theme.text,
-          fontFamily: MONO,
-          fontSize: 20,
-          formatter: (value: number) => formatNumber(value),
+        symbolSize: (value: number | number[]) => {
+          const y = Array.isArray(value) ? (value[1] ?? 0) : value
+          return 6 + (Math.abs(y) / max) * 22
         },
-        data: [{ value: data.value, name: data.label }],
+        itemStyle: {
+          color: withAlpha(theme.accent, 0.45),
+          borderColor: theme.accent,
+          borderWidth: 1,
+        },
       },
     ],
   }

@@ -1,5 +1,3 @@
-import type { EChartsOption } from "echarts"
-
 import type { QueryTable } from "./arrow"
 import { buildBar3DData, buildScatter3DData, buildSurfaceData } from "./chart-3d-data"
 import { buildBar3DOption, buildScatter3DOption, buildSurfaceOption } from "./chart-3d-options"
@@ -17,19 +15,23 @@ import {
   buildCandlestickOption,
   buildFunnelOption,
   buildGaugeOption,
-  buildGraphOption,
   buildHierarchyOption,
   buildParallelOption,
   buildPolarOption,
   buildRadarOption,
   buildSankeyOption,
-  buildStackedOption,
   buildThemeRiverOption,
-  buildTreeOption,
 } from "./chart-advanced-options"
-import { type Aggregation, buildChart, type ChartType } from "./chart-data"
+import { buildChart } from "./chart-data"
 import { seriesToTsv } from "./chart-export"
 import { buildGeoData, buildGeoOption } from "./chart-geo"
+import {
+  buildGraphOption,
+  buildRadarFilledOption,
+  buildStackedOption,
+  buildStackedVariantOption,
+  buildTreeOption,
+} from "./chart-graph-options"
 import {
   buildBoxOption,
   buildChartOption,
@@ -37,63 +39,31 @@ import {
   type ChartTheme,
 } from "./chart-options"
 import {
-  buildEffectScatterOption,
-  buildHorizontalBarOption,
-  buildLineVariantOption,
   buildLollipopOption,
-  buildPieOption,
-  buildPolarLineOption,
-  buildPolarScatterOption,
   buildRingGaugeOption,
   buildScatterGLOption,
   buildWaterfallOption,
+} from "./chart-options-extra"
+import {
+  buildBasicVariantOption,
+  buildBubbleOption,
+  buildEffectScatterOption,
+  buildHorizontalBarOption,
+  buildLineVariantOption,
+  buildPieOption,
+  buildPolarLineOption,
+  buildPolarScatterOption,
 } from "./chart-options-variants"
 import { buildBoxData, buildHeatmapData } from "./chart-statistics"
+import {
+  BASE_TYPES,
+  CARTESIAN,
+  type ChartConfig,
+  type ChartView,
+  chart,
+  empty,
+} from "./chart-view-model"
 import { withDataZoom } from "./chart-zoom"
-
-export type ChartConfig = {
-  readonly type: ChartType
-  readonly xIndex: number
-  readonly yIndex: number
-  readonly zIndex: number
-  readonly aggregation: Aggregation
-}
-
-export type ChartView =
-  | { readonly kind: "kpi"; readonly label: string; readonly value: string }
-  | {
-      readonly kind: "chart"
-      readonly option: EChartsOption
-      readonly label: string
-      readonly exportText: string
-      readonly three: boolean
-    }
-  | { readonly kind: "empty"; readonly label: string }
-
-const CARTESIAN: readonly ChartType[] = ["bar", "line", "area", "histogram"]
-
-/** Variants that reuse a basic series but render differently. */
-const BASE_TYPES: Partial<Record<ChartType, ChartType>> = {
-  pie: "bar",
-  rose: "bar",
-  hbar: "bar",
-  stepLine: "line",
-  smoothLine: "line",
-  polarLine: "bar",
-  polarScatter: "scatter",
-  effectScatter: "scatter",
-  lollipop: "bar",
-  waterfall: "bar",
-  scatterGL: "scatter",
-}
-
-function empty(label: string): ChartView {
-  return { kind: "empty", label }
-}
-
-function chart(option: EChartsOption, label: string, exportText: string, three = false): ChartView {
-  return { kind: "chart", option, label, exportText, three }
-}
 
 /** Resolves a chart type plus column picks into a renderable view. */
 export function buildChartView(
@@ -361,6 +331,58 @@ export function buildChartView(
     if (data === null) return empty("El gauge necesita valores numéricos.")
 
     return chart(buildRingGaugeOption(data, theme), data.label, seriesToTsv(data))
+  }
+
+  if (
+    config.type === "sparkline" ||
+    config.type === "smoothArea" ||
+    config.type === "semiDonut" ||
+    config.type === "polarArea" ||
+    config.type === "histogramLine" ||
+    config.type === "horizontalHistogram" ||
+    config.type === "polarHistogram"
+  ) {
+    if (series.kind !== "category" && series.kind !== "histogram") {
+      return empty("No hay datos compatibles con este gráfico.")
+    }
+
+    return chart(
+      buildBasicVariantOption(series, theme, config.type),
+      `Variante de ${yName} por ${xName}`,
+      seriesToTsv(series),
+    )
+  }
+
+  if (config.type === "bubble") {
+    if (series.kind !== "scatter") return empty("No hay datos compatibles con este gráfico.")
+
+    return chart(
+      buildBubbleOption(series, theme),
+      `Burbujas de ${xName} y ${yName}`,
+      seriesToTsv(series),
+    )
+  }
+
+  if (config.type === "radarFilled") {
+    const data = buildRadarData(table, config.xIndex)
+    if (data === null) return empty("El radar necesita al menos 3 columnas numéricas.")
+
+    return chart(
+      buildRadarFilledOption(data, theme),
+      `Radar relleno por ${xName}`,
+      seriesToTsv(data),
+    )
+  }
+
+  if (config.type === "stacked100Bar" || config.type === "stackedHorizontal") {
+    const data = buildStackedData(table, config.xIndex, config.yIndex)
+    if (data === null) return empty("No hay datos para apilar.")
+
+    return chart(
+      buildStackedVariantOption(data, theme, config.type),
+      `Apiladas de ${yName} por ${xName}`,
+      seriesToTsv(data),
+    )
   }
 
   const option = buildChartOption(series, config.type, theme)

@@ -69,6 +69,17 @@ const CHART_LABEL_KEYS: Record<ChartType, MessageKey> = {
   stackedArea: "chart.type.stackedArea",
   scatterGL: "chart.type.scatterGL",
   ringGauge: "chart.type.ringGauge",
+  sparkline: "chart.type.sparkline",
+  bubble: "chart.type.bubble",
+  semiDonut: "chart.type.semiDonut",
+  stacked100Bar: "chart.type.stacked100Bar",
+  stackedHorizontal: "chart.type.stackedHorizontal",
+  radarFilled: "chart.type.radarFilled",
+  polarArea: "chart.type.polarArea",
+  smoothArea: "chart.type.smoothArea",
+  histogramLine: "chart.type.histogramLine",
+  horizontalHistogram: "chart.type.horizontalHistogram",
+  polarHistogram: "chart.type.polarHistogram",
 }
 
 type Props = {

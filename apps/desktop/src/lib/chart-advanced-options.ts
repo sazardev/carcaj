@@ -7,7 +7,6 @@ import type {
   ParallelData,
   RadarData,
   SankeyData,
-  StackedData,
   ThemeRiverData,
 } from "./chart-advanced-data"
 import { type CategorySeries, formatNumber } from "./chart-data"
@@ -293,83 +292,3 @@ export function buildThemeRiverOption(data: ThemeRiverData, theme: ChartTheme): 
 }
 
 /** Two-level hierarchy as a tree. */
-export function buildTreeOption(data: readonly HierarchyNode[], theme: ChartTheme): EChartsOption {
-  return {
-    ...baseOption(theme),
-    tooltip: tooltip(theme, "item"),
-    series: [
-      {
-        type: "tree",
-        data: data.map((node) =>
-          node.children === undefined
-            ? { name: node.name }
-            : {
-                name: node.name,
-                children: node.children.map((child) => ({
-                  name: child.name,
-                  value: child.value ?? 0,
-                })),
-              },
-        ),
-        top: 10,
-        bottom: 10,
-        left: 10,
-        right: 10,
-        symbolSize: 6,
-        roam: false,
-        label: { color: theme.text, fontFamily: MONO, fontSize: 10 },
-        lineStyle: { color: theme.grid, width: 1 },
-        itemStyle: { color: theme.accent, borderColor: theme.accent },
-      },
-    ],
-  }
-}
-
-/** Flow graph with a force layout. */
-export function buildGraphOption(data: SankeyData, theme: ChartTheme): EChartsOption {
-  return {
-    ...baseOption(theme),
-    tooltip: tooltip(theme, "item"),
-    series: [
-      {
-        type: "graph",
-        layout: "force",
-        roam: false,
-        data: data.nodes.map((node) => ({ name: node.name })),
-        links: data.links.map((link) => ({
-          source: link.source,
-          target: link.target,
-          value: link.value,
-        })),
-        force: { repulsion: 120, edgeLength: 60 },
-        label: { show: true, color: theme.text, fontFamily: MONO, fontSize: 9 },
-        lineStyle: { color: theme.grid, curveness: 0.15 },
-        itemStyle: { color: theme.accent },
-        emphasis: { focus: "adjacency" },
-      },
-    ],
-  }
-}
-
-/** Stacked bars or areas of x/y counts. */
-export function buildStackedOption(
-  data: StackedData,
-  theme: ChartTheme,
-  area: boolean,
-): EChartsOption {
-  return {
-    ...baseOption(theme),
-    tooltip: tooltip(theme, "axis"),
-    legend: legend(theme),
-    grid: GRID,
-    xAxis: categoryAxis(theme, data.labels),
-    yAxis: valueAxis(theme),
-    series: data.series.map((entry) => ({
-      type: area ? "line" : "bar",
-      name: entry.name,
-      stack: "total",
-      data: [...entry.values],
-      ...(area ? { areaStyle: { opacity: 0.7 }, symbol: "none" } : { barMaxWidth: 28 }),
-    })),
-  }
-}
