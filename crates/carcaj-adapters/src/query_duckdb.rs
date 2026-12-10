@@ -171,7 +171,6 @@ mod tests {
 
     use arrow::array::{Int32Array, Int64Array, StringArray};
 
-
     use super::*;
 
     fn executor() -> DuckDbQueryExecutor {

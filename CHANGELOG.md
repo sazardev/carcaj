@@ -4,6 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-09
+
+### Fixed
+
+- `query.rs` con las claves del contrato IPC documentadas y dentro del límite
+  de 400 líneas; formato de `query_duckdb.rs` y exclusión del asset geográfico
+  en typos.
+
 ## [0.5.0] - 2026-12-09
 
 ### Added

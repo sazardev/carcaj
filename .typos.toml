@@ -9,6 +9,8 @@ extend-exclude = [
   "*.md",
   "Cargo.lock",
   "pnpm-lock.yaml",
+  # Asset geográfico: ids ISO de países (THA, TTO…) son falsos positivos.
+  "apps/desktop/src/assets/world.geo.json",
 ]
 
 [default.extend-words]

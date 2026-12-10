@@ -39,7 +39,6 @@ impl Query {
     /// not start with a read-only keyword.
     pub fn new(sql: impl Into<String>) -> Result<Self, DomainError> {
         let sql = sql.into().trim().to_owned();
-
         if sql.is_empty() {
             return Err(DomainError::InvalidRequest {
                 reason: "SQL must not be blank",
@@ -100,7 +99,9 @@ impl Query {
 
 /// Schema metadata keys of the Arrow IPC contract with the UI.
 pub const METADATA_CONTRACT_VERSION: &str = "carcaj.contract_version";
+/// Metadata key holding the number of rows in the result.
 pub const METADATA_ROW_COUNT: &str = "carcaj.row_count";
+/// Metadata key marking whether the result was truncated by the row limit.
 pub const METADATA_TRUNCATED: &str = "carcaj.truncated";
 
 /// Current version of the Arrow IPC contract.
@@ -160,20 +161,21 @@ impl QueryResult {
     pub fn to_ipc(&self) -> Result<Vec<u8>, DomainError> {
         let mut buffer = Vec::new();
         let mut metadata = self.schema.metadata().clone();
-        metadata.insert(METADATA_CONTRACT_VERSION.to_owned(), CONTRACT_VERSION.to_owned());
+        metadata.insert(
+            METADATA_CONTRACT_VERSION.to_owned(),
+            CONTRACT_VERSION.to_owned(),
+        );
         metadata.insert(METADATA_ROW_COUNT.to_owned(), self.row_count().to_string());
         metadata.insert(METADATA_TRUNCATED.to_owned(), self.truncated.to_string());
         let schema = self.schema.as_ref().clone().with_metadata(metadata);
         {
             let mut writer = StreamWriter::try_new(&mut buffer, &schema)
                 .map_err(|error| DomainError::query(format!("arrow ipc: {error}")))?;
-
             for batch in &self.batches {
                 writer
                     .write(batch)
                     .map_err(|error| DomainError::query(format!("arrow ipc: {error}")))?;
             }
-
             writer
                 .finish()
                 .map_err(|error| DomainError::query(format!("arrow ipc: {error}")))?;
@@ -335,7 +337,6 @@ mod tests {
     #[test]
     fn rejects_out_of_range_limits() {
         let query = Query::new("SELECT 1").unwrap();
-
         assert!(query.clone().with_max_rows(0).is_err());
         assert!(query.with_max_rows(Query::MAX_ROWS_LIMIT + 1).is_err());
     }
@@ -343,7 +344,6 @@ mod tests {
     #[test]
     fn carries_a_row_offset() {
         let query = Query::new("SELECT 1").unwrap();
-
         assert_eq!(query.offset(), 0);
         assert_eq!(query.with_offset(25).offset(), 25);
     }
@@ -352,7 +352,6 @@ mod tests {
     fn encodes_an_empty_result_with_its_schema() {
         let schema = Arc::new(Schema::new(vec![Field::new("n", DataType::Int32, false)]));
         let result = QueryResult::new(schema, Vec::new(), false);
-
         let ipc = result.to_ipc().unwrap();
         let reader = StreamReader::try_new(ipc.as_slice(), None).unwrap();
 
