@@ -9,6 +9,7 @@
 pub mod ai_ollama;
 #[cfg(feature = "sqlite")]
 pub mod catalog_sqlite;
+#[cfg(feature = "duckdb")]
 pub mod federation;
 #[cfg(all(feature = "duckdb", feature = "sqlite"))]
 pub mod federation_sqlite;
@@ -16,6 +17,7 @@ pub mod federation_sqlite;
 pub mod media_sysinfo;
 #[cfg(feature = "memory")]
 pub mod memory;
+#[cfg(feature = "duckdb")]
 pub mod query_duckdb;
 #[cfg(feature = "duckdb")]
 mod query_paging;

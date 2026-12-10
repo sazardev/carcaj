@@ -4,6 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-09
+
+### Fixed
+
+- Flavor mínimo: `federation` y `query_duckdb` de los adaptadores quedan tras el
+  feature `duckdb`, así `cargo check -p carcaj-core --no-default-features`
+  vuelve a compilar.
+
 ## [0.5.1] - 2026-12-09
 
 ### Fixed

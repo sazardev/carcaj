@@ -519,7 +519,7 @@ dependencies = [
 
 [[package]]
 name = "carcaj-adapters"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "arrow",
  "carcaj-application",
@@ -531,7 +531,7 @@ dependencies = [
 
 [[package]]
 name = "carcaj-application"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "arrow",
  "carcaj-domain",
@@ -539,7 +539,7 @@ dependencies = [
 
 [[package]]
 name = "carcaj-core"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "arrow",
  "carcaj-adapters",
@@ -549,7 +549,7 @@ dependencies = [
 
 [[package]]
 name = "carcaj-desktop"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "carcaj-core",
  "serde",
@@ -562,7 +562,7 @@ dependencies = [
 
 [[package]]
 name = "carcaj-domain"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "thiserror 2.0.21",
  "uuid",
