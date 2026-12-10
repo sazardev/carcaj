@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Carcaj: muchas fuentes, una interfaz">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0v40" fill="none" stroke="#e3a455" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#e3a455" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#e3a455" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="#0c0e0d"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <circle cx="600" cy="210" r="330" fill="url(#glow)"/>
+
+  <g transform="translate(478 80) scale(1.6)" fill="none" stroke="#e3a455" stroke-width="6" stroke-linecap="round">
+    <path d="M38 98 82 34"/>
+    <path d="M54 102 98 38"/>
+    <path d="M70 106 114 42"/>
+    <path d="M42 76h18"/>
+    <path d="M50 64h18"/>
+    <path d="M58 52h18"/>
+  </g>
+
+  <text x="600" y="340" text-anchor="middle" fill="#e8e6e3" font-family="Geist, sans-serif" font-size="76" font-weight="600">Carcaj</text>
+  <text x="600" y="392" text-anchor="middle" fill="#e3a455" font-family="'Geist Mono', monospace" font-size="22">Muchas fuentes. Una interfaz.</text>
+  <text x="600" y="440" text-anchor="middle" fill="#a3a19c" font-family="Geist, sans-serif" font-size="18">Análisis de datos local-first para archivos, discos, S3 y bases de datos.</text>
+
+  <line x1="420" y1="540" x2="780" y2="540" stroke="#232625" stroke-width="1"/>
+  <text x="600" y="572" text-anchor="middle" fill="#6f6d68" font-family="'Geist Mono', monospace" font-size="13">carcaj.sazardev.stream · Rust + Tauri · MIT OR Apache-2.0</text>
+</svg>

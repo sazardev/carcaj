@@ -234,6 +234,28 @@
   margin-top: 14px;
 }
 
+.promo {
+  text-align: center;
+}
+
+.promo .eyebrow {
+  margin-bottom: 10px;
+}
+
+.promo h2 {
+  margin-bottom: clamp(24px, 4vw, 40px);
+}
+
+.promo-video {
+  display: block;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #0c0e0d;
+}
+
 .install-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));

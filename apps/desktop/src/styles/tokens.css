@@ -3,6 +3,9 @@
   --radius-sm: 6px;
   --motion: 0ms;
   --code-size: 12px;
+  --ui-size: 14px;
+  --line-height: 1.55;
+  --weight: 400;
   --sidebar-width: 280px;
   --font: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -27,8 +30,9 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: var(--ui-size);
+  font-weight: var(--weight);
+  line-height: var(--line-height);
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;

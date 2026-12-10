@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { DEFAULT_PREFERENCES, normalizePreferences } from "./preferences"
+import { DEFAULT_PREFERENCES, normalizeFontName, normalizePreferences } from "./preferences"
 import { DEFAULT_KEYBINDINGS } from "./shortcuts"
 
 describe("normalizePreferences", () => {
@@ -14,10 +14,18 @@ describe("normalizePreferences", () => {
       theme: "ink",
       language: "en",
       uiFont: "mono",
+      customFont: "Fira Code",
+      codeFont: "system",
       codeSize: "large",
+      uiSize: "small",
+      lineHeight: "relaxed",
+      fontWeight: "semibold",
       density: "compact",
       sidebar: "right",
       sidebarWidth: "wide",
+      layout: "split",
+      split: "results",
+      historyPanel: false,
       motion: "off",
       contrast: "high",
       radius: "sharp",
@@ -35,10 +43,18 @@ describe("normalizePreferences", () => {
       theme: "ink",
       language: "en",
       uiFont: "mono",
+      customFont: "Fira Code",
+      codeFont: "system",
       codeSize: "large",
+      uiSize: "small",
+      lineHeight: "relaxed",
+      fontWeight: "semibold",
       density: "compact",
       sidebar: "right",
       sidebarWidth: "wide",
+      layout: "split",
+      split: "results",
+      historyPanel: false,
       motion: "off",
       contrast: "high",
       radius: "sharp",
@@ -58,7 +74,15 @@ describe("normalizePreferences", () => {
       theme: "neon",
       language: "klingon",
       uiFont: "comic",
+      customFont: 42,
+      codeFont: "wingdings",
+      uiSize: "gigantic",
+      lineHeight: "airy",
+      fontWeight: "black",
       density: 42,
+      layout: "diagonal",
+      split: "huge",
+      historyPanel: "yes",
       contrast: "neon",
       radius: 3,
       tableStripes: "yes",
@@ -69,7 +93,15 @@ describe("normalizePreferences", () => {
     expect(normalized.theme).toBe("system")
     expect(normalized.language).toBe("system")
     expect(normalized.uiFont).toBe("sans")
+    expect(normalized.customFont).toBe("")
+    expect(normalized.codeFont).toBe("geist")
+    expect(normalized.uiSize).toBe("normal")
+    expect(normalized.lineHeight).toBe("normal")
+    expect(normalized.fontWeight).toBe("normal")
     expect(normalized.density).toBe("normal")
+    expect(normalized.layout).toBe("stacked")
+    expect(normalized.split).toBe("even")
+    expect(normalized.historyPanel).toBe(true)
     expect(normalized.contrast).toBe("normal")
     expect(normalized.radius).toBe("normal")
     expect(normalized.tableStripes).toBe(false)
@@ -91,5 +123,22 @@ describe("normalizePreferences", () => {
     })
 
     expect(normalized.keybindings.runQuery).toBe("mod+enter")
+  })
+})
+
+describe("normalizeFontName", () => {
+  it("keeps installed font family names", () => {
+    expect(normalizeFontName("JetBrains Mono")).toBe("JetBrains Mono")
+    expect(normalizeFontName("  Fira Code, Inter  ")).toBe("Fira Code, Inter")
+  })
+
+  it("strips characters that could break the CSS value", () => {
+    expect(normalizeFontName('Inter"; color: red')).toBe("Inter color red")
+    expect(normalizeFontName("Mi fuente <script>")).toBe("Mi fuente script")
+  })
+
+  it("rejects non-strings and caps the length", () => {
+    expect(normalizeFontName(42)).toBe("")
+    expect(normalizeFontName("a".repeat(200))).toHaveLength(80)
   })
 })

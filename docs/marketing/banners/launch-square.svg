@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080" role="img" aria-label="Carcaj, análisis de datos local-first">
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#e3a455" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#e3a455" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1080" height="1080" fill="#0c0e0d"/>
+  <circle cx="540" cy="450" r="430" fill="url(#glow)"/>
+  <circle cx="540" cy="450" r="200" fill="none" stroke="#e3a455" stroke-opacity="0.10" stroke-width="1"/>
+  <circle cx="540" cy="450" r="290" fill="none" stroke="#e3a455" stroke-opacity="0.07" stroke-width="1"/>
+  <circle cx="540" cy="450" r="380" fill="none" stroke="#e3a455" stroke-opacity="0.05" stroke-width="1"/>
+
+  <g transform="translate(297 260) scale(3.2)" fill="none" stroke="#e3a455" stroke-width="6" stroke-linecap="round">
+    <path d="M38 98 82 34"/>
+    <path d="M54 102 98 38"/>
+    <path d="M70 106 114 42"/>
+    <path d="M42 76h18"/>
+    <path d="M50 64h18"/>
+    <path d="M58 52h18"/>
+  </g>
+
+  <text x="540" y="820" text-anchor="middle" fill="#e8e6e3" font-family="Geist, sans-serif" font-size="96" font-weight="600">Carcaj</text>
+  <text x="540" y="880" text-anchor="middle" fill="#e3a455" font-family="'Geist Mono', monospace" font-size="18" letter-spacing="6">LOCAL-FIRST DATA ANALYSIS</text>
+  <text x="540" y="1000" text-anchor="middle" fill="#6f6d68" font-family="'Geist Mono', monospace" font-size="13">v0.4 · Rust + Tauri · MIT OR Apache-2.0</text>
+</svg>

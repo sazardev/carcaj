@@ -1,0 +1,258 @@
+/*
+ * Classic community themes, adapted to Carcaj's token set.
+ *
+ * Palettes follow their canonical projects: Solarized (Ethan Schoonover),
+ * Gruvbox (Pavel Pertsev), Nord (Arctic Ice Studio), Dracula, Monokai,
+ * One Dark (Atom), Tokyo Night (enkia) and Catppuccin.
+ * `data-theme` is set on <html> by src/lib/preferences.ts.
+ */
+
+[data-theme="solarized-light"] {
+  color-scheme: light;
+  --bg: #fdf6e3;
+  --bg-soft: #eee8d5;
+  --bg-softer: #f5efdc;
+  --bg-hover: #e6dfc8;
+  --bg-active: #ddd6bc;
+  --text: #586e75;
+  --text-soft: #657b83;
+  --text-faint: #839496;
+  --accent: #268bd2;
+  --accent-ring: rgba(38, 139, 210, 0.24);
+  --ok: #859900;
+  --warn: #b58900;
+  --warn-soft: rgba(181, 137, 0, 0.08);
+  --danger: #dc322f;
+  --syntax-keyword: #859900;
+  --syntax-string: #2aa198;
+  --syntax-number: #d33682;
+  --syntax-comment: #93a1a1;
+  --syntax-function: #268bd2;
+  --syntax-operator: #657b83;
+  --syntax-type: #b58900;
+}
+
+[data-theme="solarized-dark"] {
+  color-scheme: dark;
+  --bg: #002b36;
+  --bg-soft: #073642;
+  --bg-softer: #04303c;
+  --bg-hover: #0a3f4d;
+  --bg-active: #0f4a58;
+  --text: #93a1a1;
+  --text-soft: #839496;
+  --text-faint: #657b83;
+  --accent: #268bd2;
+  --accent-ring: rgba(38, 139, 210, 0.3);
+  --ok: #859900;
+  --warn: #b58900;
+  --warn-soft: rgba(181, 137, 0, 0.12);
+  --danger: #dc322f;
+  --syntax-keyword: #859900;
+  --syntax-string: #2aa198;
+  --syntax-number: #d33682;
+  --syntax-comment: #586e75;
+  --syntax-function: #268bd2;
+  --syntax-operator: #93a1a1;
+  --syntax-type: #b58900;
+}
+
+[data-theme="gruvbox-dark"] {
+  color-scheme: dark;
+  --bg: #1d2021;
+  --bg-soft: #282828;
+  --bg-softer: #32302f;
+  --bg-hover: #3c3836;
+  --bg-active: #504945;
+  --text: #ebdbb2;
+  --text-soft: #bdae93;
+  --text-faint: #a89984;
+  --accent: #fabd2f;
+  --accent-ring: rgba(250, 189, 47, 0.24);
+  --ok: #b8bb26;
+  --warn: #fabd2f;
+  --warn-soft: rgba(250, 189, 47, 0.1);
+  --danger: #fb4934;
+  --syntax-keyword: #fb4934;
+  --syntax-string: #b8bb26;
+  --syntax-number: #d3869b;
+  --syntax-comment: #928374;
+  --syntax-function: #fabd2f;
+  --syntax-operator: #fe8019;
+  --syntax-type: #83a598;
+}
+
+[data-theme="nord"] {
+  color-scheme: dark;
+  --bg: #2e3440;
+  --bg-soft: #3b4252;
+  --bg-softer: #343b4a;
+  --bg-hover: #434c5e;
+  --bg-active: #4c566a;
+  --text: #eceff4;
+  --text-soft: #d8dee9;
+  --text-faint: #aeb8c9;
+  --accent: #88c0d0;
+  --accent-ring: rgba(136, 192, 208, 0.24);
+  --ok: #a3be8c;
+  --warn: #ebcb8b;
+  --warn-soft: rgba(235, 203, 139, 0.1);
+  --danger: #bf616a;
+  --syntax-keyword: #81a1c1;
+  --syntax-string: #a3be8c;
+  --syntax-number: #b48ead;
+  --syntax-comment: #616e88;
+  --syntax-function: #88c0d0;
+  --syntax-operator: #81a1c1;
+  --syntax-type: #8fbcbb;
+}
+
+[data-theme="dracula"] {
+  color-scheme: dark;
+  --bg: #282a36;
+  --bg-soft: #303341;
+  --bg-softer: #343746;
+  --bg-hover: #3c3f51;
+  --bg-active: #44475a;
+  --text: #f8f8f2;
+  --text-soft: #c5c8d6;
+  --text-faint: #8b93b8;
+  --accent: #bd93f9;
+  --accent-ring: rgba(189, 147, 249, 0.24);
+  --ok: #50fa7b;
+  --warn: #f1fa8c;
+  --warn-soft: rgba(241, 250, 140, 0.08);
+  --danger: #ff5555;
+  --syntax-keyword: #ff79c6;
+  --syntax-string: #f1fa8c;
+  --syntax-number: #bd93f9;
+  --syntax-comment: #6272a4;
+  --syntax-function: #50fa7b;
+  --syntax-operator: #ff79c6;
+  --syntax-type: #8be9fd;
+}
+
+[data-theme="monokai"] {
+  color-scheme: dark;
+  --bg: #272822;
+  --bg-soft: #30302a;
+  --bg-softer: #33332c;
+  --bg-hover: #3e3d32;
+  --bg-active: #49483e;
+  --text: #f8f8f2;
+  --text-soft: #d6d6cc;
+  --text-faint: #9e9d90;
+  --accent: #66d9ef;
+  --accent-ring: rgba(102, 217, 239, 0.24);
+  --ok: #a6e22e;
+  --warn: #fd971f;
+  --warn-soft: rgba(253, 151, 31, 0.1);
+  --danger: #f92672;
+  --syntax-keyword: #f92672;
+  --syntax-string: #e6db74;
+  --syntax-number: #ae81ff;
+  --syntax-comment: #75715e;
+  --syntax-function: #a6e22e;
+  --syntax-operator: #f92672;
+  --syntax-type: #66d9ef;
+}
+
+[data-theme="one-dark"] {
+  color-scheme: dark;
+  --bg: #282c34;
+  --bg-soft: #2f333d;
+  --bg-softer: #333842;
+  --bg-hover: #3a3f4b;
+  --bg-active: #3e4451;
+  --text: #abb2bf;
+  --text-soft: #8b93a1;
+  --text-faint: #7a8494;
+  --accent: #61afef;
+  --accent-ring: rgba(97, 175, 239, 0.24);
+  --ok: #98c379;
+  --warn: #e5c07b;
+  --warn-soft: rgba(229, 192, 123, 0.1);
+  --danger: #e06c75;
+  --syntax-keyword: #c678dd;
+  --syntax-string: #98c379;
+  --syntax-number: #d19a66;
+  --syntax-comment: #5c6370;
+  --syntax-function: #61afef;
+  --syntax-operator: #56b6c2;
+  --syntax-type: #e5c07b;
+}
+
+[data-theme="tokyo-night"] {
+  color-scheme: dark;
+  --bg: #1a1b26;
+  --bg-soft: #1f2335;
+  --bg-softer: #24283b;
+  --bg-hover: #292e42;
+  --bg-active: #343b58;
+  --text: #c0caf5;
+  --text-soft: #a9b1d6;
+  --text-faint: #737aa2;
+  --accent: #7aa2f7;
+  --accent-ring: rgba(122, 162, 247, 0.24);
+  --ok: #9ece6a;
+  --warn: #e0af68;
+  --warn-soft: rgba(224, 175, 104, 0.1);
+  --danger: #f7768e;
+  --syntax-keyword: #bb9af7;
+  --syntax-string: #9ece6a;
+  --syntax-number: #ff9e64;
+  --syntax-comment: #565f89;
+  --syntax-function: #7aa2f7;
+  --syntax-operator: #89ddff;
+  --syntax-type: #2ac3de;
+}
+
+[data-theme="catppuccin-latte"] {
+  color-scheme: light;
+  --bg: #eff1f5;
+  --bg-soft: #e6e9ef;
+  --bg-softer: #e9ecf1;
+  --bg-hover: #dce0e8;
+  --bg-active: #ccd0da;
+  --text: #4c4f69;
+  --text-soft: #6c6f85;
+  --text-faint: #8c8fa1;
+  --accent: #8839ef;
+  --accent-ring: rgba(136, 57, 239, 0.2);
+  --ok: #40a02b;
+  --warn: #df8e1d;
+  --warn-soft: rgba(223, 142, 29, 0.1);
+  --danger: #d20f39;
+  --syntax-keyword: #8839ef;
+  --syntax-string: #40a02b;
+  --syntax-number: #fe640b;
+  --syntax-comment: #9ca0b0;
+  --syntax-function: #1e66f5;
+  --syntax-operator: #04a5e5;
+  --syntax-type: #df8e1d;
+}
+
+[data-theme="catppuccin-mocha"] {
+  color-scheme: dark;
+  --bg: #1e1e2e;
+  --bg-soft: #181825;
+  --bg-softer: #1b1b2a;
+  --bg-hover: #313244;
+  --bg-active: #45475a;
+  --text: #cdd6f4;
+  --text-soft: #a6adc8;
+  --text-faint: #7f849c;
+  --accent: #cba6f7;
+  --accent-ring: rgba(203, 166, 247, 0.24);
+  --ok: #a6e3a1;
+  --warn: #f9e2af;
+  --warn-soft: rgba(249, 226, 175, 0.1);
+  --danger: #f38ba8;
+  --syntax-keyword: #cba6f7;
+  --syntax-string: #a6e3a1;
+  --syntax-number: #fab387;
+  --syntax-comment: #6c7086;
+  --syntax-function: #89b4fa;
+  --syntax-operator: #89dceb;
+  --syntax-type: #f9e2af;
+}

@@ -41,7 +41,8 @@ binarios publicados: compila desde el código.
   SQLite exponen sus tablas como `fuente.tabla`.
 - **Catálogo SQLite** persistente y **DuckDB** embebido para consultar.
 - **Resultados Arrow IPC** de punta a punta.
-- **CLI headless** (`carcaj doctor`, fuentes, consultas, `ask` y `mcp`).
+- **CLI headless** (`carcaj doctor`, fuentes, consultas en varios formatos,
+  `shell` interactivo, workspaces, volúmenes, `ask` y `mcp`).
 - **Servidor MCP** (`carcaj mcp`): un agente controla el core por JSON-RPC sobre
   stdio (fuentes, esquemas, SQL y la IA local).
 - **IA local opcional** (Ollama): preguntas y generación de SQL con el catálogo

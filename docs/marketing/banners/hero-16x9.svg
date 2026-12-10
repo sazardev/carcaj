@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Carcaj: muchas fuentes, una interfaz, velocidad de flecha">
+  <defs>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0v48" fill="none" stroke="#e3a455" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#e3a455" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#e3a455" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="#0c0e0d"/>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+  <circle cx="1240" cy="430" r="430" fill="url(#glow)"/>
+
+  <g transform="translate(930 170) scale(4.5)" fill="none" stroke="#e3a455" stroke-width="6" stroke-linecap="round">
+    <path d="M38 98 82 34"/>
+    <path d="M54 102 98 38"/>
+    <path d="M70 106 114 42"/>
+    <path d="M42 76h18"/>
+    <path d="M50 64h18"/>
+    <path d="M58 52h18"/>
+  </g>
+
+  <line x1="96" y1="270" x2="196" y2="270" stroke="#e3a455" stroke-width="2"/>
+  <text x="96" y="308" fill="#a3a19c" font-family="'Geist Mono', monospace" font-size="16" letter-spacing="3">LOCAL-FIRST · MULTI-FUENTE · RÁPIDO</text>
+
+  <text x="96" y="396" fill="#e8e6e3" font-family="Geist, sans-serif" font-size="62" font-weight="600">Muchas fuentes.</text>
+  <text x="96" y="470" fill="#e8e6e3" font-family="Geist, sans-serif" font-size="62" font-weight="600">Una interfaz.</text>
+  <text x="96" y="544" fill="#e3a455" font-family="Geist, sans-serif" font-size="62" font-style="italic" font-weight="600">Velocidad de flecha.</text>
+
+  <text x="96" y="612" fill="#a3a19c" font-family="Geist, sans-serif" font-size="21">Explora, consulta y busca datos dispersos</text>
+  <text x="96" y="642" fill="#a3a19c" font-family="Geist, sans-serif" font-size="21">sin moverlos de su origen.</text>
+
+  <g transform="translate(96 806) scale(0.42)" fill="none" stroke="#e3a455" stroke-width="6" stroke-linecap="round">
+    <path d="M38 98 82 34"/>
+    <path d="M54 102 98 38"/>
+    <path d="M70 106 114 42"/>
+    <path d="M42 76h18"/>
+    <path d="M50 64h18"/>
+    <path d="M58 52h18"/>
+  </g>
+  <text x="160" y="846" fill="#e8e6e3" font-family="Geist, sans-serif" font-size="20" font-weight="600">Carcaj</text>
+  <text x="1504" y="846" text-anchor="end" fill="#6f6d68" font-family="'Geist Mono', monospace" font-size="13">Rust + Tauri · MIT OR Apache-2.0</text>
+</svg>

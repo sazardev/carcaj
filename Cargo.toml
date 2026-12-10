@@ -4,7 +4,7 @@ members = ["crates/*", "apps/carcaj-cli"]
 exclude = ["apps/desktop/src-tauri"]
 
 [workspace.package]
-version = "0.4.0"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.89"
 publish = false
@@ -17,6 +17,7 @@ carcaj-core = { path = "crates/carcaj-core" }
 carcaj-domain = { path = "crates/carcaj-domain" }
 
 arrow = { version = "56", features = ["ipc", "prettyprint"] }
+arrow-csv = "56"
 arrow-json = "56"
 serde_json = "1"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json"] }

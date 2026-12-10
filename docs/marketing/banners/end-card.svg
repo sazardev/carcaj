@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Carcaj">
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#e3a455" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#e3a455" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="#0c0e0d"/>
+  <circle cx="800" cy="360" r="420" fill="url(#glow)"/>
+
+  <g transform="translate(572 150) scale(3)" fill="none" stroke="#e3a455" stroke-width="6" stroke-linecap="round">
+    <path d="M38 98 82 34"/>
+    <path d="M54 102 98 38"/>
+    <path d="M70 106 114 42"/>
+    <path d="M42 76h18"/>
+    <path d="M50 64h18"/>
+    <path d="M58 52h18"/>
+  </g>
+
+  <text x="800" y="560" text-anchor="middle" fill="#e8e6e3" font-family="Geist, sans-serif" font-size="64" font-weight="600">Carcaj</text>
+  <text x="800" y="612" text-anchor="middle" fill="#e3a455" font-family="'Geist Mono', monospace" font-size="16" letter-spacing="3">Muchas fuentes. Una interfaz. Velocidad de flecha.</text>
+  <text x="800" y="680" text-anchor="middle" fill="#6f6d68" font-family="'Geist Mono', monospace" font-size="13">carcaj.sazardev.stream · MIT OR Apache-2.0</text>
+</svg>

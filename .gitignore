@@ -35,6 +35,11 @@ Thumbs.db
 
 # Logs
 *.log
+__pycache__/
+
+# Vídeo de marketing generado (supera el límite de 512 KiB por archivo)
+docs/marketing/video/
+site/assets/promo.mp4
 
 # wrangler files
 .wrangler

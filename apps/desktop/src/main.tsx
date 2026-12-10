@@ -7,6 +7,7 @@ import { HashRouter } from "react-router-dom"
 
 import { App } from "./App"
 import "./styles/themes.css"
+import "./styles/themes-community.css"
 import "./styles/tokens.css"
 import "./styles/layout.css"
 import "./styles/components.css"

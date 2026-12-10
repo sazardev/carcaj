@@ -86,15 +86,39 @@ cargo run -p carcaj-cli -- --help
 | `carcaj doctor` | Estado del core y su flavor |
 | `carcaj sources add --name ventas --kind local-file --location /data/ventas.csv` | Registra una fuente |
 | `carcaj sources list` / `sources remove <id>` | Lista / elimina |
+| `carcaj sources search ventas` | Busca fuentes por texto |
+| `carcaj sources schema ventas` | Tablas y columnas por nombre o id |
+| `carcaj sources test --kind local-file --location /data/ventas.csv` | Prueba una ubicación sin registrarla |
 | `carcaj query "SELECT 42"` | Consulta con tabla |
-| `carcaj query --format json "SELECT 42"` | Array JSON (también `jsonl`, `ipc`) |
+| `carcaj query --format json "SELECT 42"` | Salida `json`, `jsonl`, `ipc`, `csv`, `tsv` o `markdown` |
+| `carcaj query --file consulta.sql` / `--file -` | Lee el SQL de un archivo o de stdin |
 | `carcaj query --max-rows 5000 "..."` | Límite de filas |
+| `carcaj query --explain "SELECT ..."` | Plan de ejecución |
+| `carcaj shell` | Shell interactivo (ver abajo) |
+| `carcaj volumes` | Discos, USB y shares montados |
+| `carcaj workspace save w.carcaj --sql "SELECT ..."` | Guarda fuentes + SQL |
+| `carcaj workspace open w.carcaj` | Registra las fuentes e imprime el SQL |
+| `carcaj workspace run w.carcaj` | Registra las fuentes y ejecuta el SQL |
 | `carcaj ask "¿qué es un puerto?"` | IA local |
 | `carcaj ask --sql "top ventas por región"` | SQL sugerido con el catálogo |
 | `carcaj mcp` | Servidor MCP por stdio |
 
 El catálogo vive en `XDG_DATA_HOME/carcaj/carcaj.db` o en `--db` /
 `CARCAJ_DB`.
+
+### Shell interactivo
+
+`carcaj shell` abre un prompt SQL multi-línea (la consulta se ejecuta al
+terminar la línea con `;`). Meta-comandos:
+
+| Comando | Qué hace |
+| --- | --- |
+| `\sources` | Lista las fuentes |
+| `\schema <fuente>` | Tablas y columnas |
+| `\volumes` | Volúmenes montados |
+| `\format <formato>` | Cambia la salida (`table`, `json`, `csv`, …) |
+| `\maxrows <n\|off>` | Límite de filas por consulta |
+| `\help` / `\q` | Ayuda / salir |
 
 ## 4. IA local
 

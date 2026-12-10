@@ -5,9 +5,11 @@ import { Toggle } from "../../../components/settings/Toggle"
 import type {
   ContrastPreference,
   Density,
+  LayoutMode,
   RadiusPreference,
   SidebarPosition,
   SidebarWidth,
+  SplitRatio,
 } from "../../../lib/preferences"
 import { usePreferences } from "../../../lib/preferences-context"
 import { useTranslation } from "../../../lib/use-translation"
@@ -28,6 +30,15 @@ export function InterfaceSection() {
     { value: "narrow", label: t("interface.sidebarWidth.narrow") },
     { value: "normal", label: t("interface.sidebarWidth.normal") },
     { value: "wide", label: t("interface.sidebarWidth.wide") },
+  ]
+  const layout: readonly SegmentOption<LayoutMode>[] = [
+    { value: "stacked", label: t("interface.layout.stacked") },
+    { value: "split", label: t("interface.layout.split") },
+  ]
+  const split: readonly SegmentOption<SplitRatio>[] = [
+    { value: "editor", label: t("interface.split.editor") },
+    { value: "even", label: t("interface.split.even") },
+    { value: "results", label: t("interface.split.results") },
   ]
   const contrast: readonly SegmentOption<ContrastPreference>[] = [
     { value: "normal", label: t("interface.contrast.normal") },
@@ -65,6 +76,22 @@ export function InterfaceSection() {
           onChange={(value) => update({ sidebarWidth: value })}
         />
       </SettingRow>
+      <SettingRow label={t("interface.layout")} hint={t("interface.layout.hint")}>
+        <Segmented
+          label={t("interface.layout")}
+          value={preferences.layout}
+          options={layout}
+          onChange={(value) => update({ layout: value })}
+        />
+      </SettingRow>
+      <SettingRow label={t("interface.split")} hint={t("interface.split.hint")}>
+        <Segmented
+          label={t("interface.split")}
+          value={preferences.split}
+          options={split}
+          onChange={(value) => update({ split: value })}
+        />
+      </SettingRow>
       <SettingRow label={t("interface.contrast")} hint={t("interface.contrast.hint")}>
         <Segmented
           label={t("interface.contrast")}
@@ -93,6 +120,13 @@ export function InterfaceSection() {
           label={t("interface.stripes")}
           checked={preferences.tableStripes}
           onChange={(checked) => update({ tableStripes: checked })}
+        />
+      </SettingRow>
+      <SettingRow label={t("interface.history")} hint={t("interface.history.hint")}>
+        <Toggle
+          label={t("interface.history")}
+          checked={preferences.historyPanel}
+          onChange={(checked) => update({ historyPanel: checked })}
         />
       </SettingRow>
     </SettingSection>

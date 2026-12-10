@@ -11,6 +11,38 @@
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+[data-ui-font="custom"] {
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+[data-code-font="system"] {
+  --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+[data-ui-size="small"] {
+  --ui-size: 13px;
+}
+
+[data-ui-size="large"] {
+  --ui-size: 15.5px;
+}
+
+[data-line-height="tight"] {
+  --line-height: 1.4;
+}
+
+[data-line-height="relaxed"] {
+  --line-height: 1.75;
+}
+
+[data-font-weight="medium"] {
+  --weight: 500;
+}
+
+[data-font-weight="semibold"] {
+  --weight: 600;
+}
+
 [data-motion="off"] {
   --motion: 0ms;
 }
@@ -113,4 +145,48 @@ table {
 
 [data-table-stripes="on"] tbody tr:nth-child(even):hover td {
   background: var(--bg-hover);
+}
+
+[data-history="off"] .query-history {
+  display: none;
+}
+
+/* Split workspace: editor and results side by side on wide screens. */
+:root {
+  --split-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+[data-split="editor"] {
+  --split-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+[data-split="results"] {
+  --split-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+@media (min-width: 1080px) {
+  [data-layout="split"] .workspace {
+    display: grid;
+    grid-template-columns: var(--split-columns);
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: stretch;
+  }
+
+  [data-layout="split"] .workspace > .editor-panel {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+    padding-right: 2px;
+    overflow-y: auto;
+  }
+
+  [data-layout="split"] .workspace > .result-panel {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  [data-layout="split"] .workspace > .alert {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }

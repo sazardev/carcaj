@@ -4,6 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-09
+
+### Added
+
+- CLI completa: shell interactivo (`carcaj shell`), salida CSV/TSV/Markdown,
+  SQL desde archivo o stdin, `--explain`, búsqueda y esquema de fuentes,
+  prueba de ubicaciones, volúmenes montados y workspaces `.carcaj`.
+
 ## [0.4.0] - 2026-12-08
 
 ### Added

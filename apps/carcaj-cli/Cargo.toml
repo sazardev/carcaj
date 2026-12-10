@@ -12,8 +12,9 @@ name = "carcaj"
 path = "src/main.rs"
 
 [dependencies]
+arrow-csv.workspace = true
 arrow-json.workspace = true
-carcaj-core = { workspace = true, features = ["sqlite", "duckdb", "ai"] }
+carcaj-core = { workspace = true, features = ["sqlite", "duckdb", "ai", "media"] }
 clap.workspace = true
 serde_json.workspace = true
 
